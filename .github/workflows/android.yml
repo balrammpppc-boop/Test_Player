@@ -355,7 +355,21 @@ jobs:
           npx cap sync android
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          # Maven Central "429 Too Many Requests" से बचने के लिए Google का mirror पहले आज़माएँ
+          mkdir -p ~/.gradle/init.d
+          cat << 'GRADLE' > ~/.gradle/init.d/mirror.gradle
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          allprojects {
+              buildscript { repositories { maven { url mirror } } }
+              repositories { maven { url mirror } }
+          }
+          GRADLE
+          # डाउनलोड में अस्थायी रुकावट आए तो तीन बार तक कोशिश करें
+          for attempt in 1 2 3; do
+            ./gradlew assembleDebug && exit 0
+            if [ "$attempt" -lt 3 ]; then sleep 90; fi
+          done
+          exit 1
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
