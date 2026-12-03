@@ -1,0 +1,364 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies & Add Android
+        run: |
+          npm install
+          npx cap add android
+
+      - name: Add Native Lockscreen Media Card, Seekbar & Safe Area to MainActivity
+        run: |
+          GRADLE_FILE="android/app/build.gradle"
+          if ! grep -q "androidx.media:media" "$GRADLE_FILE"; then
+            sed -i "s/dependencies {/dependencies {\n    implementation 'androidx.media:media:1.7.0'/" "$GRADLE_FILE"
+          fi
+
+          MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java")
+          cat << 'EOF' > "$MAIN_ACT"
+          package com.balramsevak.channelsoundboard;
+
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.Intent;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.webkit.WebView;
+          import androidx.core.content.ContextCompat;
+          import android.support.v4.media.MediaMetadataCompat;
+          import android.support.v4.media.session.MediaSessionCompat;
+          import android.support.v4.media.session.PlaybackStateCompat;
+          import android.view.View;
+          import android.webkit.JavascriptInterface;
+          import androidx.core.app.NotificationCompat;
+          import androidx.core.graphics.Insets;
+          import androidx.core.view.ViewCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              private static final String CHANNEL_ID = "csb_lockscreen_channel";
+              private static final int NOTIF_ID = 1001;
+              private final Handler tickHandler = new Handler(Looper.getMainLooper());
+              private final Runnable tick = new Runnable() {
+                  @Override
+                  public void run() {
+                      runJs("if (window.nativeTick) window.nativeTick();");
+                      tickHandler.postDelayed(this, 500);
+                  }
+              };
+              private MediaSessionCompat mediaSession;
+
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  View rootView = findViewById(android.R.id.content);
+                  if (rootView != null) {
+                      ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, windowInsets) -> {
+                          Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+                          v.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+                          return WindowInsetsCompat.CONSUMED;
+                      });
+                  }
+
+                  createNotificationChannel();
+                  mediaSession = new MediaSessionCompat(this, "ChannelSoundboardSession");
+                  mediaSession.setFlags(
+                      MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS |
+                      MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS
+                  );
+                  mediaSession.setCallback(new MediaSessionCompat.Callback() {
+                      @Override
+                      public void onPlay() {
+                          runJs("document.getElementById('btnPlayPauseAll').click();");
+                      }
+
+                      @Override
+                      public void onPause() {
+                          runJs("document.getElementById('btnPlayPauseAll').click();");
+                      }
+
+                      @Override
+                      public void onSkipToNext() {
+                          runJs("document.getElementById('btnNext').click();");
+                      }
+
+                      @Override
+                      public void onSkipToPrevious() {
+                          runJs("document.getElementById('btnPrev').click();");
+                      }
+
+                      @Override
+                      public void onSeekTo(long pos) {
+                          runJs("if (typeof window.seekFromLockscreen === 'function') window.seekFromLockscreen(" + pos + ");");
+                      }
+                  });
+                  mediaSession.setActive(true);
+
+                  if (getBridge() != null && getBridge().getWebView() != null) {
+                      getBridge().getWebView().addJavascriptInterface(new LockscreenBridge(), "AndroidLockscreen");
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          getBridge().getWebView().setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+                      }
+                  }
+              }
+
+              private void runJs(final String js) {
+                  runOnUiThread(() -> {
+                      if (getBridge() != null && getBridge().getWebView() != null) {
+                          getBridge().getWebView().evaluateJavascript(js, null);
+                      }
+                  });
+              }
+
+              private void createNotificationChannel() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      NotificationChannel ch = new NotificationChannel(
+                          CHANNEL_ID,
+                          "Channel Soundboard Playback",
+                          NotificationManager.IMPORTANCE_LOW
+                      );
+                      ch.setDescription("Lockscreen status and controls");
+                      ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                      NotificationManager nm = getSystemService(NotificationManager.class);
+                      if (nm != null) nm.createNotificationChannel(ch);
+                  }
+              }
+
+              private String fmtMs(long ms) {
+                  if (ms < 0) ms = 0;
+                  long totalSec = ms / 1000;
+                  long m = totalSec / 60;
+                  long s = totalSec % 60;
+                  return m + ":" + (s < 10 ? "0" : "") + s;
+              }
+
+              private void showOrUpdateCard(String title, String subtitle, boolean isPlaying, long positionMs, long durationMs) {
+                  runOnUiThread(() -> {
+                      long safeDur = durationMs > 0 ? durationMs : 0L;
+                      long safePos = Math.max(0L, Math.min(positionMs, safeDur > 0 ? safeDur : positionMs));
+
+                      MediaMetadataCompat.Builder metaBuilder = new MediaMetadataCompat.Builder()
+                          .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
+                          .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, subtitle);
+                      if (safeDur > 0) {
+                          metaBuilder.putLong(MediaMetadataCompat.METADATA_KEY_DURATION, safeDur);
+                      }
+                      mediaSession.setMetadata(metaBuilder.build());
+
+                      int state = isPlaying
+                          ? PlaybackStateCompat.STATE_PLAYING
+                          : PlaybackStateCompat.STATE_PAUSED;
+                      float speed = isPlaying ? 1.0f : 0.0f;
+                      long posArg = safeDur > 0 ? safePos : PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN;
+
+                      mediaSession.setPlaybackState(new PlaybackStateCompat.Builder()
+                          .setActions(
+                              PlaybackStateCompat.ACTION_PLAY |
+                              PlaybackStateCompat.ACTION_PAUSE |
+                              PlaybackStateCompat.ACTION_PLAY_PAUSE |
+                              PlaybackStateCompat.ACTION_SKIP_TO_NEXT |
+                              PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS |
+                              PlaybackStateCompat.ACTION_SEEK_TO
+                          )
+                          .setState(state, posArg, speed)
+                          .build());
+
+                      Intent openIntent = new Intent(this, MainActivity.class);
+                      openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                      PendingIntent pi = PendingIntent.getActivity(
+                          this, 0, openIntent,
+                          PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                      );
+
+                      String durationText = safeDur > 0
+                          ? (subtitle + " • " + fmtMs(safePos) + " / " + fmtMs(safeDur))
+                          : subtitle;
+
+                      Notification notif = new NotificationCompat.Builder(this, CHANNEL_ID)
+                          .setSmallIcon(android.R.drawable.ic_media_play)
+                          .setContentTitle(title)
+                          .setContentText(durationText)
+                          .setSubText("Channel Soundboard")
+                          .setContentIntent(pi)
+                          .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                          .setOngoing(isPlaying)
+                          .setStyle(new androidx.media.app.NotificationCompat.MediaStyle()
+                              .setMediaSession(mediaSession.getSessionToken()))
+                          .build();
+
+                      PlaybackService.notification = notif;
+                      PlaybackService.stopRequested = false;
+                      PlaybackService.keepCpuAwake = isPlaying;
+                      PlaybackService running = PlaybackService.instance;
+                      if (running != null) {
+                          running.refresh();
+                      } else {
+                          try {
+                              ContextCompat.startForegroundService(this, new Intent(this, PlaybackService.class));
+                          } catch (Exception e) {
+                              NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                              if (nm != null) nm.notify(NOTIF_ID, notif);
+                          }
+                      }
+
+                      tickHandler.removeCallbacks(tick);
+                      if (isPlaying) tickHandler.post(tick);
+                  });
+              }
+
+              private void hideCard() {
+                  runOnUiThread(() -> {
+                      tickHandler.removeCallbacks(tick);
+                      PlaybackService.stopRequested = true;
+                      if (PlaybackService.instance != null) PlaybackService.instance.shutDown();
+                      NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                      if (nm != null) nm.cancel(NOTIF_ID);
+                  });
+              }
+
+              public class LockscreenBridge {
+                  @JavascriptInterface
+                  public void updateCard(String title, String subtitle, boolean isPlaying, long positionMs, long durationMs) {
+                      showOrUpdateCard(title, subtitle, isPlaying, positionMs, durationMs);
+                  }
+
+                  @JavascriptInterface
+                  public void clearCard() {
+                      hideCard();
+                  }
+              }
+
+              @Override
+              public void onDestroy() {
+                  hideCard();
+                  if (mediaSession != null) {
+                      mediaSession.setActive(false);
+                      mediaSession.release();
+                  }
+                  super.onDestroy();
+              }
+          }
+          EOF
+
+          cat << 'EOF' > "$(dirname "$MAIN_ACT")/PlaybackService.java"
+          package com.balramsevak.channelsoundboard;
+
+          import android.app.Notification;
+          import android.app.Service;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.pm.ServiceInfo;
+          import android.os.Build;
+          import android.os.IBinder;
+          import android.os.PowerManager;
+
+          public class PlaybackService extends Service {
+              static final int NOTIF_ID = 1001;
+              static PlaybackService instance;
+              static Notification notification;
+              static boolean stopRequested;
+              static boolean keepCpuAwake;
+              private PowerManager.WakeLock wakeLock;
+
+              @Override
+              public int onStartCommand(Intent intent, int flags, int startId) {
+                  if (notification == null) {
+                      stopSelf();
+                      return START_NOT_STICKY;
+                  }
+                  instance = this;
+                  refresh();
+                  if (stopRequested) shutDown();
+                  return START_NOT_STICKY;
+              }
+
+              void refresh() {
+                  try {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                          startForeground(NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+                      } else {
+                          startForeground(NOTIF_ID, notification);
+                      }
+                  } catch (Exception e) {
+                      android.util.Log.w("PlaybackService", "startForeground failed", e);
+                  }
+                  if (wakeLock == null) {
+                      PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                      wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "csb:playback");
+                      wakeLock.setReferenceCounted(false);
+                  }
+                  if (keepCpuAwake) {
+                      wakeLock.acquire();
+                  } else if (wakeLock.isHeld()) {
+                      wakeLock.release();
+                  }
+              }
+
+              void shutDown() {
+                  instance = null;
+                  if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
+                  stopForeground(true);
+                  stopSelf();
+              }
+
+              @Override
+              public void onDestroy() {
+                  if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
+                  if (instance == this) instance = null;
+                  super.onDestroy();
+              }
+
+              @Override
+              public IBinder onBind(Intent intent) {
+                  return null;
+              }
+          }
+          EOF
+
+      - name: Add WakeLock & Audio Permissions to AndroidManifest
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.WAKE_LOCK" \/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" \/>\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" \/>/' "$MANIFEST"
+          sed -i 's/<\/application>/    <service android:name=".PlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback" \/>\n    <\/application>/' "$MANIFEST"
+          grep -q "PlaybackService" "$MANIFEST"
+          grep -q "FOREGROUND_SERVICE_MEDIA_PLAYBACK" "$MANIFEST"
+
+      - name: Sync Capacitor & Build Debug APK
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChannelSoundboard-v13-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
