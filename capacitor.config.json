@@ -1,0 +1,12 @@
+{
+  "appId": "com.balramsevak.channelsoundboard",
+  "appName": "Channel Soundboard",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#121212"
+  }
+}

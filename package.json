@@ -1,0 +1,16 @@
+{
+  "name": "channel-soundboard",
+  "version": "12.0.0",
+  "description": "Channel Soundboard Mobile App - Balram Sevak",
+  "main": "www/index.html",
+  "scripts": {
+    "build": "echo 'Static web files ready'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.1",
+    "@capacitor/core": "^6.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.1"
+  }
+}
