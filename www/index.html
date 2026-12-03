@@ -910,6 +910,12 @@ async function computeWaveformPeaksBackground(chId, blob) {
 }
 
 // ==================== PLAYBACK ENGINE ====================
+// Web Audio सिर्फ़ तब, जब EQ या Bass चालू हो। वरना आवाज़ सीधे <audio> से निकलती है,
+// जो लॉकस्क्रीन/बैकग्राउंड में AudioContext के रुकने पर भी बंद नहीं होती।
+function needsWebAudio() {
+  return (state.settings.eqPreset || 'Flat') !== 'Flat' || Number(state.settings.bassDb || 0) !== 0;
+}
+
 async function createOrGetPlayer(ch) {
   if (players.has(ch.id)) return players.get(ch.id);
   await ensureAudioContext();
@@ -929,7 +935,7 @@ async function createOrGetPlayer(ch) {
   // ONLY attach createMediaElementSource when AudioContext is actively running!
   // If AudioContext is suspended in background/lockscreen, attaching MediaElementSource
   // hijacks the audio stream into a frozen graph and makes the song play silently!
-  if (!document.hidden && audioCtx && audioCtx.state === 'running') {
+  if (needsWebAudio() && !document.hidden && audioCtx && audioCtx.state === 'running') {
     try {
       source = audioCtx.createMediaElementSource(audio);
       chGain = audioCtx.createGain();
@@ -1043,7 +1049,7 @@ function updateChannelGain(ch, rt, immediate = false) {
 const activeFades = new Set();
 
 function fadeChannel(rt, ch, fromMult, toMult, durationSec, onComplete) {
-  if (durationSec <= 0) {
+  if (durationSec <= 0 || (document.hidden && toMult > fromMult)) {
     rt.fadeMultiplier = toMult;
     updateChannelGain(ch, rt, true);
     if (onComplete) onComplete();
@@ -1411,11 +1417,15 @@ async function triggerClipForChannel(ch, rt, clipObj) {
   clipAudio.crossOrigin = 'anonymous';
   clipAudio.volume = 1.0;
 
-  const clipSrc = audioCtx.createMediaElementSource(clipAudio);
-  const clipGain = audioCtx.createGain();
-  clipGain.gain.value = 1.0;
-  clipSrc.connect(clipGain);
-  clipGain.connect(bassFilter);
+  if (needsWebAudio() && !document.hidden && audioCtx.state === 'running') {
+    const clipSrc = audioCtx.createMediaElementSource(clipAudio);
+    const clipGain = audioCtx.createGain();
+    clipGain.gain.value = 1.0;
+    clipSrc.connect(clipGain);
+    clipGain.connect(bassFilter);
+  } else {
+    clipAudio.volume = Math.max(0, Math.min(1, state.masterVol / 100));
+  }
 
   rt.activeClipAudio = clipAudio;
   rt.activeClipObj = clipObj;
@@ -1690,7 +1700,7 @@ async function checkScheduledTimers() {
 
 setInterval(checkScheduledTimers, 1500);
 function upgradePlayersToWebAudioIfRunning() {
-  if (!audioCtx || audioCtx.state !== 'running') return;
+  if (!needsWebAudio() || document.hidden || !audioCtx || audioCtx.state !== 'running') return;
   for (const [chId, rt] of players.entries()) {
     if (!rt.webAudioRouted && rt.audio) {
       try {
