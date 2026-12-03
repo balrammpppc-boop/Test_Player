@@ -73,6 +73,7 @@ jobs:
                   }
               };
               private MediaSessionCompat mediaSession;
+              private NativeAudio nativeAudio;
 
               @Override
               public void onCreate(Bundle savedInstanceState) {
@@ -123,6 +124,8 @@ jobs:
 
                   if (getBridge() != null && getBridge().getWebView() != null) {
                       getBridge().getWebView().addJavascriptInterface(new LockscreenBridge(), "AndroidLockscreen");
+                    nativeAudio = new NativeAudio(this, this::runJs);
+                    getBridge().getWebView().addJavascriptInterface(nativeAudio, "AndroidAudio");
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                           getBridge().getWebView().setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
                       }
@@ -258,6 +261,7 @@ jobs:
               @Override
               public void onDestroy() {
                   hideCard();
+                  if (nativeAudio != null) nativeAudio.releaseAll();
                   if (mediaSession != null) {
                       mediaSession.setActive(false);
                       mediaSession.release();
@@ -342,6 +346,335 @@ jobs:
           }
           EOF
 
+      - name: Add Native Audio Player
+        run: |
+          MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java")
+          cat << 'EOF' > "$(dirname "$MAIN_ACT")/NativeAudio.java"
+          package com.balramsevak.channelsoundboard;
+
+          import android.content.Context;
+          import android.media.AudioAttributes;
+          import android.media.AudioFocusRequest;
+          import android.media.AudioManager;
+          import android.media.MediaPlayer;
+          import android.media.audiofx.BassBoost;
+          import android.media.audiofx.Equalizer;
+          import android.os.Build;
+          import android.os.PowerManager;
+          import android.util.Base64;
+          import android.webkit.JavascriptInterface;
+
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.util.ArrayList;
+          import java.util.LinkedHashMap;
+          import java.util.Map;
+
+          // गीत WebView के बजाय सीधे Android के MediaPlayer से बजते हैं
+          public class NativeAudio {
+              public interface Js {
+                  void run(String js);
+              }
+
+              // एक साथ तैयार रखे जाने वाले player की सीमा (बजते गीत कभी बंद नहीं होते)
+              private static final int MAX_OPEN = 6;
+
+              private static class Track {
+                  String fileId;
+                  MediaPlayer player;
+                  Equalizer equalizer;
+                  BassBoost bass;
+                  int duration;
+                  int position;
+                  int pendingSeek = -1;
+                  float volume = 1f;
+                  boolean playing;
+              }
+
+              private final Context context;
+              private final Js js;
+              private final AudioManager audioManager;
+              private final LinkedHashMap<String, Track> tracks = new LinkedHashMap<>(16, 0.75f, true);
+              private final AudioManager.OnAudioFocusChangeListener focusListener;
+              private AudioFocusRequest focusRequest;
+              private boolean hasFocus;
+              private float[] eqDb = new float[0];
+              private float bassDb = 0f;
+
+              public NativeAudio(Context context, Js js) {
+                  this.context = context.getApplicationContext();
+                  this.js = js;
+                  this.audioManager = (AudioManager) this.context.getSystemService(Context.AUDIO_SERVICE);
+                  this.focusListener = change -> {
+                      if (change == AudioManager.AUDIOFOCUS_LOSS) {
+                          hasFocus = false;
+                          notifyFocus("lost");
+                      } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                          notifyFocus("pause");
+                      } else if (change == AudioManager.AUDIOFOCUS_GAIN) {
+                          notifyFocus("resume");
+                      }
+                  };
+              }
+
+              private void notifyFocus(String type) {
+                  js.run("if (window.onNativeFocus) window.onNativeFocus('" + type + "');");
+              }
+
+              private void notifyTrack(String pid, String type) {
+                  js.run("if (window.onNativeAudio) window.onNativeAudio('" + safe(pid) + "','" + type + "');");
+              }
+
+              private static String safe(String id) {
+                  return id.replaceAll("[^A-Za-z0-9_\\-]", "_");
+              }
+
+              private File fileFor(String fileId) {
+                  File dir = new File(context.getFilesDir(), "audio");
+                  if (!dir.exists()) dir.mkdirs();
+                  return new File(dir, safe(fileId));
+              }
+
+              // ---------- फ़ाइलें ----------
+              @JavascriptInterface
+              public double fileSize(String fileId) {
+                  File f = fileFor(fileId);
+                  return f.exists() ? f.length() : -1;
+              }
+
+              @JavascriptInterface
+              public boolean writeChunk(String fileId, String base64, boolean first, boolean last) {
+                  File part = new File(fileFor(fileId).getPath() + ".part");
+                  try (FileOutputStream out = new FileOutputStream(part, !first)) {
+                      out.write(Base64.decode(base64, Base64.DEFAULT));
+                  } catch (Exception e) {
+                      part.delete();
+                      return false;
+                  }
+                  return !last || part.renameTo(fileFor(fileId));
+              }
+
+              @JavascriptInterface
+              public synchronized void deleteFile(String fileId) {
+                  for (Map.Entry<String, Track> e : new ArrayList<>(tracks.entrySet())) {
+                      if (e.getValue().fileId.equals(fileId)) release(e.getKey());
+                  }
+                  fileFor(fileId).delete();
+              }
+
+              // ---------- Player ----------
+              @JavascriptInterface
+              public synchronized double create(String pid, String fileId) {
+                  release(pid);
+                  Track t = new Track();
+                  t.fileId = fileId;
+                  if (!open(pid, t)) return -1;
+                  tracks.put(pid, t);
+                  trim(pid);
+                  return t.duration;
+              }
+
+              private boolean open(String pid, Track t) {
+                  if (t.player != null) return true;
+                  MediaPlayer mp = new MediaPlayer();
+                  try {
+                      mp.setAudioAttributes(new AudioAttributes.Builder()
+                          .setUsage(AudioAttributes.USAGE_MEDIA)
+                          .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                          .build());
+                      mp.setWakeMode(context, PowerManager.PARTIAL_WAKE_LOCK);
+                      mp.setDataSource(fileFor(t.fileId).getAbsolutePath());
+                      mp.prepare();
+                  } catch (Exception e) {
+                      mp.release();
+                      return false;
+                  }
+                  mp.setOnCompletionListener(done -> {
+                      synchronized (NativeAudio.this) {
+                          if (t.player != done) return;
+                          t.playing = false;
+                          t.position = t.duration;
+                      }
+                      notifyTrack(pid, "ended");
+                  });
+                  mp.setOnSeekCompleteListener(done -> {
+                      synchronized (NativeAudio.this) {
+                          t.pendingSeek = -1;
+                      }
+                  });
+                  mp.setOnErrorListener((failed, what, extra) -> {
+                      synchronized (NativeAudio.this) {
+                          if (t.player != failed) return true;
+                          close(t);
+                          t.playing = false;
+                      }
+                      notifyTrack(pid, "error");
+                      return true;
+                  });
+                  t.player = mp;
+                  t.duration = Math.max(0, mp.getDuration());
+                  mp.setVolume(t.volume, t.volume);
+                  if (t.position > 0 && t.position < t.duration) mp.seekTo(t.position);
+                  applyEffects(t);
+                  return true;
+              }
+
+              private void close(Track t) {
+                  if (t.equalizer != null) { t.equalizer.release(); t.equalizer = null; }
+                  if (t.bass != null) { t.bass.release(); t.bass = null; }
+                  if (t.player != null) { t.player.release(); t.player = null; }
+                  t.pendingSeek = -1;
+              }
+
+              private void trim(String keep) {
+                  int open = 0;
+                  for (Track t : tracks.values()) if (t.player != null) open++;
+                  for (Map.Entry<String, Track> e : new ArrayList<>(tracks.entrySet())) {
+                      if (open <= MAX_OPEN) return;
+                      Track t = e.getValue();
+                      if (t.player == null || t.playing || e.getKey().equals(keep)) continue;
+                      t.position = t.player.getCurrentPosition();
+                      close(t);
+                      open--;
+                  }
+              }
+
+              @JavascriptInterface
+              public synchronized boolean play(String pid) {
+                  Track t = tracks.get(pid);
+                  if (t == null || !open(pid, t)) return false;
+                  requestFocus();
+                  try {
+                      t.player.start();
+                  } catch (IllegalStateException e) {
+                      close(t);
+                      return false;
+                  }
+                  t.playing = true;
+                  trim(pid);
+                  return true;
+              }
+
+              @JavascriptInterface
+              public synchronized void pause(String pid) {
+                  Track t = tracks.get(pid);
+                  if (t == null) return;
+                  t.playing = false;
+                  if (t.player != null && t.player.isPlaying()) t.player.pause();
+              }
+
+              @JavascriptInterface
+              public synchronized void seek(String pid, double ms) {
+                  Track t = tracks.get(pid);
+                  if (t == null) return;
+                  int target = (int) Math.max(0, Math.min(ms, t.duration));
+                  t.position = target;
+                  if (t.player != null) {
+                      t.pendingSeek = target;
+                      t.player.seekTo(target);
+                  }
+              }
+
+              @JavascriptInterface
+              public synchronized double position(String pid) {
+                  Track t = tracks.get(pid);
+                  if (t == null) return 0;
+                  if (t.pendingSeek >= 0) return t.pendingSeek;
+                  if (t.player != null && t.playing) t.position = t.player.getCurrentPosition();
+                  return t.position;
+              }
+
+              @JavascriptInterface
+              public synchronized void setVolume(String pid, double volume) {
+                  Track t = tracks.get(pid);
+                  if (t == null) return;
+                  t.volume = (float) Math.max(0, Math.min(1, volume));
+                  if (t.player != null) t.player.setVolume(t.volume, t.volume);
+              }
+
+              @JavascriptInterface
+              public synchronized void release(String pid) {
+                  Track t = tracks.remove(pid);
+                  if (t != null) close(t);
+              }
+
+              @JavascriptInterface
+              public synchronized void releaseAll() {
+                  for (Track t : tracks.values()) close(t);
+                  tracks.clear();
+                  abandonFocus();
+              }
+
+              // ---------- EQ और Bass ----------
+              // csv: पाँच band के dB, जैसे "4,2,-1,3,5"
+              @JavascriptInterface
+              public synchronized void setEffects(String csv, double bass) {
+                  String[] parts = csv.split(",");
+                  float[] gains = new float[parts.length];
+                  for (int i = 0; i < parts.length; i++) {
+                      try {
+                          gains[i] = Float.parseFloat(parts[i].trim());
+                      } catch (NumberFormatException e) {
+                          gains[i] = 0f;
+                      }
+                  }
+                  eqDb = gains;
+                  bassDb = (float) bass;
+                  for (Track t : tracks.values()) applyEffects(t);
+              }
+
+              private void applyEffects(Track t) {
+                  if (t.player == null) return;
+                  boolean eqOn = false;
+                  for (float g : eqDb) if (g != 0f) eqOn = true;
+                  try {
+                      if (eqOn && t.equalizer == null) t.equalizer = new Equalizer(0, t.player.getAudioSessionId());
+                      if (t.equalizer != null) {
+                          short[] range = t.equalizer.getBandLevelRange();
+                          short bands = t.equalizer.getNumberOfBands();
+                          for (short b = 0; b < bands && b < eqDb.length; b++) {
+                              int level = (int) (eqDb[b] * 100);
+                              t.equalizer.setBandLevel(b, (short) Math.max(range[0], Math.min(range[1], level)));
+                          }
+                          t.equalizer.setEnabled(eqOn);
+                      }
+                      if (bassDb > 0 && t.bass == null) t.bass = new BassBoost(0, t.player.getAudioSessionId());
+                      if (t.bass != null) {
+                          t.bass.setStrength((short) Math.max(0, Math.min(1000, (int) (bassDb / 12f * 1000))));
+                          t.bass.setEnabled(bassDb > 0);
+                      }
+                  } catch (RuntimeException e) {
+                      android.util.Log.w("NativeAudio", "audio effect not available", e);
+                  }
+              }
+
+              // ---------- Call आदि के समय रुकना ----------
+              private void requestFocus() {
+                  if (hasFocus || audioManager == null) return;
+                  int result;
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                          .setOnAudioFocusChangeListener(focusListener)
+                          .build();
+                      result = audioManager.requestAudioFocus(focusRequest);
+                  } else {
+                      result = audioManager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
+                  }
+                  hasFocus = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+              }
+
+              private void abandonFocus() {
+                  if (audioManager == null) return;
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      if (focusRequest != null) audioManager.abandonAudioFocusRequest(focusRequest);
+                  } else {
+                      audioManager.abandonAudioFocus(focusListener);
+                  }
+                  hasFocus = false;
+              }
+          }
+          EOF
+
       - name: Add WakeLock & Audio Permissions to AndroidManifest
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
@@ -374,5 +707,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ChannelSoundboard-v15-APK
+          name: ChannelSoundboard-v16-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
