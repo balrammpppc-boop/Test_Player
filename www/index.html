@@ -1,0 +1,2901 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Channel Soundboard v12 - Balram Sevak</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#141517">
+<style>
+  :root {
+    --bg: #141517;
+    --panel: #1a1c20;
+    --card: #24272d;
+    --strip-bg: #23262c;
+    --strip-btn: #2e323b;
+    --slider-track: #525866;
+    --slider-thumb: #e6e8ec;
+    --border: rgba(255, 255, 255, 0.14);
+    --text: #f3f6fc;
+    --muted: #9aa7be;
+    --accent: #f5b400;
+    --accent-text: #141517;
+    --playing: #ffd600;
+    --danger: #ff5252;
+    --warn: #ffab40;
+    --btn-bg: #2a2e36;
+    --btn-active: #f5b400;
+  }
+  [data-theme="light"] {
+    --bg: #eef2f7;
+    --panel: #ffffff;
+    --card: #e6ebf2;
+    --strip-bg: #f8fafc;
+    --strip-btn: #dce3ed;
+    --slider-track: #94a3b8;
+    --slider-thumb: #1e293b;
+    --border: rgba(15, 23, 42, 0.18);
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #d97706;
+    --accent-text: #ffffff;
+    --playing: #eab308;
+    --danger: #cf222e;
+    --warn: #d97706;
+    --btn-bg: #dce3ed;
+    --btn-active: #d97706;
+  }
+  [data-theme="blue"] {
+    --bg: #0c1424;
+    --panel: #132038;
+    --card: #1b2c4d;
+    --strip-bg: #182744;
+    --strip-btn: #243961;
+    --slider-track: #4c6ea8;
+    --slider-thumb: #e6f4ff;
+    --border: rgba(125, 211, 252, 0.2);
+    --text: #e6f4ff;
+    --muted: #93b8d9;
+    --accent: #f5b400;
+    --accent-text: #141517;
+    --playing: #ffd166;
+    --danger: #ef476f;
+    --warn: #f78c6b;
+    --btn-bg: #22355c;
+    --btn-active: #f5b400;
+  }
+  [data-theme="green"] {
+    --bg: #0d1912;
+    --panel: #14261b;
+    --card: #1c3626;
+    --strip-bg: #193022;
+    --strip-btn: #264733;
+    --slider-track: #4d8061;
+    --slider-thumb: #ebfaef;
+    --border: rgba(134, 239, 172, 0.2);
+    --text: #ebfaef;
+    --muted: #95c4a3;
+    --accent: #f5b400;
+    --accent-text: #141517;
+    --playing: #ffeb3b;
+    --danger: #ff5252;
+    --warn: #ffb74d;
+    --btn-bg: #244430;
+    --btn-active: #f5b400;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+
+  #app {
+    display: flex; flex-direction: column;
+    width: 100%; height: 100%;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  /* Waveform Header */
+  .waveform-wrap {
+    position: relative; width: 100%; height: 64px;
+    background: #17191d;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0; cursor: pointer;
+  }
+  #waveformCanvas { width: 100%; height: 100%; display: block; }
+  .wf-time {
+    position: absolute; top: 5px; font-size: 13px; font-weight: 700;
+    color: #fff; padding: 1px 6px; pointer-events: none;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+  }
+  #wfElapsed { left: 6px; }
+  #wfRemaining { right: 6px; }
+
+  .track-banner {
+    background: #1a1c20;
+    border-bottom: 2px solid var(--accent);
+    padding: 6px 12px;
+    font-size: 14px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    flex-shrink: 0;
+  }
+
+  /* Main Workspace */
+  .workspace {
+    display: flex; flex: 1; overflow: hidden; min-height: 0;
+  }
+
+  /* Left Control Panel (matches reference layout) */
+  .left-panel {
+    width: 280px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 8px;
+    overflow-y: auto; flex-shrink: 0;
+  }
+
+  .transport-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0;
+  }
+  .circle-btn {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+  }
+  .circle-btn.main-play {
+    width: 54px; height: 54px;
+    background: var(--accent); color: var(--accent-text);
+    border-color: var(--accent); font-size: 18px;
+  }
+  .circle-btn:active, .pill-btn:active, .ch-pill:active, .ch-play-btn:active {
+    transform: scale(0.97);
+  }
+
+  .pill-btn {
+    width: 100%; min-height: 36px; border-radius: 18px;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 12px; font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .pill-btn.active {
+    background: var(--accent); color: var(--accent-text); border-color: var(--accent);
+  }
+  .pill-btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+  .mid-pills-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; flex-shrink: 0;
+  }
+  .mini-pill {
+    min-height: 34px; border-radius: 17px;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--border);
+    padding: 4px 6px; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 3px;
+    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .mini-pill.active {
+    background: var(--accent); color: var(--accent-text); border-color: var(--accent);
+  }
+
+  .timer-clear-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 2px 4px; flex-shrink: 0;
+  }
+  .timer-readout {
+    font-size: 13px; font-weight: 700; color: var(--text);
+    cursor: pointer; display: flex; align-items: center; gap: 5px;
+  }
+  .clear-pill-btn {
+    border-radius: 16px; padding: 5px 14px; font-size: 13px; font-weight: 700;
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .clear-pill-btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+  .master-row {
+    display: flex; align-items: center; gap: 8px; padding: 2px 4px; flex-shrink: 0;
+    font-size: 14px; font-weight: 700;
+  }
+  .master-row input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    flex: 1; height: 6px; border-radius: 3px;
+    background: var(--slider-track); outline: none; accent-color: var(--accent);
+  }
+  .master-row input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px; border-radius: 3px;
+  }
+  .master-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent); cursor: pointer; margin-top: -6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.45);
+  }
+
+  .left-meta-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 11px; color: var(--muted); padding: 0 4px; flex-shrink: 0;
+  }
+
+  /* Right Area: Pages & Channel Faders */
+  .right-area {
+    flex: 1; display: flex; flex-direction: column; overflow: hidden; min-height: 0; min-width: 0;
+  }
+  .page-bar {
+    display: flex; align-items: center; gap: 6px; padding: 5px 8px;
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    overflow-x: auto; flex-shrink: 0;
+  }
+  .page-tab {
+    padding: 5px 11px; border-radius: 8px; white-space: nowrap; font-size: 12px; font-weight: 700;
+    background: var(--card); color: var(--text); border: 1px solid var(--border); cursor: pointer;
+  }
+  .page-tab.drag-over { outline: 2px dashed var(--accent); }
+  .page-tab.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+  .channels-container {
+    flex: 1; display: flex; align-items: stretch; gap: 8px;
+    padding: 8px; overflow-x: auto; overflow-y: hidden; min-height: 0;
+  }
+
+  /* Tall Vertical Channel Strip with Big Fader Track */
+  .channel-strip {
+    width: 112px; min-width: 112px; height: 100%;
+    background: var(--strip-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 8px 6px 6px;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: space-between; gap: 4px;
+    position: relative; flex-shrink: 0;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+  }
+  .channel-strip.playing {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1.5px var(--accent);
+  }
+  .channel-strip.dragging-card {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  .channel-strip.drag-over {
+    border: 2px solid var(--accent);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+  }
+  .drag-ghost-card {
+    position: fixed;
+    pointer-events: none;
+    z-index: 3000;
+    opacity: 0.94;
+    transform: scale(1.04) rotate(1.5deg);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.65);
+    border: 2px solid var(--accent) !important;
+  }
+
+  .ch-pill {
+    width: 94px; height: 30px; border-radius: 15px;
+    background: var(--strip-btn); color: var(--text);
+    border: 1px solid var(--border);
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .ch-pill.active {
+    background: var(--accent); color: var(--accent-text); border-color: var(--accent);
+  }
+  .ch-pill.muted-btn {
+    background: var(--danger); color: #fff; border-color: var(--danger);
+  }
+
+  .ch-play-btn {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--strip-btn); color: var(--text);
+    border: 1px solid var(--border);
+    font-size: 15px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .channel-strip.playing .ch-play-btn {
+    background: var(--accent); color: var(--accent-text); border-color: var(--accent);
+  }
+
+  /* Expanded Vertical Fader Rail from just below Play button down to Song Name */
+  .v-fader-wrap {
+    flex: 1; width: 100%; min-height: 110px;
+    display: flex; flex-direction: column; align-items: center; justify-content: stretch;
+    position: relative; padding: 2px 0 0;
+  }
+  .v-slider-box {
+    flex: 1; width: 44px; min-height: 90px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: visible;
+  }
+  .v-fader {
+    -webkit-appearance: none; appearance: none;
+    width: 170px; height: 6px;
+    background: var(--slider-track);
+    border-radius: 3px;
+    transform: rotate(-90deg);
+    transform-origin: center center;
+    cursor: pointer; outline: none;
+  }
+  .v-fader::-webkit-slider-runnable-track {
+    height: 6px; border-radius: 3px;
+  }
+  .v-fader::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 34px; height: 22px; border-radius: 11px;
+    background: var(--slider-thumb);
+    border: 1px solid rgba(0,0,0,0.25);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    cursor: pointer; margin-top: -8px;
+  }
+  .ch-vol-txt {
+    font-size: 12px; font-weight: 700; color: var(--text);
+    margin-top: 2px; flex-shrink: 0;
+  }
+
+  .ch-name-btn {
+    width: 100%; min-height: 28px;
+    background: var(--strip-btn);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 12px; font-weight: 700; text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    cursor: pointer; padding: 4px 6px; flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+    transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .ch-name-btn:hover {
+    border-color: var(--accent);
+  }
+  .ch-name-btn:active {
+    transform: scale(0.97);
+    background: var(--accent);
+    color: var(--accent-text);
+  }
+  .ch-time-row {
+    font-size: 11px; color: var(--muted); font-weight: 700; text-align: center;
+    flex-shrink: 0; line-height: 1.1;
+  }
+  .ch-drag-handle {
+    width: 100%; text-align: center; font-size: 12px; letter-spacing: 2px;
+    color: var(--muted); cursor: grab; padding: 2px 0; flex-shrink: 0;
+    touch-action: none;
+  }
+
+  .add-channel-card {
+    width: 104px; min-width: 104px; height: 100%;
+    border: 2px dashed var(--border); border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; cursor: pointer; color: var(--muted); font-weight: 700; font-size: 13px;
+    background: rgba(255,255,255,0.02); flex-shrink: 0;
+  }
+  .add-channel-card:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Portrait adaptation while keeping reference structure */
+  @media (orientation: portrait) {
+    .workspace { flex-direction: column; }
+    .left-panel {
+      width: 100%; max-height: 44vh;
+      border-right: none; border-bottom: 1px solid var(--border);
+      padding: 6px 10px; gap: 6px;
+    }
+    .circle-btn { width: 40px; height: 40px; }
+    .circle-btn.main-play { width: 48px; height: 48px; }
+    .pill-btn { min-height: 32px; padding: 4px 10px; font-size: 12px; }
+    .v-fader { width: 105px; }
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.74);
+    display: none; align-items: center; justify-content: center; z-index: 1000; padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+    width: 100%; max-width: 460px; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-header {
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14px;
+  }
+  .modal-body {
+    padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 13px;
+  }
+  .modal-footer {
+    padding: 8px 14px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+  }
+  .modal button {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .modal button.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .modal button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .modal button.warn { background: var(--warn); color: #000; border-color: var(--warn); }
+  .form-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  input[type="text"], input[type="time"], select {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 8px; font-size: 13px;
+  }
+  .clip-item {
+    display: flex; align-items: center; gap: 5px; background: var(--card);
+    padding: 6px; border-radius: 8px; border: 1px solid var(--border);
+  }
+  .clip-item span.cname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+  .toast {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: #1b2232; color: #fff; padding: 8px 16px; border-radius: 20px;
+    font-size: 12px; z-index: 2000; display: none; border: 1px solid var(--accent);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Full Width Waveform -->
+  <div class="waveform-wrap" id="waveformWrap">
+    <canvas id="waveformCanvas"></canvas>
+    <div class="wf-time" id="wfElapsed">0:00</div>
+    <div class="wf-time" id="wfRemaining">-0:00</div>
+  </div>
+
+  <!-- Track Title Banner -->
+  <div class="track-banner" id="wfTitle">कोई गीत नहीं चल रहा</div>
+
+  <!-- Workspace -->
+  <div class="workspace">
+    <!-- Left Controls matching screenshot -->
+    <div class="left-panel">
+      <div class="transport-row">
+        <button class="circle-btn" id="btnPrev" title="Previous">⏮</button>
+        <button class="circle-btn" id="btnRew" title="-10s">⏪</button>
+        <button class="circle-btn main-play" id="btnPlayPauseAll" title="Play/Pause">▶</button>
+        <button class="circle-btn" id="btnFwd" title="+10s">⏩</button>
+        <button class="circle-btn" id="btnNext" title="Next">⏭</button>
+      </div>
+
+      <div class="mid-pills-row">
+        <button class="mini-pill" id="btnMultiplay">Multiplay</button>
+        <button class="mini-pill" id="btnShuffle">Shuffle</button>
+        <button class="mini-pill" id="btnEQ">EQ</button>
+        <button class="mini-pill" id="btnPageMode">Page:Stop</button>
+      </div>
+
+      <button class="pill-btn active" id="btnEndMode">🔁 Repeat</button>
+      <button class="pill-btn" id="btnSettings">⚙ Settings</button>
+
+      <div class="timer-clear-row">
+        <span class="timer-readout" id="btnPageTimer" title="Reset Played Time">🕒 0:00 / 0:00</span>
+        <button class="clear-pill-btn" id="btnClearPage">Clear</button>
+      </div>
+
+      <div class="master-row">
+        <span>Master</span>
+        <input type="range" id="masterSlider" min="0" max="100" value="100">
+        <span id="masterVal">100%</span>
+      </div>
+
+      <div class="left-meta-row">
+        <span id="nowPlayingBox">Balram Sevak</span>
+        <span id="statusBadge" style="color: var(--accent);">Offline Ready</span>
+      </div>
+    </div>
+
+    <!-- Right Area -->
+    <div class="right-area">
+      <div class="page-bar" id="pageBar"></div>
+      <div class="channels-container" id="channelsContainer"></div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="songFileInput" accept="audio/*" multiple style="display:none">
+<input type="file" id="replaceFileInput" accept="audio/*" style="display:none">
+<input type="file" id="clipFileInput" accept="audio/*" multiple style="display:none">
+
+<!-- Generic Modal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="modalTitle">Title</span>
+      <button id="modalCloseBtn">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== INDEXEDDB STORAGE ====================
+const DB_NAME = 'ChannelSoundboardDB_v12';
+const STORE_NAME = 'audioFiles';
+let db = null;
+
+function initDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const database = e.target.result;
+      if (!database.objectStoreNames.contains(STORE_NAME)) {
+        database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+    req.onerror = (e) => reject(e);
+  });
+}
+
+function saveAudioBlob(id, blob) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put({ id, blob });
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e);
+  });
+}
+
+function getAudioBlob(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).get(id);
+    req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+    req.onerror = (e) => reject(e);
+  });
+}
+
+function deleteAudioBlob(id) {
+  return new Promise((resolve) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).delete(id);
+    tx.oncomplete = () => resolve();
+  });
+}
+
+// ==================== APP STATE ====================
+const DEFAULT_STATE = {
+  pages: [
+    { id: 'page_1', name: 'Page 1', startTime: '', stopTime: '', channels: [] }
+  ],
+  activePageId: 'page_1',
+  multiplay: false,
+  shuffle: false,
+  endMode: 'repeat', // 'stop' | 'repeat' | 'continue'
+  pageMode: 'stop', // 'stop' | 'continue' | 'multiple'
+  masterVol: 100,
+  settings: {
+    fadeSec: 1.2,
+    crossfadeSec: 3.0,
+    clipDuckPct: 50,
+    theme: 'dark',
+    eqPreset: 'Flat',
+    bassDb: 0
+  }
+};
+
+let state = JSON.parse(localStorage.getItem('csb_state_v12') || 'null') || structuredClone(DEFAULT_STATE);
+function saveState() {
+  localStorage.setItem('csb_state_v12', JSON.stringify(state));
+  updateBackgroundKeepAlive();
+}
+
+const players = new Map();
+const audioUrlCache = new Map(); // fileId -> objectURL (keeps audio ready on lockscreen without IndexedDB delay)
+
+async function getCachedAudioUrl(fileId) {
+  if (audioUrlCache.has(fileId)) return audioUrlCache.get(fileId);
+  const blob = await getAudioBlob(fileId);
+  if (!blob) return null;
+  const url = URL.createObjectURL(blob);
+  audioUrlCache.set(fileId, url);
+  return url;
+}
+let primaryTrackId = null;
+let pagePlayedSeconds = 0;
+let shufflePlayedSet = new Set();
+let clearConfirmTimer = null;
+let replaceTargetChannelId = null;
+let clipTargetChannelId = null;
+
+// ==================== WEB AUDIO ENGINE & EQ ====================
+let audioCtx = null;
+let masterGain = null;
+let eqFilters = [];
+let bassFilter = null;
+let limiterNode = null;
+let keepAliveOsc = null;
+let silentAudioEl = null;
+let useDirectAudioFallback = false;
+
+const EQ_PRESETS = {
+  Flat: [0, 0, 0, 0, 0],
+  Pop: [-1, 2, 4, 2, -1],
+  Rock: [4, 2, -1, 3, 5],
+  Jazz: [3, 1, -2, 2, 4],
+  Classical: [4, 2, 0, 2, 4],
+  Vocal: [-2, 1, 5, 3, 0],
+  Dance: [5, 3, 0, 3, 4]
+};
+
+function createSilentWavUrl() {
+  const sampleRate = 8000;
+  const numSamples = 1600; // 200ms loop so timeupdate pulses frequently in background
+  const buffer = new ArrayBuffer(44 + numSamples * 2);
+  const view = new DataView(buffer);
+  const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + numSamples * 2, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, numSamples * 2, true);
+  return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+}
+
+let idleTimer = null;
+
+function goIdleIfStillIdle() {
+  idleTimer = null;
+  const busy = Array.from(players.values()).some(p => p.isPlaying) ||
+    (!!primaryTrackId && players.has(primaryTrackId)) ||
+    state.pages.some(p => p.startTime || p.stopTime || p.channels.some(c => c.startTime || c.stopTime));
+  if (busy) return;
+  if (silentAudioEl) silentAudioEl.pause();
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.playbackState = 'none';
+  }
+  if (window.AndroidLockscreen && typeof window.AndroidLockscreen.clearCard === 'function') {
+    window.AndroidLockscreen.clearCard();
+  }
+}
+
+function updateBackgroundKeepAlive() {
+  const playingList = Array.from(players.values()).filter(p => p.isPlaying);
+  const anyPlaying = playingList.length > 0;
+  const anyPausedWithTrack = !!primaryTrackId && players.has(primaryTrackId);
+  const anyTimerPending = state.pages.some(p =>
+    p.startTime || p.stopTime || p.channels.some(c => c.startTime || c.stopTime)
+  );
+
+  const badge = document.getElementById('statusBadge');
+
+  if (anyPlaying || anyPausedWithTrack || anyTimerPending) {
+    clearTimeout(idleTimer);
+    idleTimer = null;
+    if (!silentAudioEl) {
+      silentAudioEl = new Audio(createSilentWavUrl());
+      silentAudioEl.loop = true;
+      silentAudioEl.volume = 0.01;
+      silentAudioEl.addEventListener('timeupdate', () => {
+        checkActiveTracksCompletion(Date.now());
+        checkScheduledTimers();
+      });
+    }
+    if (silentAudioEl.paused) {
+      silentAudioEl.play().catch(() => {});
+    }
+
+    if (anyPlaying) {
+      const firstCh = findChannel(playingList[0].chId)?.channel;
+      const firstRt = players.get(playingList[0].chId);
+      if (firstCh) updateMediaSession(firstCh, firstRt);
+      if (badge) badge.textContent = 'Playing';
+    } else if (anyPausedWithTrack) {
+      if (badge) badge.textContent = 'Paused';
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.playbackState = 'paused';
+      }
+    } else if (anyTimerPending) {
+      if (badge) badge.textContent = '⏰ Timer Active';
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: 'Waiting for a scheduled start',
+          artist: 'Channel Soundboard - Balram Sevak',
+          album: getActivePage().name
+        });
+        navigator.mediaSession.playbackState = 'playing';
+        bindMediaSessionHandlers();
+      }
+      if (window.AndroidLockscreen && typeof window.AndroidLockscreen.updateCard === 'function') {
+        window.AndroidLockscreen.updateCard('Waiting for a scheduled start', 'Channel Soundboard - Balram Sevak', true, 0, 0);
+      }
+    }
+  } else {
+    if (badge) badge.textContent = 'Offline Ready';
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(goIdleIfStillIdle, 1500);
+  }
+}
+
+function syncAllChannelsOutputRouting() {
+  const ctxRunning = audioCtx && audioCtx.state === 'running';
+  useDirectAudioFallback = !ctxRunning;
+  for (const [chId, rt] of players.entries()) {
+    const found = findChannel(chId);
+    const ch = found?.channel;
+    if (!ch) continue;
+    if (ctxRunning && rt.webAudioRouted) {
+      rt.audio.volume = 1.0;
+      updateChannelGain(ch, rt, true);
+    } else {
+      // Direct HTML5 Audio output when AudioContext is suspended in background/lockscreen
+      const base = ch.muted ? 0 : (ch.volume / 100);
+      const mVol = state.masterVol / 100;
+      rt.audio.volume = Math.max(0, Math.min(1, base * mVol * (rt.duckFactor ?? 1) * (rt.fadeMultiplier ?? 1)));
+    }
+  }
+}
+
+async function ensureAudioContext() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+
+    audioCtx.addEventListener('statechange', () => {
+      syncAllChannelsOutputRouting();
+    });
+
+    bassFilter = audioCtx.createBiquadFilter();
+    bassFilter.type = 'lowshelf';
+    bassFilter.frequency.value = 100;
+
+    const freqs = [60, 230, 910, 3600, 14000];
+    eqFilters = freqs.map((f, idx) => {
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = idx === 0 ? 'lowshelf' : (idx === freqs.length - 1 ? 'highshelf' : 'peaking');
+      flt.frequency.value = f;
+      flt.Q.value = 1.0;
+      return flt;
+    });
+
+    limiterNode = audioCtx.createDynamicsCompressor();
+    limiterNode.threshold.value = -2;
+    limiterNode.knee.value = 6;
+    limiterNode.ratio.value = 12;
+    limiterNode.attack.value = 0.003;
+    limiterNode.release.value = 0.15;
+
+    masterGain = audioCtx.createGain();
+
+    bassFilter.connect(eqFilters[0]);
+    for (let i = 0; i < eqFilters.length - 1; i++) {
+      eqFilters[i].connect(eqFilters[i + 1]);
+    }
+    eqFilters[eqFilters.length - 1].connect(limiterNode);
+    limiterNode.connect(masterGain);
+    masterGain.connect(audioCtx.destination);
+
+    applyAudioSettings();
+    startKeepAlive();
+  }
+  if (audioCtx.state !== 'running') {
+    try {
+      audioCtx.resume().then(() => syncAllChannelsOutputRouting()).catch(() => {});
+    } catch (e) {}
+  }
+  syncAllChannelsOutputRouting();
+}
+
+function applyAudioSettings() {
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  masterGain.gain.cancelScheduledValues(now);
+  masterGain.gain.setValueAtTime(state.masterVol / 100, now);
+
+  bassFilter.gain.value = state.settings.bassDb || 0;
+  const gains = EQ_PRESETS[state.settings.eqPreset] || [0,0,0,0,0];
+  eqFilters.forEach((f, i) => f.gain.value = gains[i]);
+  syncAllChannelsOutputRouting();
+}
+
+function startKeepAlive() {
+  if (keepAliveOsc || !audioCtx) return;
+  try {
+    keepAliveOsc = audioCtx.createOscillator();
+    const tinyGain = audioCtx.createGain();
+    keepAliveOsc.frequency.value = 20;
+    tinyGain.gain.value = 0.0001;
+    keepAliveOsc.connect(tinyGain);
+    tinyGain.connect(audioCtx.destination);
+    keepAliveOsc.start();
+  } catch (e) {}
+}
+
+// ==================== UTILITIES ====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+}
+
+function formatTime(sec) {
+  if (!isFinite(sec) || sec < 0) sec = 0;
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s < 10 ? '0' : ''}${s}`;
+}
+
+function parseTimeStr(str) {
+  if (!str) return 0;
+  const parts = str.trim().split(':').map(Number);
+  if (parts.length === 2) return (parts[0] || 0) * 60 + (parts[1] || 0);
+  return Number(str) || 0;
+}
+
+function getActivePage() {
+  return state.pages.find(p => p.id === state.activePageId) || state.pages[0];
+}
+
+function findChannel(chId) {
+  for (const p of state.pages) {
+    const ch = p.channels.find(c => c.id === chId);
+    if (ch) return { page: p, channel: ch };
+  }
+  return null;
+}
+
+function getMediaDurationFast(file) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const a = new Audio();
+    a.preload = 'metadata';
+    const done = (val) => {
+      URL.revokeObjectURL(url);
+      resolve(isFinite(val) && val > 0 ? val : 0);
+    };
+    a.onloadedmetadata = () => done(a.duration);
+    a.onerror = () => done(0);
+    setTimeout(() => done(0), 1200);
+    a.src = url;
+  });
+}
+
+async function computeWaveformPeaksBackground(chId, blob) {
+  try {
+    if (!blob || blob.size > 20 * 1024 * 1024) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const tmpCtx = new AC();
+    const arrBuf = await blob.arrayBuffer();
+    const audioBuf = await tmpCtx.decodeAudioData(arrBuf);
+    const raw = audioBuf.getChannelData(0);
+    const samples = 240;
+    const blockSize = Math.max(1, Math.floor(raw.length / samples));
+    const peaks = [];
+    for (let i = 0; i < samples; i++) {
+      let max = 0;
+      const start = i * blockSize;
+      const end = Math.min(raw.length, start + blockSize);
+      for (let j = start; j < end; j += 24) {
+        const val = Math.abs(raw[j] || 0);
+        if (val > max) max = val;
+      }
+      peaks.push(Math.min(1, max));
+    }
+    try { tmpCtx.close(); } catch (e) {}
+
+    const found = findChannel(chId);
+    if (found) {
+      found.channel.peaks = peaks;
+      if ((!found.channel.duration || found.channel.duration <= 0) && audioBuf.duration > 0) {
+        found.channel.duration = audioBuf.duration;
+      }
+      saveState();
+      renderChannels();
+      drawWaveform();
+    }
+  } catch (e) {}
+}
+
+// ==================== PLAYBACK ENGINE ====================
+async function createOrGetPlayer(ch) {
+  if (players.has(ch.id)) return players.get(ch.id);
+  await ensureAudioContext();
+  const url = await getCachedAudioUrl(ch.fileId);
+  if (!url) {
+    showToast('ऑडियो फ़ाइल नहीं मिली');
+    return null;
+  }
+  const audio = new Audio(url);
+  audio.crossOrigin = 'anonymous';
+  audio.preload = 'auto';
+
+  let source = null;
+  let chGain = null;
+  let webAudioRouted = false;
+
+  // ONLY attach createMediaElementSource when AudioContext is actively running!
+  // If AudioContext is suspended in background/lockscreen, attaching MediaElementSource
+  // hijacks the audio stream into a frozen graph and makes the song play silently!
+  if (!document.hidden && audioCtx && audioCtx.state === 'running') {
+    try {
+      source = audioCtx.createMediaElementSource(audio);
+      chGain = audioCtx.createGain();
+      chGain.gain.value = ch.muted ? 0 : (ch.volume / 100);
+      source.connect(chGain);
+      chGain.connect(bassFilter);
+      audio.volume = 1.0;
+      webAudioRouted = true;
+    } catch (e) {
+      webAudioRouted = false;
+    }
+  }
+
+  if (!webAudioRouted) {
+    const base = ch.muted ? 0 : (ch.volume / 100);
+    audio.volume = Math.max(0, Math.min(1, base * (state.masterVol / 100)));
+  }
+
+  const rt = {
+    chId: ch.id,
+    audio,
+    source,
+    chGain,
+    webAudioRouted,
+    url,
+    isPlaying: false,
+    duckFactor: 1.0,
+    fadeMultiplier: 1.0,
+    activeClipAudio: null,
+    activeClipObj: null,
+    crossfadeTriggered: false,
+    endedHandled: false,
+    _nextPrewarmed: false,
+    lastSyncWallMs: Date.now(),
+    lastSyncAudioTime: 0,
+    trackStartWallMs: Date.now(),
+    trackEndWallMs: 0
+  };
+
+  try { audio.load(); } catch (e) {}
+  audio.addEventListener('ended', () => handleTrackEnded(ch.id));
+  audio.addEventListener('playing', () => resetWallClock(rt));
+  audio.addEventListener('seeking', () => resetWallClock(rt));
+  audio.addEventListener('timeupdate', () => {
+    const curRt = players.get(ch.id);
+    const curFound = findChannel(ch.id);
+    if (!curRt || !curRt.isPlaying || !curFound || curRt.endedHandled) return;
+    const curT = syncPlayingTrackWithWallClock(curRt, curFound.channel, Date.now());
+    const durT = curRt.audio.duration || curFound.channel.duration || 0;
+    if (durT > 0 && curT >= durT - 0.15) {
+      if (state.endMode === 'continue' && !curRt.crossfadeTriggered) {
+        const nextCh = getNextChannelInSequence(ch.id);
+        if (nextCh) {
+          curRt.endedHandled = true;
+          curRt.crossfadeTriggered = true;
+          stopChannel(ch.id, 0);
+          const nextRt = players.get(nextCh.id);
+          if (nextRt) {
+            prepareAndStartPlayerSync(nextCh, nextRt, nextCh.id, { manual: false });
+            updateMediaSession(nextCh, nextRt);
+            updateBackgroundKeepAlive();
+            const upcoming = getNextChannelInSequence(nextCh.id, true);
+            if (upcoming && !players.has(upcoming.id)) {
+              createOrGetPlayer(upcoming).catch(() => {});
+            }
+          } else {
+            playChannel(nextCh.id, { manual: false });
+          }
+        }
+      } else {
+        handleTrackEnded(ch.id, false);
+      }
+    }
+  });
+  players.set(ch.id, rt);
+  return rt;
+}
+
+function resetWallClock(rt) {
+  const now = Date.now();
+  const cur = rt.audio.currentTime || 0;
+  const dur = rt.audio.duration || 0;
+  rt.lastSyncWallMs = now;
+  rt.lastSyncAudioTime = cur;
+  rt.trackStartWallMs = now - Math.round(cur * 1000);
+  rt.trackEndWallMs = dur > 0 && isFinite(dur) ? rt.trackStartWallMs + Math.round(dur * 1000) : 0;
+}
+
+function updateChannelGain(ch, rt, immediate = false) {
+  if (!rt || !ch) return;
+  const base = ch.muted ? 0 : (ch.volume / 100);
+  const targetVal = Math.max(0, Math.min(1.5, base * rt.duckFactor * rt.fadeMultiplier));
+  const ctxRunning = audioCtx && audioCtx.state === 'running';
+
+  if (rt.webAudioRouted && rt.chGain && ctxRunning) {
+    rt.audio.volume = 1.0;
+    const now = audioCtx.currentTime;
+    rt.chGain.gain.cancelScheduledValues(now);
+    if (immediate) {
+      rt.chGain.gain.setValueAtTime(targetVal, now);
+    } else {
+      rt.chGain.gain.setTargetAtTime(targetVal, now, 0.03);
+    }
+  } else {
+    // Direct HTMLAudioElement volume control works even when screen is locked or app is in background
+    const mVol = state.masterVol / 100;
+    rt.audio.volume = Math.max(0, Math.min(1, targetVal * mVol));
+  }
+}
+
+const activeFades = new Set();
+
+function fadeChannel(rt, ch, fromMult, toMult, durationSec, onComplete) {
+  if (durationSec <= 0) {
+    rt.fadeMultiplier = toMult;
+    updateChannelGain(ch, rt, true);
+    if (onComplete) onComplete();
+    return;
+  }
+  const startMs = Date.now();
+  const totalMs = durationSec * 1000;
+  rt.fadeMultiplier = fromMult;
+  updateChannelGain(ch, rt, true);
+  let iv = null;
+  const step = () => {
+    const k = Math.min(1, (Date.now() - startMs) / totalMs);
+    rt.fadeMultiplier = fromMult + ((toMult - fromMult) * k);
+    updateChannelGain(ch, rt, true);
+    if (k >= 1) {
+      clearInterval(iv);
+      activeFades.delete(step);
+      if (onComplete) onComplete();
+    }
+  };
+  activeFades.add(step);
+  iv = setInterval(step, totalMs / 20);
+}
+
+function prepareAndStartPlayerSync(ch, rt, chId, opts = {}) {
+  if (!state.multiplay && !opts.isCrossfade) {
+    const fadeOutSec = opts.manual ? state.settings.fadeSec : 0;
+    for (const [otherId, otherRt] of players.entries()) {
+      if (otherId !== chId && otherRt.isPlaying) {
+        stopChannel(otherId, fadeOutSec);
+      }
+    }
+  }
+
+  if (rt.webAudioRouted && rt.chGain && audioCtx && audioCtx.state === 'running') {
+    try {
+      rt.chGain.disconnect();
+      rt.chGain.connect(bassFilter);
+    } catch (e) {}
+  }
+
+  try {
+    if (rt.audio.ended || (rt.audio.duration && rt.audio.currentTime >= (rt.audio.duration - 0.15))) {
+      rt.audio.currentTime = 0;
+      resetClipsForChannel(ch);
+    }
+  } catch (e) {}
+
+  if ((rt.audio.currentTime || 0) < 0.2) {
+    resetClipsForChannel(ch);
+  }
+
+  rt.duckFactor = 1.0;
+  rt.crossfadeTriggered = false;
+  rt.endedHandled = false;
+  rt._nextPrewarmed = false;
+  rt.isPlaying = true;
+  const nowPlayMs = Date.now();
+  const estDurSec = rt.audio.duration || ch.duration || 0;
+  const curStartSec = rt.audio.currentTime || 0;
+  rt.lastSyncWallMs = nowPlayMs;
+  rt.lastSyncAudioTime = curStartSec;
+  rt.trackStartWallMs = nowPlayMs - Math.round(curStartSec * 1000);
+  rt.trackEndWallMs = estDurSec > 0 ? rt.trackStartWallMs + Math.round(estDurSec * 1000) : 0;
+  primaryTrackId = chId;
+
+  if (opts.manual) {
+    shufflePlayedSet.clear();
+    shufflePlayedSet.add(chId);
+  } else {
+    shufflePlayedSet.add(chId);
+  }
+
+  const fadeInSec = opts.isCrossfade ? state.settings.crossfadeSec : (opts.manual ? state.settings.fadeSec : 0);
+  if (fadeInSec > 0) {
+    fadeChannel(rt, ch, 0, 1, fadeInSec);
+  } else {
+    rt.fadeMultiplier = 1;
+    updateChannelGain(ch, rt, true);
+  }
+
+  if (rt.webAudioRouted && audioCtx && audioCtx.state === 'running') {
+    rt.audio.volume = 1.0;
+  } else {
+    updateChannelGain(ch, rt, true);
+  }
+
+  const playPromise = rt.audio.play();
+  if (playPromise && typeof playPromise.catch === 'function') {
+    playPromise.catch(() => {
+      if (audioCtx && audioCtx.state !== 'running') {
+        audioCtx.resume().catch(() => {});
+      }
+      updateChannelGain(ch, rt, true);
+      rt.audio.play().catch(() => {});
+    });
+  }
+}
+
+async function playChannel(chId, opts = {}) {
+  const found = findChannel(chId);
+  if (!found) return;
+  const { channel: ch } = found;
+
+  primaryTrackId = chId;
+  updateMediaSession(ch, players.get(chId) || null);
+
+  // If player already exists, start playback SYNCHRONOUSLY immediately so lockscreen never drops audio!
+  const existingRt = players.get(chId);
+  if (existingRt) {
+    prepareAndStartPlayerSync(ch, existingRt, chId, opts);
+    if (audioCtx && audioCtx.state !== 'running') {
+      audioCtx.resume().then(() => syncAllChannelsOutputRouting()).catch(() => {});
+    }
+    if (state.endMode === 'continue') {
+      const upcoming = getNextChannelInSequence(chId, true);
+      if (upcoming && !players.has(upcoming.id)) {
+        createOrGetPlayer(upcoming).catch(() => {});
+      }
+    }
+    updateMediaSession(ch, existingRt);
+    updateBackgroundKeepAlive();
+    renderChannels();
+    updateLeftControls();
+    return;
+  }
+
+  await ensureAudioContext();
+  applyAudioSettings();
+
+  const rt = await createOrGetPlayer(ch);
+  if (!rt) return;
+
+  prepareAndStartPlayerSync(ch, rt, chId, opts);
+
+  // Immediately pre-warm next track player while audio session is active (crucial for short/silent tracks!)
+  if (state.endMode === 'continue') {
+    const upcoming = getNextChannelInSequence(chId, true);
+    if (upcoming && !players.has(upcoming.id)) {
+      createOrGetPlayer(upcoming).catch(() => {});
+    }
+  }
+
+  // Force lockscreen / notification metadata update immediately
+  updateMediaSession(ch, rt);
+  updateBackgroundKeepAlive();
+  renderChannels();
+  updateLeftControls();
+}
+
+function pauseChannel(chId) {
+  const rt = players.get(chId);
+  if (!rt) return;
+  rt.audio.pause();
+  rt.isPlaying = false;
+  if (rt.activeClipAudio) {
+    rt.activeClipAudio.pause();
+  }
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.playbackState = 'paused';
+  }
+  const found = findChannel(chId);
+  if (found && window.AndroidLockscreen && typeof window.AndroidLockscreen.updateCard === 'function') {
+    const durMs = Math.round((rt.audio.duration || found.channel.duration || 0) * 1000);
+    const posMs = Math.round((rt.audio.currentTime || 0) * 1000);
+    window.AndroidLockscreen.updateCard(found.channel.name, 'Channel Soundboard - Balram Sevak', false, posMs, durMs);
+  }
+  updateBackgroundKeepAlive();
+  renderChannels();
+  updateLeftControls();
+}
+
+function stopChannel(chId, fadeSec = 0) {
+  const found = findChannel(chId);
+  const rt = players.get(chId);
+  if (!rt) return;
+
+  if (rt.activeClipAudio) {
+    rt.activeClipAudio.pause();
+    rt.activeClipAudio = null;
+  }
+  rt.duckFactor = 1.0;
+
+  if (found) {
+    found.channel.clips.forEach(c => c.played = false);
+  }
+
+  const finishStop = () => {
+    rt.audio.pause();
+    rt.audio.currentTime = 0;
+    rt.isPlaying = false;
+    rt.fadeMultiplier = 1;
+    rt.duckFactor = 1.0;
+    if (found) updateChannelGain(found.channel, rt, true);
+    if (primaryTrackId === chId) {
+      const nextActive = Array.from(players.values()).find(p => p.isPlaying);
+      primaryTrackId = nextActive ? nextActive.chId : null;
+    }
+    if (primaryTrackId) {
+      const activeFound = findChannel(primaryTrackId);
+      const activeRt = players.get(primaryTrackId);
+      if (activeFound && activeRt) {
+        updateMediaSession(activeFound.channel, activeRt);
+      }
+    }
+    updateBackgroundKeepAlive();
+    renderChannels();
+    updateLeftControls();
+  };
+
+  if (fadeSec > 0 && rt.isPlaying) {
+    fadeChannel(rt, found?.channel, rt.fadeMultiplier, 0, fadeSec, finishStop);
+  } else {
+    finishStop();
+  }
+}
+
+async function toggleChannelPlay(chId) {
+  const rt = players.get(chId);
+  if (rt && rt.isPlaying) {
+    pauseChannel(chId);
+  } else {
+    if (rt && rt.audio.paused && rt.audio.currentTime > 0) {
+      await ensureAudioContext();
+      if (!state.multiplay) {
+        for (const [otherId, otherRt] of players.entries()) {
+          if (otherId !== chId && otherRt.isPlaying) {
+            stopChannel(otherId, 0);
+          }
+        }
+      }
+      rt.isPlaying = true;
+      primaryTrackId = chId;
+      resetWallClock(rt);
+      updateChannelGain(findChannel(chId)?.channel, rt, true);
+      rt.audio.play().catch(() => {});
+      if (rt.activeClipAudio) rt.activeClipAudio.play().catch(() => {});
+      const found = findChannel(chId);
+      if (found) updateMediaSession(found.channel, rt);
+      updateBackgroundKeepAlive();
+      renderChannels();
+      updateLeftControls();
+    } else {
+      playChannel(chId, { manual: true });
+    }
+  }
+}
+
+function resetClipsForChannel(ch) {
+  if (!ch || !ch.clips) return;
+  ch.clips.forEach(c => c.played = false);
+}
+
+function getNextChannelInSequence(currentChId, peekOnly = false) {
+  const found = findChannel(currentChId);
+  if (!found) return null;
+  const { page } = found;
+
+  const eligible = page.channels.filter(c => !c.onlyAtTime && !c.startTime);
+
+  if (state.shuffle) {
+    const remaining = eligible.filter(c => !shufflePlayedSet.has(c.id));
+    if (remaining.length > 0) {
+      return remaining[Math.floor(Math.random() * remaining.length)];
+    }
+    return null;
+  }
+
+  const idx = page.channels.findIndex(c => c.id === currentChId);
+  for (let i = idx + 1; i < page.channels.length; i++) {
+    const cand = page.channels[i];
+    if (!cand.onlyAtTime && !cand.startTime) {
+      return cand;
+    }
+  }
+
+  if (state.pageMode === 'continue') {
+    const pIdx = state.pages.findIndex(p => p.id === page.id);
+    for (let pi = pIdx + 1; pi < state.pages.length; pi++) {
+      const nextPage = state.pages[pi];
+      const firstCand = nextPage.channels.find(c => !c.onlyAtTime && !c.startTime);
+      if (firstCand) {
+        if (!peekOnly) {
+          state.activePageId = nextPage.id;
+          renderPages();
+        }
+        return firstCand;
+      }
+    }
+  }
+  return null;
+}
+
+function handleTrackEnded(chId, fromCrossfade = false) {
+  const found = findChannel(chId);
+  const rt = players.get(chId);
+  if (rt) {
+    if (rt.endedHandled && !fromCrossfade) return;
+    rt.endedHandled = true;
+    rt.isPlaying = false;
+    rt.duckFactor = 1.0;
+    if (rt.activeClipAudio) {
+      rt.activeClipAudio.pause();
+      rt.activeClipAudio = null;
+    }
+  }
+  if (found) {
+    found.channel.clips.forEach(c => c.played = false);
+  }
+
+  const stillPlayingCount = Array.from(players.values()).filter(p => p.isPlaying).length;
+  if (stillPlayingCount > 0 && !fromCrossfade) {
+    renderChannels();
+    updateLeftControls();
+    return;
+  }
+
+  if (state.endMode === 'repeat') {
+    if (found && rt) {
+      prepareAndStartPlayerSync(found.channel, rt, chId, { manual: false });
+      updateMediaSession(found.channel, rt);
+      updateBackgroundKeepAlive();
+    } else {
+      playChannel(chId, { manual: false });
+    }
+    return;
+  }
+
+  if (state.endMode === 'continue' && !fromCrossfade) {
+    const nextCh = getNextChannelInSequence(chId);
+    if (nextCh) {
+      const nextRt = players.get(nextCh.id);
+      if (nextRt) {
+        prepareAndStartPlayerSync(nextCh, nextRt, nextCh.id, { manual: false });
+        updateMediaSession(nextCh, nextRt);
+        updateBackgroundKeepAlive();
+        const upcoming = getNextChannelInSequence(nextCh.id, true);
+        if (upcoming && !players.has(upcoming.id)) {
+          createOrGetPlayer(upcoming).catch(() => {});
+        }
+        renderChannels();
+        updateLeftControls();
+        return;
+      }
+      playChannel(nextCh.id, { manual: false });
+      return;
+    }
+  }
+
+  primaryTrackId = null;
+  updateBackgroundKeepAlive();
+  renderChannels();
+  updateLeftControls();
+}
+
+// ==================== CLIPS ENGINE (Guaranteed Fader Ducking During Clip) ====================
+async function triggerClipForChannel(ch, rt, clipObj) {
+  clipObj.played = true;
+  await ensureAudioContext();
+  const blob = await getAudioBlob(clipObj.fileId);
+  if (!blob) return;
+
+  const clipUrl = URL.createObjectURL(blob);
+  const clipAudio = new Audio(clipUrl);
+  clipAudio.crossOrigin = 'anonymous';
+  clipAudio.volume = 1.0;
+
+  const clipSrc = audioCtx.createMediaElementSource(clipAudio);
+  const clipGain = audioCtx.createGain();
+  clipGain.gain.value = 1.0;
+  clipSrc.connect(clipGain);
+  clipGain.connect(bassFilter);
+
+  rt.activeClipAudio = clipAudio;
+  rt.activeClipObj = clipObj;
+
+  const duckPct = Number(state.settings.clipDuckPct ?? 50);
+  const targetDuck = Math.max(0.02, (100 - duckPct) / 100);
+  rt.duckFactor = targetDuck;
+  updateChannelGain(ch, rt, true);
+
+  // Keep ducking enforced while clip plays even if UI/fader updates
+  const duckGuardInterval = setInterval(() => {
+    if (!rt.activeClipAudio) {
+      clearInterval(duckGuardInterval);
+      return;
+    }
+    rt.duckFactor = targetDuck;
+    updateChannelGain(ch, rt, true);
+  }, 120);
+
+  const restoreMainSongVolume = () => {
+    clearInterval(duckGuardInterval);
+    rt.activeClipAudio = null;
+    rt.activeClipObj = null;
+    rt.duckFactor = 1.0;
+    updateChannelGain(ch, rt, true);
+    URL.revokeObjectURL(clipUrl);
+  };
+
+  clipAudio.onended = restoreMainSongVolume;
+  clipAudio.onerror = restoreMainSongVolume;
+
+  try {
+    await clipAudio.play();
+  } catch (e) {
+    restoreMainSongVolume();
+  }
+}
+
+// ==================== MAIN TICK LOOP (100ms) ====================
+let lastLockscreenSyncMs = 0;
+
+function syncPlayingTrackWithWallClock(rt, ch, nowMs = Date.now()) {
+  if (!rt || !rt.isPlaying || !ch) return 0;
+  const dur = rt.audio.duration || ch.duration || 0;
+  if (dur > 0 && (!rt.trackEndWallMs || rt.trackEndWallMs <= 0)) {
+    const baseStart = rt.trackStartWallMs || (nowMs - Math.round((rt.audio.currentTime || 0) * 1000));
+    rt.trackStartWallMs = baseStart;
+    rt.trackEndWallMs = baseStart + Math.round(dur * 1000);
+  }
+  let cur = rt.audio.currentTime || 0;
+  const elapsedSec = (nowMs - (rt.lastSyncWallMs || nowMs)) / 1000;
+
+  if (dur > 0 && rt.trackEndWallMs > 0 && nowMs >= rt.trackEndWallMs - 150) {
+    cur = dur;
+    try { rt.audio.currentTime = Math.max(0, dur - 0.05); } catch (e) {}
+    rt.lastSyncWallMs = nowMs;
+    rt.lastSyncAudioTime = cur;
+    return cur;
+  }
+
+  if (elapsedSec > 0.25) {
+    const rate = rt.audio.playbackRate || 1.0;
+    const expectedFromEnd = (dur > 0 && rt.trackEndWallMs > 0)
+      ? Math.max(0, dur - ((rt.trackEndWallMs - nowMs) / 1000))
+      : ((rt.lastSyncAudioTime || 0) + (elapsedSec * rate));
+    const expectedCur = Math.max((rt.lastSyncAudioTime || 0) + (elapsedSec * rate), expectedFromEnd);
+    if (expectedCur - cur > 0.8) {
+      if (dur > 0 && expectedCur >= dur - 0.15) {
+        cur = dur;
+        try { rt.audio.currentTime = Math.max(0, dur - 0.05); } catch (e) {}
+      } else {
+        cur = dur > 0 ? Math.min(dur, expectedCur) : expectedCur;
+        try { rt.audio.currentTime = cur; } catch (e) {}
+        ch.clips.forEach(c => {
+          if ((Number(c.atSec) || 0) < cur) c.played = true;
+        });
+      }
+    }
+    rt.lastSyncWallMs = nowMs;
+    rt.lastSyncAudioTime = cur;
+  }
+  return cur;
+}
+
+function checkActiveTracksCompletion(nowMs = Date.now()) {
+  let count = 0;
+  for (const [chId, rt] of players.entries()) {
+    if (!rt.isPlaying) continue;
+    count++;
+    const found = findChannel(chId);
+    if (!found) continue;
+    const ch = found.channel;
+    const cur = syncPlayingTrackWithWallClock(rt, ch, nowMs);
+    const dur = rt.audio.duration || ch.duration || 0;
+
+    if (chId === primaryTrackId && nowMs - lastLockscreenSyncMs >= 1000) {
+      lastLockscreenSyncMs = nowMs;
+      if (window.AndroidLockscreen && typeof window.AndroidLockscreen.updateCard === 'function') {
+        window.AndroidLockscreen.updateCard(
+          ch.name,
+          'Channel Soundboard - Balram Sevak',
+          true,
+          Math.round(cur * 1000),
+          Math.round(dur * 1000)
+        );
+      }
+      if ('mediaSession' in navigator && typeof navigator.mediaSession.setPositionState === 'function' && dur > 0 && cur <= dur) {
+        try {
+          navigator.mediaSession.setPositionState({
+            duration: dur,
+            playbackRate: rt.audio.playbackRate || 1.0,
+            position: Math.max(0, Math.min(cur, dur))
+          });
+        } catch (e) {}
+      }
+    }
+
+    if (dur > 0 && (dur - cur) <= 5.0 && (dur - cur) > 0.15 && state.endMode === 'continue' && !rt._nextPrewarmed) {
+      rt._nextPrewarmed = true;
+      const preNext = getNextChannelInSequence(chId, true);
+      if (preNext && !players.has(preNext.id)) {
+        createOrGetPlayer(preNext).catch(() => {});
+      }
+    }
+
+    const wallClockExpired = (dur > 0 && rt.trackEndWallMs > 0 && nowMs >= rt.trackEndWallMs - 80);
+    if ((dur > 0 && (cur >= dur - 0.12 || rt.audio.ended || wallClockExpired)) && !rt.endedHandled) {
+      if (state.endMode === 'continue' && !rt.crossfadeTriggered) {
+        const nextCh = getNextChannelInSequence(chId);
+        if (nextCh) {
+          rt.endedHandled = true;
+          rt.crossfadeTriggered = true;
+          stopChannel(chId, 0);
+          const nextRt = players.get(nextCh.id);
+          if (nextRt) {
+            prepareAndStartPlayerSync(nextCh, nextRt, nextCh.id, { manual: false });
+            updateMediaSession(nextCh, nextRt);
+            updateBackgroundKeepAlive();
+            const upcoming = getNextChannelInSequence(nextCh.id, true);
+            if (upcoming && !players.has(upcoming.id)) {
+              createOrGetPlayer(upcoming).catch(() => {});
+            }
+          } else {
+            playChannel(nextCh.id, { manual: false });
+          }
+          continue;
+        }
+      }
+      handleTrackEnded(chId, false);
+      continue;
+    }
+
+    if (state.endMode === 'continue' && !rt.crossfadeTriggered && dur > 0) {
+      const cf = state.settings.crossfadeSec;
+      const triggerBefore = cf > 0 ? cf : 0.3;
+      if (dur - cur <= triggerBefore && dur - cur > 0.05) {
+        const nextCh = getNextChannelInSequence(chId);
+        if (nextCh) {
+          rt.crossfadeTriggered = true;
+          playChannel(nextCh.id, { isCrossfade: true });
+          if (cf > 0) {
+            fadeChannel(rt, ch, rt.fadeMultiplier, 0, cf, () => stopChannel(chId, 0));
+          }
+        }
+      }
+    }
+
+    if (ch.clipsActive && !rt.activeClipAudio && ch.clips && ch.clips.length > 0) {
+      for (const c of ch.clips) {
+        const targetSec = Number(c.atSec) || 0;
+        if (!c.played && cur >= targetSec && (cur - targetSec) <= 3.0) {
+          triggerClipForChannel(ch, rt, c);
+          break;
+        }
+      }
+    }
+  }
+  return count;
+}
+
+setInterval(() => {
+  const nowMs = Date.now();
+  const activeCount = checkActiveTracksCompletion(nowMs);
+  if (activeCount > 0) {
+    pagePlayedSeconds += 0.1;
+    updatePageTotalTimerDisplay();
+  }
+  drawWaveform();
+}, 100);
+
+// ==================== SCHEDULED TIMERS LOOP (Every 1.5s) ====================
+async function checkScheduledTimers() {
+  const now = new Date();
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+
+  function checkTimeMatch(hhmm) {
+    if (!hhmm) return false;
+    const [h, m] = hhmm.split(':').map(Number);
+    const targetMins = h * 60 + m;
+    let diff = nowMins - targetMins;
+    if (diff < -720) diff += 1440;
+    if (diff >= 0 && diff <= 10) return 'trigger';
+    if (diff > 10) return 'expired';
+    return 'wait';
+  }
+
+  let changed = false;
+
+  for (const page of state.pages) {
+    if (page.startTime) {
+      const st = checkTimeMatch(page.startTime);
+      if (st === 'trigger') {
+        page.startTime = '';
+        changed = true;
+        await ensureAudioContext();
+        const firstSong = page.channels.find(c => !c.onlyAtTime && !c.startTime);
+        if (firstSong) playChannel(firstSong.id, { manual: false });
+      } else if (st === 'expired') {
+        page.startTime = '';
+        changed = true;
+      }
+    }
+    if (page.stopTime) {
+      const sp = checkTimeMatch(page.stopTime);
+      if (sp === 'trigger') {
+        page.stopTime = '';
+        changed = true;
+        page.channels.forEach(c => stopChannel(c.id, state.settings.fadeSec));
+      } else if (sp === 'expired') {
+        page.stopTime = '';
+        changed = true;
+      }
+    }
+
+    for (const ch of page.channels) {
+      if (ch.startTime) {
+        const st = checkTimeMatch(ch.startTime);
+        if (st === 'trigger') {
+          ch.startTime = '';
+          changed = true;
+          await ensureAudioContext();
+          playChannel(ch.id, { manual: false });
+        } else if (st === 'expired') {
+          ch.startTime = '';
+          changed = true;
+        }
+      }
+      if (ch.stopTime) {
+        const sp = checkTimeMatch(ch.stopTime);
+        if (sp === 'trigger') {
+          ch.stopTime = '';
+          changed = true;
+          stopChannel(ch.id, state.settings.fadeSec);
+          if (state.endMode === 'continue') {
+            const nxt = getNextChannelInSequence(ch.id);
+            if (nxt) playChannel(nxt.id, { manual: false });
+          }
+        } else if (sp === 'expired') {
+          ch.stopTime = '';
+          changed = true;
+        }
+      }
+    }
+  }
+
+  if (changed) {
+    saveState();
+    renderPages();
+    renderChannels();
+  }
+}
+
+setInterval(checkScheduledTimers, 1500);
+function upgradePlayersToWebAudioIfRunning() {
+  if (!audioCtx || audioCtx.state !== 'running') return;
+  for (const [chId, rt] of players.entries()) {
+    if (!rt.webAudioRouted && rt.audio) {
+      try {
+        const source = audioCtx.createMediaElementSource(rt.audio);
+        const chGain = audioCtx.createGain();
+        const found = findChannel(chId);
+        const ch = found?.channel;
+        const base = ch ? (ch.muted ? 0 : (ch.volume / 100)) : 1;
+        chGain.gain.value = base * (rt.duckFactor ?? 1) * (rt.fadeMultiplier ?? 1);
+        source.connect(chGain);
+        chGain.connect(bassFilter);
+        rt.source = source;
+        rt.chGain = chGain;
+        rt.webAudioRouted = true;
+        rt.audio.volume = 1.0;
+      } catch (e) {}
+    }
+  }
+  syncAllChannelsOutputRouting();
+}
+
+document.addEventListener('visibilitychange', async () => {
+  if (!document.hidden) {
+    await ensureAudioContext();
+    upgradePlayersToWebAudioIfRunning();
+    checkActiveTracksCompletion(Date.now());
+    checkScheduledTimers();
+    renderChannels();
+    updateLeftControls();
+    drawWaveform();
+  }
+});
+
+// ==================== NATIVE HEARTBEAT (लॉकस्क्रीन / बैकग्राउंड) ====================
+// Android सर्विस इसे हर 500ms पर बुलाती है, ताकि साइलेंट/Mute गीत के बाद भी अगला गीत चले
+window.nativeTick = function () {
+  if (!document.hidden) return;
+  if (audioCtx && audioCtx.state !== 'running') {
+    audioCtx.resume().catch(() => {});
+  }
+  Array.from(activeFades).forEach(step => step());
+  checkActiveTracksCompletion(Date.now());
+  checkScheduledTimers();
+};
+
+// ==================== WAVEFORM DRAWING & SEEKING ====================
+const wfCanvas = document.getElementById('waveformCanvas');
+const wfCtx = wfCanvas.getContext('2d');
+
+function drawWaveform() {
+  const rect = wfCanvas.getBoundingClientRect();
+  if (wfCanvas.width !== rect.width || wfCanvas.height !== rect.height) {
+    wfCanvas.width = rect.width;
+    wfCanvas.height = rect.height;
+  }
+  const w = wfCanvas.width;
+  const h = wfCanvas.height;
+  wfCtx.clearRect(0, 0, w, h);
+
+  const rt = primaryTrackId ? players.get(primaryTrackId) : null;
+  const found = primaryTrackId ? findChannel(primaryTrackId) : null;
+
+  if (!rt || !found) {
+    document.getElementById('wfElapsed').textContent = '0:00';
+    document.getElementById('wfRemaining').textContent = '-0:00';
+    document.getElementById('wfTitle').textContent = 'कोई गीत नहीं चल रहा';
+    return;
+  }
+
+  const ch = found.channel;
+  const cur = rt.audio.currentTime || 0;
+  const dur = rt.audio.duration || ch.duration || 1;
+  const progress = Math.min(1, Math.max(0, cur / dur));
+
+  document.getElementById('wfElapsed').textContent = formatTime(cur);
+  document.getElementById('wfRemaining').textContent = '-' + formatTime(Math.max(0, dur - cur));
+  document.getElementById('wfTitle').textContent = ch.name;
+
+  const peaks = ch.peaks;
+  if (peaks && peaks.length > 0) {
+    const barW = w / peaks.length;
+    for (let i = 0; i < peaks.length; i++) {
+      const pct = i / peaks.length;
+      wfCtx.fillStyle = pct <= progress ? '#f5b400' : '#4a5568';
+      const barH = Math.max(3, peaks[i] * (h - 16));
+      wfCtx.fillRect(i * barW, (h - barH) / 2, Math.max(1, barW - 0.6), barH);
+    }
+  } else {
+    wfCtx.fillStyle = '#334155';
+    wfCtx.fillRect(0, h / 2 - 4, w, 8);
+    wfCtx.fillStyle = '#f5b400';
+    wfCtx.fillRect(0, h / 2 - 4, w * progress, 8);
+  }
+}
+
+document.getElementById('waveformWrap').addEventListener('click', (e) => {
+  if (!primaryTrackId) return;
+  const rt = players.get(primaryTrackId);
+  const found = findChannel(primaryTrackId);
+  if (!rt || !found || !rt.audio.duration) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+  const newTime = ratio * rt.audio.duration;
+  rt.audio.currentTime = newTime;
+
+  found.channel.clips.forEach(c => {
+    c.played = (Number(c.atSec) || 0) < newTime;
+  });
+  drawWaveform();
+});
+
+// ==================== MEDIA SESSION & LOCKSCREEN SYNC ====================
+function seekPrimaryTrackToMs(posMs) {
+  if (!primaryTrackId) return;
+  const rt = players.get(primaryTrackId);
+  const found = findChannel(primaryTrackId);
+  if (!rt || !found) return;
+  const dur = rt.audio.duration || found.channel.duration || 0;
+  const targetSec = Math.max(0, Math.min(dur || posMs / 1000, posMs / 1000));
+  rt.audio.currentTime = targetSec;
+  found.channel.clips.forEach(c => {
+    c.played = (Number(c.atSec) || 0) < targetSec;
+  });
+  drawWaveform();
+  if (window.AndroidLockscreen && typeof window.AndroidLockscreen.updateCard === 'function') {
+    window.AndroidLockscreen.updateCard(
+      found.channel.name,
+      'Channel Soundboard - Balram Sevak',
+      rt.isPlaying,
+      Math.round(targetSec * 1000),
+      Math.round(dur * 1000)
+    );
+  }
+}
+window.seekFromLockscreen = seekPrimaryTrackToMs;
+
+function bindMediaSessionHandlers() {
+  if (!('mediaSession' in navigator)) return;
+  try {
+    navigator.mediaSession.setActionHandler('play', () => document.getElementById('btnPlayPauseAll').click());
+    navigator.mediaSession.setActionHandler('pause', () => document.getElementById('btnPlayPauseAll').click());
+    navigator.mediaSession.setActionHandler('previoustrack', () => document.getElementById('btnPrev').click());
+    navigator.mediaSession.setActionHandler('nexttrack', () => document.getElementById('btnNext').click());
+    navigator.mediaSession.setActionHandler('seekbackward', () => document.getElementById('btnRew').click());
+    navigator.mediaSession.setActionHandler('seekforward', () => document.getElementById('btnFwd').click());
+    navigator.mediaSession.setActionHandler('seekto', (details) => {
+      if (typeof details.seekTime === 'number') {
+        seekPrimaryTrackToMs(details.seekTime * 1000);
+      }
+    });
+  } catch (e) {}
+}
+
+function updateMediaSession(ch, rt = null) {
+  const durSec = (rt && rt.audio && rt.audio.duration) ? rt.audio.duration : (ch.duration || 0);
+  const curSec = (rt && rt.audio && rt.audio.currentTime) ? rt.audio.currentTime : 0;
+  const isPlaying = rt ? !!rt.isPlaying : true;
+
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: ch.name,
+      artist: 'Channel Soundboard - Balram Sevak',
+      album: getActivePage().name
+    });
+    navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+    bindMediaSessionHandlers();
+    if (typeof navigator.mediaSession.setPositionState === 'function' && durSec > 0) {
+      try {
+        navigator.mediaSession.setPositionState({
+          duration: durSec,
+          playbackRate: (rt && rt.audio && rt.audio.playbackRate) ? rt.audio.playbackRate : 1.0,
+          position: Math.max(0, Math.min(curSec, durSec))
+        });
+      } catch (e) {}
+    }
+  }
+
+  if (window.AndroidLockscreen && typeof window.AndroidLockscreen.updateCard === 'function') {
+    window.AndroidLockscreen.updateCard(
+      ch.name,
+      'Channel Soundboard - Balram Sevak',
+      isPlaying,
+      Math.round(curSec * 1000),
+      Math.round(durSec * 1000)
+    );
+  }
+}
+
+// ==================== UI RENDERING ====================
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.settings.theme || 'dark');
+}
+
+function updateLeftControls() {
+  const playingList = Array.from(players.values()).filter(p => p.isPlaying);
+  const npBox = document.getElementById('nowPlayingBox');
+  npBox.textContent = playingList.length > 0 ? 'Playing' : '';
+
+  const playMainBtn = document.getElementById('btnPlayPauseAll');
+  playMainBtn.textContent = playingList.length > 0 ? '⏸' : '▶';
+
+  const btnMp = document.getElementById('btnMultiplay');
+  btnMp.textContent = state.multiplay ? 'Multi:ON' : 'Multiplay';
+  btnMp.classList.toggle('active', state.multiplay);
+
+  const btnSh = document.getElementById('btnShuffle');
+  btnSh.textContent = state.shuffle ? 'Shuf:ON' : 'Shuffle';
+  btnSh.classList.toggle('active', state.shuffle);
+
+  const endLabels = { stop: '⏹ Stop', repeat: '🔁 Repeat', continue: '⏭ Continue' };
+  document.getElementById('btnEndMode').textContent = endLabels[state.endMode];
+
+  const pageShort = { stop: 'Page:Stop', continue: 'Page:Cont', multiple: 'Page:Multi' };
+  document.getElementById('btnPageMode').textContent = pageShort[state.pageMode];
+
+  const mSlider = document.getElementById('masterSlider');
+  mSlider.value = state.masterVol;
+  mSlider.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${state.masterVol}%, var(--slider-track) ${state.masterVol}%, var(--slider-track) 100%)`;
+  document.getElementById('masterVal').textContent = state.masterVol + '%';
+
+  updatePageTotalTimerDisplay();
+}
+
+function updatePageTotalTimerDisplay() {
+  const page = getActivePage();
+  const totalSec = page.channels.reduce((acc, c) => acc + (c.duration || 0), 0);
+  document.getElementById('btnPageTimer').textContent = `🕒 ${formatTime(pagePlayedSeconds)} / ${formatTime(totalSec)}`;
+}
+
+// Drag & Drop support for Page Tabs
+let draggedPageIdx = null;
+let touchDraggedPageIdx = null;
+
+function reorderPages(fromIdx, toIdx) {
+  if (fromIdx === null || toIdx === null || fromIdx === toIdx) return;
+  const moved = state.pages.splice(fromIdx, 1)[0];
+  state.pages.splice(toIdx, 0, moved);
+  saveState();
+  renderPages();
+}
+
+function renderPages() {
+  const bar = document.getElementById('pageBar');
+  bar.innerHTML = '';
+  state.pages.forEach((p, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'page-tab' + (p.id === state.activePageId ? ' active' : '');
+    btn.dataset.pageIdx = idx;
+    const hasTimer = (p.startTime || p.stopTime) ? ' ⏰' : '';
+    btn.textContent = `⠿ ${p.name}${hasTimer}`;
+
+    btn.draggable = true;
+    btn.ondragstart = (e) => {
+      draggedPageIdx = idx;
+      if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+    };
+    btn.ondragover = (e) => { e.preventDefault(); btn.classList.add('drag-over'); };
+    btn.ondragleave = () => btn.classList.remove('drag-over');
+    btn.ondrop = (e) => {
+      e.preventDefault();
+      btn.classList.remove('drag-over');
+      reorderPages(draggedPageIdx, idx);
+      draggedPageIdx = null;
+    };
+
+    let touchStartX = 0;
+    let movedDuringTouch = false;
+    btn.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchDraggedPageIdx = idx;
+      movedDuringTouch = false;
+    }, { passive: true });
+
+    btn.addEventListener('touchmove', (e) => {
+      const dx = Math.abs(e.touches[0].clientX - touchStartX);
+      if (dx > 12) movedDuringTouch = true;
+      if (!movedDuringTouch) return;
+      const t = e.touches[0];
+      const targetEl = document.elementFromPoint(t.clientX, t.clientY)?.closest('.page-tab');
+      bar.querySelectorAll('.page-tab').forEach(el => el.classList.remove('drag-over'));
+      if (targetEl && targetEl.dataset.pageIdx !== undefined) {
+        targetEl.classList.add('drag-over');
+      }
+    }, { passive: true });
+
+    btn.addEventListener('touchend', (e) => {
+      bar.querySelectorAll('.page-tab').forEach(el => el.classList.remove('drag-over'));
+      if (movedDuringTouch && touchDraggedPageIdx !== null) {
+        const t = e.changedTouches[0];
+        const targetEl = document.elementFromPoint(t.clientX, t.clientY)?.closest('.page-tab');
+        if (targetEl && targetEl.dataset.pageIdx !== undefined) {
+          reorderPages(touchDraggedPageIdx, Number(targetEl.dataset.pageIdx));
+        }
+      }
+      touchDraggedPageIdx = null;
+      setTimeout(() => { movedDuringTouch = false; }, 120);
+    });
+
+    btn.onclick = () => {
+      if (movedDuringTouch) return;
+      if (state.activePageId === p.id) {
+        openPageSettingsModal(p);
+      } else {
+        state.activePageId = p.id;
+        pagePlayedSeconds = 0;
+        saveState();
+        renderPages();
+        renderChannels();
+        updateLeftControls();
+      }
+    };
+    bar.appendChild(btn);
+  });
+
+  const addPageBtn = document.createElement('button');
+  addPageBtn.className = 'page-tab';
+  addPageBtn.textContent = '+ Page';
+  addPageBtn.onclick = () => {
+    const newNum = state.pages.length + 1;
+    const newPage = { id: 'page_' + Date.now(), name: `Page ${newNum}`, startTime: '', stopTime: '', channels: [] };
+    state.pages.push(newPage);
+    state.activePageId = newPage.id;
+    saveState();
+    renderPages();
+    renderChannels();
+  };
+  bar.appendChild(addPageBtn);
+}
+
+let draggedChIdx = null;
+
+function reorderChannels(fromIdx, toIdx) {
+  const page = getActivePage();
+  if (fromIdx === null || toIdx === null || fromIdx === toIdx) return;
+  if (fromIdx < 0 || toIdx < 0 || fromIdx >= page.channels.length || toIdx >= page.channels.length) return;
+  const moved = page.channels.splice(fromIdx, 1)[0];
+  page.channels.splice(toIdx, 0, moved);
+  saveState();
+  renderChannels();
+}
+
+function renderChannels() {
+  const container = document.getElementById('channelsContainer');
+  container.innerHTML = '';
+  const page = getActivePage();
+  let cumulativeSec = 0;
+
+  page.channels.forEach((ch, idx) => {
+    const rt = players.get(ch.id);
+    const isPlaying = rt && rt.isPlaying;
+    cumulativeSec += (ch.duration || 0);
+
+    const strip = document.createElement('div');
+    strip.className = 'channel-strip' + (isPlaying ? ' playing' : '');
+    strip.dataset.idx = idx;
+
+    // 1. Clips pill button (top, matching screenshot)
+    const clipsBtn = document.createElement('button');
+    clipsBtn.className = 'ch-pill' + (ch.clipsActive ? ' active' : '');
+    clipsBtn.textContent = `🎙 Clips (${ch.clips ? ch.clips.length : 0})`;
+    clipsBtn.onclick = () => openClipsModal(ch);
+
+    // 2. Mute pill button (no Main/Headset or Default button)
+    const muteBtn = document.createElement('button');
+    muteBtn.className = 'ch-pill' + (ch.muted ? ' muted-btn' : '');
+    muteBtn.textContent = ch.muted ? '🔇 Muted' : '🔊 Mute';
+    muteBtn.onclick = () => {
+      ch.muted = !ch.muted;
+      if (rt) updateChannelGain(ch, rt, true);
+      saveState();
+      renderChannels();
+    };
+
+    // 3. Play/Pause circle button
+    const playBtn = document.createElement('button');
+    playBtn.className = 'ch-play-btn';
+    playBtn.textContent = isPlaying ? '⏸' : '▶';
+    playBtn.onclick = () => toggleChannelPlay(ch.id);
+
+    // 4. Tall Vertical Volume Fader stretching from just below Play button down to the % readout
+    const faderWrap = document.createElement('div');
+    faderWrap.className = 'v-fader-wrap';
+    const sliderBox = document.createElement('div');
+    sliderBox.className = 'v-slider-box';
+    const fader = document.createElement('input');
+    fader.type = 'range';
+    fader.className = 'v-fader';
+    fader.min = 0; fader.max = 100; fader.value = ch.volume;
+    const paintFaderFill = (val) => {
+      fader.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${val}%, var(--slider-track) ${val}%, var(--slider-track) 100%)`;
+    };
+    paintFaderFill(ch.volume);
+    sliderBox.appendChild(fader);
+
+    const volTxt = document.createElement('div');
+    volTxt.className = 'ch-vol-txt';
+    volTxt.textContent = `${ch.volume}%`;
+    fader.oninput = (e) => {
+      ch.volume = Number(e.target.value);
+      volTxt.textContent = `${ch.volume}%`;
+      paintFaderFill(ch.volume);
+      if (rt) updateChannelGain(ch, rt, true);
+      saveState();
+    };
+    faderWrap.append(sliderBox, volTxt);
+
+    // 5. Track Name, Duration / Cumulative Time, Whole-Card Drag Handle
+    const nameBtn = document.createElement('div');
+    nameBtn.className = 'ch-name-btn';
+    nameBtn.textContent = ch.name + ((ch.startTime || ch.stopTime) ? ' ⏰' : '');
+    nameBtn.title = ch.name;
+    nameBtn.onclick = () => openChannelModal(ch);
+
+    const timeRow = document.createElement('div');
+    timeRow.className = 'ch-time-row';
+    const ownStr = formatTime(ch.duration || 0);
+    timeRow.textContent = idx === 0 ? ownStr : `${ownStr}/${formatTime(cumulativeSec)}`;
+
+    const dragHandle = document.createElement('div');
+    dragHandle.className = 'ch-drag-handle';
+    dragHandle.textContent = '⋮⋮⋮';
+    dragHandle.title = 'गीत को उठाकर आगे-पीछे रखें';
+
+    // Desktop HTML5 drag ONLY when holding dragHandle (⋮⋮⋮), lifting the whole strip as drag image
+    let handleArmedForDrag = false;
+    dragHandle.addEventListener('mousedown', () => {
+      handleArmedForDrag = true;
+      strip.draggable = true;
+    });
+    document.addEventListener('mouseup', () => {
+      if (handleArmedForDrag) {
+        handleArmedForDrag = false;
+        strip.draggable = false;
+      }
+    });
+
+    strip.ondragstart = (e) => {
+      if (!handleArmedForDrag) {
+        e.preventDefault();
+        return;
+      }
+      draggedChIdx = idx;
+      strip.classList.add('dragging-card');
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setDragImage(strip, strip.offsetWidth / 2, strip.offsetHeight / 2);
+      }
+    };
+    strip.ondragend = () => {
+      handleArmedForDrag = false;
+      strip.draggable = false;
+      strip.classList.remove('dragging-card');
+      container.querySelectorAll('.channel-strip').forEach(s => s.classList.remove('drag-over'));
+    };
+    strip.ondragover = (e) => {
+      if (draggedChIdx === null) return;
+      e.preventDefault();
+      strip.classList.add('drag-over');
+    };
+    strip.ondragleave = () => strip.classList.remove('drag-over');
+    strip.ondrop = (e) => {
+      if (draggedChIdx === null) return;
+      e.preventDefault();
+      strip.classList.remove('drag-over');
+      strip.classList.remove('dragging-card');
+      handleArmedForDrag = false;
+      strip.draggable = false;
+      reorderChannels(draggedChIdx, idx);
+      draggedChIdx = null;
+    };
+
+    // Touch / Mobile whole-card floating lift & drop ONLY when holding dragHandle (⋮⋮⋮)
+    let ghostEl = null;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+    dragHandle.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      const rect = strip.getBoundingClientRect();
+      draggedChIdx = idx;
+      dragOffsetX = t.clientX - rect.left;
+      dragOffsetY = t.clientY - rect.top;
+
+      ghostEl = strip.cloneNode(true);
+      ghostEl.classList.add('drag-ghost-card');
+      ghostEl.style.width = rect.width + 'px';
+      ghostEl.style.height = rect.height + 'px';
+      ghostEl.style.left = rect.left + 'px';
+      ghostEl.style.top = rect.top + 'px';
+      document.body.appendChild(ghostEl);
+
+      strip.classList.add('dragging-card');
+    }, { passive: true });
+
+    dragHandle.addEventListener('touchmove', (e) => {
+      if (!ghostEl) return;
+      const t = e.touches[0];
+      ghostEl.style.left = (t.clientX - dragOffsetX) + 'px';
+      ghostEl.style.top = (t.clientY - dragOffsetY) + 'px';
+
+      const targetStrip = document.elementFromPoint(t.clientX, t.clientY)?.closest('.channel-strip');
+      container.querySelectorAll('.channel-strip').forEach(s => s.classList.remove('drag-over'));
+      if (targetStrip && targetStrip !== strip) targetStrip.classList.add('drag-over');
+    }, { passive: true });
+
+    dragHandle.addEventListener('touchend', (e) => {
+      if (ghostEl) {
+        ghostEl.remove();
+        ghostEl = null;
+      }
+      strip.classList.remove('dragging-card');
+      const t = e.changedTouches[0];
+      const targetStrip = document.elementFromPoint(t.clientX, t.clientY)?.closest('.channel-strip');
+      container.querySelectorAll('.channel-strip').forEach(s => s.classList.remove('drag-over'));
+      if (targetStrip && targetStrip.dataset.idx !== undefined && draggedChIdx !== null) {
+        reorderChannels(draggedChIdx, Number(targetStrip.dataset.idx));
+      }
+      draggedChIdx = null;
+    });
+
+    strip.append(clipsBtn, muteBtn, playBtn, faderWrap, nameBtn, timeRow, dragHandle);
+    container.appendChild(strip);
+
+    // Measure available height between Play button and % readout so the volume line spans between them
+    requestAnimationFrame(() => {
+      const boxH = sliderBox.clientHeight;
+      if (boxH > 36) {
+        fader.style.width = Math.max(76, boxH - 4) + 'px';
+      }
+    });
+  });
+
+  const addCard = document.createElement('div');
+  addCard.className = 'add-channel-card';
+  addCard.innerHTML = '<span style="font-size:26px;">+</span><span>Add song</span>';
+  addCard.onclick = () => document.getElementById('songFileInput').click();
+  container.appendChild(addCard);
+
+  updatePageTotalTimerDisplay();
+}
+
+// ==================== FAST ADD / REPLACE SONGS ====================
+document.getElementById('songFileInput').addEventListener('change', async (e) => {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  e.target.value = '';
+  const page = getActivePage();
+  const baseNow = Date.now();
+  const newItems = [];
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    const uid = `${baseNow}_${i}_${Math.random().toString(36).slice(2, 6)}`;
+    const fileId = `file_${uid}`;
+    const chId = `ch_${uid}`;
+    const dur = await getMediaDurationFast(file);
+    newItems.push({
+      file,
+      fileId,
+      ch: {
+        id: chId,
+        fileId,
+        name: file.name.replace(/\.[^/.]+$/, ''),
+        duration: dur,
+        peaks: null,
+        volume: 100,
+        muted: false,
+        startTime: '',
+        stopTime: '',
+        onlyAtTime: false,
+        clips: [],
+        clipsActive: false
+      }
+    });
+  }
+
+  // Push channels and render UI immediately so adding songs feels instant
+  page.channels.push(...newItems.map(x => x.ch));
+  saveState();
+  renderChannels();
+  showToast(`${newItems.length} गीत जोड़े गए`);
+
+  // Save to IndexedDB and compute waveform peaks in background
+  for (const item of newItems) {
+    saveAudioBlob(item.fileId, item.file).then(() => {
+      computeWaveformPeaksBackground(item.ch.id, item.file);
+    });
+  }
+});
+
+document.getElementById('replaceFileInput').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  if (!file || !replaceTargetChannelId) return;
+  e.target.value = '';
+  const found = findChannel(replaceTargetChannelId);
+  if (!found) return;
+
+  stopChannel(replaceTargetChannelId, 0);
+  players.delete(replaceTargetChannelId);
+  const oldFileId = found.channel.fileId;
+
+  const newFileId = `file_${Date.now()}`;
+  const dur = await getMediaDurationFast(file);
+
+  found.channel.fileId = newFileId;
+  found.channel.name = file.name.replace(/\.[^/.]+$/, '');
+  found.channel.duration = dur;
+  found.channel.peaks = null;
+
+  saveState();
+  renderChannels();
+  showToast('गीत बदल दिया गया');
+
+  await deleteAudioBlob(oldFileId);
+  await saveAudioBlob(newFileId, file);
+  computeWaveformPeaksBackground(found.channel.id, file);
+});
+
+// ==================== MODALS ====================
+function openModal(title, bodyEl, footerBtns = []) {
+  document.getElementById('modalTitle').textContent = title;
+  const body = document.getElementById('modalBody');
+  body.innerHTML = '';
+  body.appendChild(bodyEl);
+
+  const footer = document.getElementById('modalFooter');
+  footer.innerHTML = '';
+  footerBtns.forEach(b => {
+    const btn = document.createElement('button');
+    btn.textContent = b.label;
+    if (b.cls) btn.className = b.cls;
+    btn.onclick = b.onClick;
+    footer.appendChild(btn);
+  });
+
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+document.getElementById('modalCloseBtn').onclick = closeModal;
+
+function openChannelModal(ch) {
+  const wrap = document.createElement('div');
+  wrap.style.display = 'flex';
+  wrap.style.flexDirection = 'column';
+  wrap.style.gap = '10px';
+
+  wrap.innerHTML = `
+    <div class="form-row"><label>गीत का नाम:</label><input type="text" id="mChName" value="${ch.name}"></div>
+    <div class="form-row"><label>Start समय (एक बार):</label><input type="time" id="mChStart" value="${ch.startTime || ''}"></div>
+    <div class="form-row"><label>Stop समय (एक बार):</label><input type="time" id="mChStop" value="${ch.stopTime || ''}"></div>
+    <div class="form-row">
+      <label><input type="checkbox" id="mChOnlyTime" ${ch.onlyAtTime ? 'checked' : ''}> सिर्फ़ अपने समय पर (Continue/Shuffle से बाहर)</label>
+    </div>
+    <div class="form-row"><label>पेज बदलें (Move to Page):</label>
+      <select id="mChPage">
+        ${state.pages.map(p => `<option value="${p.id}" ${p.id === state.activePageId ? 'selected' : ''}>${p.name}</option>`).join('')}
+      </select>
+    </div>
+  `;
+
+  wrap.querySelector('#mChStart').addEventListener('change', (e) => {
+    if (e.target.value) wrap.querySelector('#mChOnlyTime').checked = true;
+  });
+
+  openModal('गीत सेटिंग्स', wrap, [
+    {
+      label: 'Replace (गीत बदलें)',
+      onClick: () => {
+        replaceTargetChannelId = ch.id;
+        closeModal();
+        document.getElementById('replaceFileInput').click();
+      }
+    },
+    {
+      label: 'Delete (हटाएँ)',
+      cls: 'danger',
+      onClick: async () => {
+        stopChannel(ch.id, 0);
+        players.delete(ch.id);
+        await deleteAudioBlob(ch.fileId);
+        const p = getActivePage();
+        p.channels = p.channels.filter(c => c.id !== ch.id);
+        saveState();
+        closeModal();
+        renderChannels();
+      }
+    },
+    {
+      label: 'Save',
+      cls: 'active',
+      onClick: async () => {
+        await ensureAudioContext();
+        ch.name = wrap.querySelector('#mChName').value.trim() || ch.name;
+        ch.startTime = wrap.querySelector('#mChStart').value;
+        ch.stopTime = wrap.querySelector('#mChStop').value;
+        ch.onlyAtTime = wrap.querySelector('#mChOnlyTime').checked;
+
+        const targetPageId = wrap.querySelector('#mChPage').value;
+        if (targetPageId !== state.activePageId) {
+          const dstP = state.pages.find(p => p.id === targetPageId);
+          if (dstP) {
+            const origBlob = await getAudioBlob(ch.fileId);
+            const newFileId = 'file_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            if (origBlob) await saveAudioBlob(newFileId, origBlob);
+            const dupClips = [];
+            for (const c of (ch.clips || [])) {
+              const cBlob = await getAudioBlob(c.fileId);
+              const newClipFileId = 'clip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+              if (cBlob) await saveAudioBlob(newClipFileId, cBlob);
+              dupClips.push({
+                ...structuredClone(c),
+                id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                fileId: newClipFileId,
+                played: false
+              });
+            }
+            dstP.channels.push({
+              ...structuredClone(ch),
+              id: 'ch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              fileId: newFileId,
+              clips: dupClips
+            });
+            showToast(`"${ch.name}" की कॉपी ${dstP.name} में जोड़ दी गई`);
+          }
+        }
+
+        saveState();
+        closeModal();
+        renderChannels();
+        if (ch.startTime || ch.stopTime) {
+          showToast('टाइमर सेट हो गया');
+        }
+      }
+    }
+  ]);
+}
+
+function openClipsModal(ch) {
+  clipTargetChannelId = ch.id;
+  const wrap = document.createElement('div');
+  wrap.style.display = 'flex';
+  wrap.style.flexDirection = 'column';
+  wrap.style.gap = '8px';
+
+  const topBtns = document.createElement('div');
+  topBtns.style.display = 'grid';
+  topBtns.style.gridTemplateColumns = '1fr 1fr';
+  topBtns.style.gap = '8px';
+
+  const addBtn = document.createElement('button');
+  addBtn.textContent = '+ Add Clip';
+  addBtn.onclick = () => document.getElementById('clipFileInput').click();
+
+  const clearBtn = document.createElement('button');
+  clearBtn.textContent = 'Clear Clips';
+  let confirmClear = false;
+  clearBtn.onclick = async () => {
+    if (!confirmClear) {
+      confirmClear = true;
+      clearBtn.textContent = 'Confirm Clear?';
+      clearBtn.classList.add('warn');
+      return;
+    }
+    for (const c of ch.clips) await deleteAudioBlob(c.fileId);
+    ch.clips = [];
+    ch.clipsActive = false;
+    saveState();
+    openClipsModal(ch);
+    renderChannels();
+  };
+  topBtns.append(addBtn, clearBtn);
+  wrap.appendChild(topBtns);
+
+  const listDiv = document.createElement('div');
+  listDiv.style.display = 'flex';
+  listDiv.style.flexDirection = 'column';
+  listDiv.style.gap = '6px';
+
+  let previewAudio = null;
+  const timeInputs = [];
+
+  ch.clips.forEach((clip, idx) => {
+    const row = document.createElement('div');
+    row.className = 'clip-item';
+
+    const playPreviewBtn = document.createElement('button');
+    playPreviewBtn.textContent = '▶';
+    playPreviewBtn.onclick = async () => {
+      if (previewAudio) {
+        previewAudio.pause();
+        previewAudio = null;
+        playPreviewBtn.textContent = '▶';
+        return;
+      }
+      const b = await getAudioBlob(clip.fileId);
+      if (!b) return;
+      previewAudio = new Audio(URL.createObjectURL(b));
+      playPreviewBtn.textContent = '⏹';
+      previewAudio.onended = () => { playPreviewBtn.textContent = '▶'; previewAudio = null; };
+      previewAudio.play().catch(() => {});
+    };
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'cname';
+    nameSpan.textContent = clip.name;
+
+    const timeInp = document.createElement('input');
+    timeInp.type = 'text';
+    timeInp.style.width = '58px';
+    timeInp.placeholder = 'm:ss';
+    timeInp.value = formatTime(clip.atSec || 0);
+    timeInp.oninput = () => {
+      clip.atSec = parseTimeStr(timeInp.value);
+      clip.played = false;
+    };
+    timeInp.onchange = () => {
+      clip.atSec = parseTimeStr(timeInp.value);
+      clip.played = false;
+      saveState();
+    };
+    timeInputs.push({ clip, inp: timeInp });
+
+    const delBtn = document.createElement('button');
+    delBtn.textContent = '✕';
+    delBtn.onclick = async () => {
+      await deleteAudioBlob(clip.fileId);
+      ch.clips.splice(idx, 1);
+      ch.clipsActive = ch.clips.length > 0;
+      saveState();
+      openClipsModal(ch);
+      renderChannels();
+    };
+
+    row.append(playPreviewBtn, nameSpan, timeInp, delBtn);
+    listDiv.appendChild(row);
+  });
+
+  wrap.appendChild(listDiv);
+
+  openModal(`🎙 Clips - ${ch.name}`, wrap, [
+    {
+      label: 'Apply (सक्रिय करें)',
+      cls: 'active',
+      onClick: () => {
+        if (previewAudio) previewAudio.pause();
+        timeInputs.forEach(({ clip, inp }) => {
+          clip.atSec = parseTimeStr(inp.value);
+          clip.played = false;
+        });
+        ch.clips.sort((a, b) => (Number(a.atSec) || 0) - (Number(b.atSec) || 0));
+        ch.clipsActive = ch.clips.length > 0;
+        saveState();
+        closeModal();
+        renderChannels();
+        showToast('Clips सक्रिय कर दी गई हैं');
+      }
+    }
+  ]);
+}
+
+document.getElementById('clipFileInput').addEventListener('change', async (e) => {
+  const files = Array.from(e.target.files || []);
+  if (!files.length || !clipTargetChannelId) return;
+  const found = findChannel(clipTargetChannelId);
+  if (!found) return;
+
+  for (const file of files) {
+    const fileId = 'clip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    await saveAudioBlob(fileId, file);
+    found.channel.clips.push({
+      id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      fileId,
+      name: file.name.replace(/\.[^/.]+$/, ''),
+      atSec: 10,
+      played: false
+    });
+  }
+  found.channel.clipsActive = true;
+  e.target.value = '';
+  saveState();
+  openClipsModal(found.channel);
+  renderChannels();
+});
+
+function openPageSettingsModal(page) {
+  const wrap = document.createElement('div');
+  wrap.style.display = 'flex';
+  wrap.style.flexDirection = 'column';
+  wrap.style.gap = '10px';
+  wrap.innerHTML = `
+    <div class="form-row"><label>पेज का नाम:</label><input type="text" id="pName" value="${page.name}"></div>
+    <div class="form-row"><label>Page Start समय:</label><input type="time" id="pStart" value="${page.startTime || ''}"></div>
+    <div class="form-row"><label>Page Stop समय:</label><input type="time" id="pStop" value="${page.stopTime || ''}"></div>
+  `;
+
+  openModal(`पेज सेटिंग्स - ${page.name}`, wrap, [
+    {
+      label: 'Duplicate',
+      onClick: async () => {
+        const copyChannels = [];
+        for (const c of page.channels) {
+          const origBlob = await getAudioBlob(c.fileId);
+          const newFileId = 'file_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          if (origBlob) await saveAudioBlob(newFileId, origBlob);
+          copyChannels.push({
+            ...structuredClone(c),
+            id: 'ch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            fileId: newFileId,
+            startTime: '',
+            stopTime: ''
+          });
+        }
+        const newPage = {
+          id: 'page_' + Date.now(),
+          name: `${page.name} (copy)`,
+          startTime: '',
+          stopTime: '',
+          channels: copyChannels
+        };
+        state.pages.push(newPage);
+        state.activePageId = newPage.id;
+        saveState();
+        closeModal();
+        renderPages();
+        renderChannels();
+      }
+    },
+    {
+      label: 'Delete Page',
+      cls: 'danger',
+      onClick: () => {
+        if (state.pages.length <= 1) {
+          showToast('कम से कम एक पेज रहना ज़रूरी है');
+          return;
+        }
+        const targetPage = state.pages.find(p => p.id !== page.id);
+        targetPage.channels.push(...page.channels);
+        state.pages = state.pages.filter(p => p.id !== page.id);
+        state.activePageId = targetPage.id;
+        saveState();
+        closeModal();
+        renderPages();
+        renderChannels();
+      }
+    },
+    {
+      label: 'Save',
+      cls: 'active',
+      onClick: async () => {
+        await ensureAudioContext();
+        page.name = wrap.querySelector('#pName').value.trim() || page.name;
+        page.startTime = wrap.querySelector('#pStart').value;
+        page.stopTime = wrap.querySelector('#pStop').value;
+        saveState();
+        closeModal();
+        renderPages();
+        if (page.startTime || page.stopTime) {
+          showToast('पेज टाइमर सक्रिय हो गया');
+        }
+      }
+    }
+  ]);
+}
+
+
+
+document.getElementById('btnEQ').onclick = () => {
+  const wrap = document.createElement('div');
+  wrap.style.display = 'flex';
+  wrap.style.flexDirection = 'column';
+  wrap.style.gap = '12px';
+  wrap.innerHTML = `
+    <div class="form-row">
+      <label>Equalizer प्रीसेट:</label>
+      <select id="eqSelect">
+        ${Object.keys(EQ_PRESETS).map(k => `<option value="${k}" ${state.settings.eqPreset === k ? 'selected' : ''}>${k}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-row">
+      <label>Bass Boost (0 to +12 dB): <b id="bassLbl">+${state.settings.bassDb} dB</b></label>
+      <input type="range" id="bassRange" min="0" max="12" step="1" value="${state.settings.bassDb}">
+    </div>
+  `;
+
+  wrap.querySelector('#eqSelect').onchange = (e) => {
+    state.settings.eqPreset = e.target.value;
+    applyAudioSettings();
+    saveState();
+  };
+  wrap.querySelector('#bassRange').oninput = (e) => {
+    state.settings.bassDb = Number(e.target.value);
+    wrap.querySelector('#bassLbl').textContent = `+${state.settings.bassDb} dB`;
+    applyAudioSettings();
+    saveState();
+  };
+
+  openModal('Equalizer और Bass Boost', wrap, [{ label: 'Done', cls: 'active', onClick: closeModal }]);
+};
+
+document.getElementById('btnSettings').onclick = () => {
+  const wrap = document.createElement('div');
+  wrap.style.display = 'flex';
+  wrap.style.flexDirection = 'column';
+  wrap.style.gap = '10px';
+  wrap.innerHTML = `
+    <div class="form-row">
+      <label>Fade in / out (0-6s): <b id="fadeLbl">${state.settings.fadeSec}s</b></label>
+      <input type="range" id="fadeInp" min="0" max="6" step="0.5" value="${state.settings.fadeSec}">
+    </div>
+    <div class="form-row">
+      <label>Crossfade (0-10s): <b id="cfLbl">${state.settings.crossfadeSec}s</b></label>
+      <input type="range" id="cfInp" min="0" max="10" step="0.5" value="${state.settings.crossfadeSec}">
+    </div>
+    <div class="form-row">
+      <label>क्लिप के समय गीत घटाना: <b id="duckLbl">${state.settings.clipDuckPct}%</b></label>
+      <input type="range" id="duckInp" min="0" max="100" step="5" value="${state.settings.clipDuckPct}">
+    </div>
+    <div class="form-row">
+      <label>Display Theme:</label>
+      <select id="themeSel">
+        <option value="dark" ${state.settings.theme==='dark'?'selected':''}>Dark</option>
+        <option value="light" ${state.settings.theme==='light'?'selected':''}>Light</option>
+        <option value="blue" ${state.settings.theme==='blue'?'selected':''}>Blue</option>
+        <option value="green" ${state.settings.theme==='green'?'selected':''}>Green</option>
+      </select>
+    </div>
+    <hr style="border-color:var(--border); width:100%;">
+    <div style="font-size:12px; line-height:1.5; color:var(--muted);">
+      <b style="color:var(--text);">Channel Soundboard v12</b><br>
+      • Multi-channel mixer, Multi-page playlists, Timed Clips with auto-ducking, Crossfade, 5-Band EQ & Bass Boost, Scheduled Timers, Offline IndexedDB storage.<br>
+      • <b>Creator: Balram Sevak</b>
+    </div>
+  `;
+
+  wrap.querySelector('#fadeInp').oninput = (e) => {
+    state.settings.fadeSec = Number(e.target.value);
+    wrap.querySelector('#fadeLbl').textContent = state.settings.fadeSec + 's';
+    saveState();
+  };
+  wrap.querySelector('#cfInp').oninput = (e) => {
+    state.settings.crossfadeSec = Number(e.target.value);
+    wrap.querySelector('#cfLbl').textContent = state.settings.crossfadeSec + 's';
+    saveState();
+  };
+  wrap.querySelector('#duckInp').oninput = (e) => {
+    state.settings.clipDuckPct = Number(e.target.value);
+    wrap.querySelector('#duckLbl').textContent = state.settings.clipDuckPct + '%';
+    saveState();
+  };
+  wrap.querySelector('#themeSel').onchange = (e) => {
+    state.settings.theme = e.target.value;
+    applyTheme();
+    saveState();
+  };
+
+  openModal('Settings & About', wrap, [{ label: 'Close', cls: 'active', onClick: closeModal }]);
+};
+
+// ==================== LEFT PANEL BUTTONS ====================
+document.getElementById('btnMultiplay').onclick = () => {
+  state.multiplay = !state.multiplay;
+  saveState();
+  updateLeftControls();
+};
+
+document.getElementById('btnShuffle').onclick = () => {
+  state.shuffle = !state.shuffle;
+  shufflePlayedSet.clear();
+  saveState();
+  updateLeftControls();
+};
+
+document.getElementById('btnEndMode').onclick = () => {
+  const modes = ['stop', 'repeat', 'continue'];
+  state.endMode = modes[(modes.indexOf(state.endMode) + 1) % modes.length];
+  saveState();
+  updateLeftControls();
+};
+
+document.getElementById('btnPageMode').onclick = () => {
+  const modes = ['stop', 'continue', 'multiple'];
+  state.pageMode = modes[(modes.indexOf(state.pageMode) + 1) % modes.length];
+  saveState();
+  updateLeftControls();
+};
+
+document.getElementById('btnPageTimer').onclick = () => {
+  pagePlayedSeconds = 0;
+  updatePageTotalTimerDisplay();
+  showToast('पेज टाइमर शून्य किया गया');
+};
+
+document.getElementById('btnClearPage').onclick = async () => {
+  const btn = document.getElementById('btnClearPage');
+  if (!clearConfirmTimer) {
+    btn.textContent = 'Confirm?';
+    btn.classList.add('danger');
+    clearConfirmTimer = setTimeout(() => {
+      clearConfirmTimer = null;
+      btn.textContent = 'Clear';
+      btn.classList.remove('danger');
+    }, 3000);
+    return;
+  }
+  clearTimeout(clearConfirmTimer);
+  clearConfirmTimer = null;
+  btn.textContent = 'Clear';
+  btn.classList.remove('danger');
+
+  const page = getActivePage();
+  for (const ch of page.channels) {
+    stopChannel(ch.id, 0);
+    players.delete(ch.id);
+    await deleteAudioBlob(ch.fileId);
+    for (const c of ch.clips) await deleteAudioBlob(c.fileId);
+  }
+  page.channels = [];
+  saveState();
+  renderChannels();
+  showToast('खुले पेज के सभी गीत हटा दिए गए');
+};
+
+document.getElementById('btnPlayPauseAll').onclick = () => {
+  const playing = Array.from(players.values()).filter(p => p.isPlaying);
+  if (playing.length > 0) {
+    window._lastPausedIds = playing.map(p => p.chId);
+    playing.forEach(p => pauseChannel(p.chId));
+  } else if (window._lastPausedIds && window._lastPausedIds.length > 0) {
+    window._lastPausedIds.forEach(id => toggleChannelPlay(id));
+  } else if (primaryTrackId && players.has(primaryTrackId)) {
+    toggleChannelPlay(primaryTrackId);
+  } else {
+    const first = getActivePage().channels[0];
+    if (first) playChannel(first.id, { manual: true });
+  }
+};
+
+document.getElementById('btnPrev').onclick = () => {
+  if (!primaryTrackId) return;
+  const rt = players.get(primaryTrackId);
+  if (rt && rt.audio.currentTime > 3) {
+    rt.audio.currentTime = 0;
+    return;
+  }
+  const page = getActivePage();
+  const idx = page.channels.findIndex(c => c.id === primaryTrackId);
+  if (idx > 0) playChannel(page.channels[idx - 1].id, { manual: true });
+};
+
+document.getElementById('btnNext').onclick = () => {
+  if (!primaryTrackId) return;
+  const nxt = getNextChannelInSequence(primaryTrackId);
+  if (nxt) playChannel(nxt.id, { manual: false });
+};
+
+document.getElementById('btnRew').onclick = () => {
+  if (!primaryTrackId) return;
+  const rt = players.get(primaryTrackId);
+  if (rt) rt.audio.currentTime = Math.max(0, rt.audio.currentTime - 10);
+};
+
+document.getElementById('btnFwd').onclick = () => {
+  if (!primaryTrackId) return;
+  const rt = players.get(primaryTrackId);
+  if (rt && rt.audio.duration) rt.audio.currentTime = Math.min(rt.audio.duration, rt.audio.currentTime + 10);
+};
+
+document.getElementById('masterSlider').oninput = (e) => {
+  state.masterVol = Number(e.target.value);
+  e.target.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${state.masterVol}%, var(--slider-track) ${state.masterVol}%, var(--slider-track) 100%)`;
+  document.getElementById('masterVal').textContent = state.masterVol + '%';
+  applyAudioSettings();
+  saveState();
+};
+
+// ==================== INIT ====================
+(async function init() {
+  await initDB();
+  applyTheme();
+  renderPages();
+  renderChannels();
+  updateLeftControls();
+  updateBackgroundKeepAlive();
+
+  document.addEventListener('pointerdown', async () => {
+    await ensureAudioContext();
+    upgradePlayersToWebAudioIfRunning();
+    updateBackgroundKeepAlive();
+  });
+
+  window.addEventListener('resize', () => {
+    document.querySelectorAll('.v-slider-box').forEach(box => {
+      const inp = box.querySelector('.v-fader');
+      if (inp && box.clientHeight > 40) {
+        inp.style.width = Math.max(80, box.clientHeight - 8) + 'px';
+      }
+    });
+  });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
