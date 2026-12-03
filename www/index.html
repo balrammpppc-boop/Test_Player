@@ -535,7 +535,10 @@ function saveAudioBlob(id, blob) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
     tx.objectStore(STORE_NAME).put({ id, blob });
-    tx.oncomplete = () => resolve();
+    tx.oncomplete = () => {
+      resolve();
+      if (window.AndroidAudio) ensureNativeFile(id);
+    };
     tx.onerror = (e) => reject(e);
   });
 }
@@ -550,6 +553,7 @@ function getAudioBlob(id) {
 }
 
 function deleteAudioBlob(id) {
+  if (window.AndroidAudio) window.AndroidAudio.deleteFile(id);
   return new Promise((resolve) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
     tx.objectStore(STORE_NAME).delete(id);
@@ -601,6 +605,122 @@ let shufflePlayedSet = new Set();
 let clearConfirmTimer = null;
 let replaceTargetChannelId = null;
 let clipTargetChannelId = null;
+
+// ==================== ANDROID NATIVE PLAYER ====================
+// APK में गीत Android के अपने player से बजते हैं; ब्राउज़र में पहले जैसा <audio>
+const nativeEngine = window.AndroidAudio || null;
+const nativePlayers = new Map();
+const fileSyncs = new Map();
+let nativeSeq = 0;
+if (nativeEngine) nativeEngine.releaseAll();
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.slice(reader.result.indexOf(',') + 1));
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+// गीत की फ़ाइल को Android storage में एक बार कॉपी करना
+function ensureNativeFile(fileId) {
+  if (!fileSyncs.has(fileId)) {
+    const job = (async () => {
+      const blob = await getAudioBlob(fileId);
+      if (!blob || !blob.size) return false;
+      if (nativeEngine.fileSize(fileId) === blob.size) return true;
+      const CHUNK = 384 * 1024;
+      for (let at = 0; at < blob.size; at += CHUNK) {
+        const data = await blobToBase64(blob.slice(at, at + CHUNK));
+        if (!nativeEngine.writeChunk(fileId, data, at === 0, at + CHUNK >= blob.size)) return false;
+      }
+      return true;
+    })().catch(() => false).finally(() => fileSyncs.delete(fileId));
+    fileSyncs.set(fileId, job);
+  }
+  return fileSyncs.get(fileId);
+}
+
+// <audio> जैसा ही व्यवहार, पर आवाज़ Android से
+class NativeAudioPlayer {
+  constructor(pid, durationMs) {
+    this.pid = pid;
+    this.duration = durationMs / 1000;
+    this.paused = true;
+    this.ended = false;
+    this.playbackRate = 1;
+    this._volume = 1;
+    this.listeners = {};
+    this.isNative = true;
+  }
+  addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }
+  emit(type) {
+    if (typeof this['on' + type] === 'function') this['on' + type]();
+    (this.listeners[type] || []).forEach(fn => fn());
+  }
+  load() {}
+  get currentTime() { return this.ended ? this.duration : nativeEngine.position(this.pid) / 1000; }
+  set currentTime(sec) {
+    this.ended = false;
+    nativeEngine.seek(this.pid, Math.round(sec * 1000));
+  }
+  get volume() { return this._volume; }
+  set volume(v) {
+    this._volume = v;
+    nativeEngine.setVolume(this.pid, v);
+  }
+  play() {
+    if (this.ended) this.currentTime = 0;
+    if (!nativeEngine.play(this.pid)) return Promise.reject(new Error('native play failed'));
+    this.paused = false;
+    return Promise.resolve();
+  }
+  pause() {
+    this.paused = true;
+    nativeEngine.pause(this.pid);
+  }
+  release() {
+    this.paused = true;
+    nativePlayers.delete(this.pid);
+    nativeEngine.release(this.pid);
+  }
+}
+
+window.onNativeAudio = function (pid, type) {
+  const player = nativePlayers.get(pid);
+  if (!player) return;
+  player.paused = true;
+  if (type === 'ended') player.ended = true;
+  player.emit(type);
+};
+
+// Call आने पर रुकना और खत्म होने पर वहीं से चलना
+let focusPausedIds = [];
+window.onNativeFocus = function (type) {
+  if (type === 'resume') {
+    const ids = focusPausedIds;
+    focusPausedIds = [];
+    ids.forEach(id => { if (!players.get(id)?.isPlaying) toggleChannelPlay(id); });
+    return;
+  }
+  const playing = Array.from(players.values()).filter(p => p.isPlaying).map(p => p.chId);
+  focusPausedIds = type === 'pause' ? playing : [];
+  playing.forEach(id => pauseChannel(id));
+};
+
+async function createAudio(fileId, url) {
+  if (nativeEngine && await ensureNativeFile(fileId)) {
+    const pid = 'n' + (++nativeSeq);
+    const durationMs = nativeEngine.create(pid, fileId);
+    if (durationMs >= 0) {
+      const player = new NativeAudioPlayer(pid, durationMs);
+      nativePlayers.set(pid, player);
+      return player;
+    }
+  }
+  return new Audio(url);
+}
 
 // ==================== WEB AUDIO ENGINE & EQ ====================
 let audioCtx = null;
@@ -674,7 +794,7 @@ function updateBackgroundKeepAlive() {
   if (anyPlaying || anyPausedWithTrack || anyTimerPending) {
     clearTimeout(idleTimer);
     idleTimer = null;
-    if (!silentAudioEl) {
+    if (!nativeEngine && !silentAudioEl) {
       silentAudioEl = new Audio(createSilentWavUrl());
       silentAudioEl.loop = true;
       silentAudioEl.volume = 0.01;
@@ -683,7 +803,7 @@ function updateBackgroundKeepAlive() {
         checkScheduledTimers();
       });
     }
-    if (silentAudioEl.paused) {
+    if (silentAudioEl && silentAudioEl.paused) {
       silentAudioEl.play().catch(() => {});
     }
 
@@ -789,6 +909,10 @@ async function ensureAudioContext() {
 }
 
 function applyAudioSettings() {
+  if (nativeEngine) {
+    nativeEngine.setEffects((EQ_PRESETS[state.settings.eqPreset] || EQ_PRESETS.Flat).join(','), Number(state.settings.bassDb || 0));
+    syncAllChannelsOutputRouting();
+  }
   if (!audioCtx) return;
   const now = audioCtx.currentTime;
   masterGain.gain.cancelScheduledValues(now);
@@ -904,6 +1028,8 @@ async function computeWaveformPeaksBackground(chId, blob) {
 // Web Audio सिर्फ़ तब, जब EQ या Bass चालू हो। वरना आवाज़ सीधे <audio> से निकलती है,
 // जो लॉकस्क्रीन/बैकग्राउंड में AudioContext के रुकने पर भी बंद नहीं होती।
 function needsWebAudio() {
+  // Native player में EQ/Bass Android खुद लगाता है
+  if (nativeEngine) return false;
   return (state.settings.eqPreset || 'Flat') !== 'Flat' || Number(state.settings.bassDb || 0) !== 0;
 }
 
@@ -924,7 +1050,7 @@ async function buildPlayer(ch) {
     showToast('ऑडियो फ़ाइल नहीं मिली');
     return null;
   }
-  const audio = new Audio(url);
+  const audio = await createAudio(ch.fileId, url);
   audio.crossOrigin = 'anonymous';
   audio.preload = 'auto';
 
@@ -1409,7 +1535,10 @@ function rampDuck(ch, rt, target, ms = 600) {
 // Clip को तुरंत बंद करके Fader सामान्य करना
 function stopClip(rt) {
   cancelDuckRamp(rt);
-  if (rt.activeClipAudio) rt.activeClipAudio.pause();
+  if (rt.activeClipAudio) {
+    rt.activeClipAudio.pause();
+    rt.activeClipAudio.release?.();
+  }
   rt.activeClipAudio = null;
   rt.activeClipObj = null;
   rt.clipLoading = false;
@@ -1425,11 +1554,15 @@ async function triggerClipForChannel(ch, rt, clipObj) {
   await ensureAudioContext();
   const blob = await getAudioBlob(clipObj.fileId);
   if (token !== rt.clipToken) return;
-  rt.clipLoading = false;
-  if (!blob || !rt.isPlaying) return;
+  if (!blob || !rt.isPlaying) { rt.clipLoading = false; return; }
 
   const clipUrl = URL.createObjectURL(blob);
-  const clipAudio = new Audio(clipUrl);
+  const clipAudio = await createAudio(clipObj.fileId, clipUrl);
+  if (token !== rt.clipToken || !rt.isPlaying) {
+    clipAudio.release?.();
+    URL.revokeObjectURL(clipUrl);
+    return;
+  }
   clipAudio.crossOrigin = 'anonymous';
   clipAudio.volume = 1.0;
 
@@ -1443,6 +1576,7 @@ async function triggerClipForChannel(ch, rt, clipObj) {
     clipAudio.volume = Math.max(0, Math.min(1, state.masterVol / 100));
   }
 
+  rt.clipLoading = false;
   rt.activeClipAudio = clipAudio;
   rt.activeClipObj = clipObj;
 
@@ -1452,6 +1586,7 @@ async function triggerClipForChannel(ch, rt, clipObj) {
 
   const restoreMainSongVolume = () => {
     URL.revokeObjectURL(clipUrl);
+    clipAudio.release?.();
     if (rt.activeClipAudio !== clipAudio) return;
     rt.activeClipAudio = null;
     rt.activeClipObj = null;
@@ -1473,6 +1608,7 @@ let lastLockscreenSyncMs = 0;
 
 function syncPlayingTrackWithWallClock(rt, ch, nowMs = Date.now()) {
   if (!rt || !rt.isPlaying || !ch) return 0;
+  if (rt.audio.isNative) return rt.audio.currentTime || 0;
   const dur = rt.audio.duration || ch.duration || 0;
   if (dur > 0 && (!rt.trackEndWallMs || rt.trackEndWallMs <= 0)) {
     const baseStart = rt.trackStartWallMs || (nowMs - Math.round((rt.audio.currentTime || 0) * 1000));
@@ -1561,7 +1697,7 @@ function checkActiveTracksCompletion(nowMs = Date.now()) {
       continue;
     }
 
-    const wallClockExpired = (dur > 0 && rt.trackEndWallMs > 0 && nowMs >= rt.trackEndWallMs - 80);
+    const wallClockExpired = (!rt.audio.isNative && dur > 0 && rt.trackEndWallMs > 0 && nowMs >= rt.trackEndWallMs - 80);
     if ((dur > 0 && (cur >= dur - 0.12 || rt.audio.ended || wallClockExpired)) && !rt.endedHandled) {
       handleTrackEnded(chId);
       continue;
@@ -2719,7 +2855,8 @@ document.getElementById('btnSettings').onclick = () => {
     </div>
     <hr style="border-color:var(--border); width:100%;">
     <div style="font-size:12px; line-height:1.5; color:var(--muted);">
-      <b style="color:var(--text);">Channel Soundboard v12</b><br>
+      <b style="color:var(--text);">Channel Soundboard v16</b><br>
+      • Audio: <b>${nativeEngine ? 'Android Native Player' : 'Web Player'}</b><br>
       • Multi-channel mixer, Multi-page playlists, Timed Clips with auto-ducking, Crossfade, 5-Band EQ & Bass Boost, Scheduled Timers, Offline IndexedDB storage.<br>
       • <b>Creator: Balram Sevak</b>
     </div>
@@ -2882,6 +3019,18 @@ document.getElementById('masterSlider').oninput = (e) => {
   renderChannels();
   updateLeftControls();
   updateBackgroundKeepAlive();
+
+  if (nativeEngine) {
+    applyAudioSettings();
+    (async () => {
+      for (const page of state.pages) {
+        for (const ch of page.channels) {
+          await ensureNativeFile(ch.fileId);
+          for (const c of ch.clips || []) await ensureNativeFile(c.fileId);
+        }
+      }
+    })();
+  }
 
   document.addEventListener('pointerdown', async () => {
     await ensureAudioContext();
