@@ -262,23 +262,14 @@
     border-color: var(--accent);
     box-shadow: 0 0 0 1.5px var(--accent);
   }
-  .channel-strip.dragging-card {
-    opacity: 0.45;
-    transform: scale(0.96);
-  }
-  .channel-strip.drag-over {
+  .channel-strip.lifted {
+    position: fixed; z-index: 3000; pointer-events: none; transition: none;
+    transform: scale(1.04); opacity: 0.95;
     border: 2px solid var(--accent);
-    transform: translateY(-4px);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
-  }
-  .drag-ghost-card {
-    position: fixed;
-    pointer-events: none;
-    z-index: 3000;
-    opacity: 0.94;
-    transform: scale(1.04) rotate(1.5deg);
     box-shadow: 0 16px 36px rgba(0,0,0,0.65);
-    border: 2px solid var(--accent) !important;
+  }
+  .drag-slot {
+    border: 2px dashed var(--accent); border-radius: 16px; flex-shrink: 0;
   }
 
   .ch-pill {
@@ -370,8 +361,8 @@
   }
   .ch-drag-handle {
     width: 100%; text-align: center; font-size: 12px; letter-spacing: 2px;
-    color: var(--muted); cursor: grab; padding: 2px 0; flex-shrink: 0;
-    touch-action: none;
+    color: var(--muted); cursor: grab; padding: 7px 0; flex-shrink: 0;
+    touch-action: none; -webkit-touch-callout: none;
   }
 
   .add-channel-card {
@@ -916,8 +907,17 @@ function needsWebAudio() {
   return (state.settings.eqPreset || 'Flat') !== 'Flat' || Number(state.settings.bassDb || 0) !== 0;
 }
 
-async function createOrGetPlayer(ch) {
-  if (players.has(ch.id)) return players.get(ch.id);
+const pendingPlayers = new Map();
+
+function createOrGetPlayer(ch) {
+  if (players.has(ch.id)) return Promise.resolve(players.get(ch.id));
+  if (!pendingPlayers.has(ch.id)) {
+    pendingPlayers.set(ch.id, buildPlayer(ch).finally(() => pendingPlayers.delete(ch.id)));
+  }
+  return pendingPlayers.get(ch.id);
+}
+
+async function buildPlayer(ch) {
   await ensureAudioContext();
   const url = await getCachedAudioUrl(ch.fileId);
   if (!url) {
@@ -979,37 +979,7 @@ async function createOrGetPlayer(ch) {
   audio.addEventListener('ended', () => handleTrackEnded(ch.id));
   audio.addEventListener('playing', () => resetWallClock(rt));
   audio.addEventListener('seeking', () => resetWallClock(rt));
-  audio.addEventListener('timeupdate', () => {
-    const curRt = players.get(ch.id);
-    const curFound = findChannel(ch.id);
-    if (!curRt || !curRt.isPlaying || !curFound || curRt.endedHandled) return;
-    const curT = syncPlayingTrackWithWallClock(curRt, curFound.channel, Date.now());
-    const durT = curRt.audio.duration || curFound.channel.duration || 0;
-    if (durT > 0 && curT >= durT - 0.15) {
-      if (state.endMode === 'continue' && !curRt.crossfadeTriggered) {
-        const nextCh = getNextChannelInSequence(ch.id);
-        if (nextCh) {
-          curRt.endedHandled = true;
-          curRt.crossfadeTriggered = true;
-          stopChannel(ch.id, 0);
-          const nextRt = players.get(nextCh.id);
-          if (nextRt) {
-            prepareAndStartPlayerSync(nextCh, nextRt, nextCh.id, { manual: false });
-            updateMediaSession(nextCh, nextRt);
-            updateBackgroundKeepAlive();
-            const upcoming = getNextChannelInSequence(nextCh.id, true);
-            if (upcoming && !players.has(upcoming.id)) {
-              createOrGetPlayer(upcoming).catch(() => {});
-            }
-          } else {
-            playChannel(nextCh.id, { manual: false });
-          }
-        }
-      } else {
-        handleTrackEnded(ch.id, false);
-      }
-    }
-  });
+  audio.addEventListener('timeupdate', () => checkActiveTracksCompletion(Date.now()));
   players.set(ch.id, rt);
   return rt;
 }
@@ -1048,7 +1018,15 @@ function updateChannelGain(ch, rt, immediate = false) {
 
 const activeFades = new Set();
 
+function cancelFade(rt) {
+  if (!rt.fadeStep) return;
+  clearInterval(rt.fadeTimer);
+  activeFades.delete(rt.fadeStep);
+  rt.fadeStep = null;
+}
+
 function fadeChannel(rt, ch, fromMult, toMult, durationSec, onComplete) {
+  cancelFade(rt);
   if (durationSec <= 0 || (document.hidden && toMult > fromMult)) {
     rt.fadeMultiplier = toMult;
     updateChannelGain(ch, rt, true);
@@ -1059,30 +1037,42 @@ function fadeChannel(rt, ch, fromMult, toMult, durationSec, onComplete) {
   const totalMs = durationSec * 1000;
   rt.fadeMultiplier = fromMult;
   updateChannelGain(ch, rt, true);
-  let iv = null;
   const step = () => {
     const k = Math.min(1, (Date.now() - startMs) / totalMs);
     rt.fadeMultiplier = fromMult + ((toMult - fromMult) * k);
     updateChannelGain(ch, rt, true);
     if (k >= 1) {
-      clearInterval(iv);
-      activeFades.delete(step);
+      cancelFade(rt);
       if (onComplete) onComplete();
     }
   };
+  rt.fadeStep = step;
   activeFades.add(step);
-  iv = setInterval(step, totalMs / 20);
+  rt.fadeTimer = setInterval(step, totalMs / 20);
+}
+
+// क्या ये दो गीत एक साथ नहीं बज सकते?
+// Multiplay: सब साथ बज सकते हैं। Page:Multi: अलग-अलग पेज के गीत साथ बज सकते हैं।
+function conflictsWith(otherId, chId) {
+  if (otherId === chId || state.multiplay) return false;
+  if (state.pageMode !== 'multiple') return true;
+  return findChannel(otherId)?.page.id === findChannel(chId)?.page.id;
+}
+
+// टकराने वाले गीत बंद करें और रुके (paused) गीतों को शुरुआत पर लौटाएँ
+function stopConflicting(chId, fadeSec, keepId = null) {
+  for (const [otherId, otherRt] of Array.from(players.entries())) {
+    if (otherId === keepId || !conflictsWith(otherId, chId)) continue;
+    if (otherRt.isPlaying) stopChannel(otherId, fadeSec);
+    else if (otherRt.audio.currentTime > 0) stopChannel(otherId, 0);
+  }
 }
 
 function prepareAndStartPlayerSync(ch, rt, chId, opts = {}) {
-  if (!state.multiplay && !opts.isCrossfade) {
-    const fadeOutSec = opts.manual ? state.settings.fadeSec : 0;
-    for (const [otherId, otherRt] of players.entries()) {
-      if (otherId !== chId && otherRt.isPlaying) {
-        stopChannel(otherId, fadeOutSec);
-      }
-    }
-  }
+  cancelFade(rt);
+  rt.stopping = false;
+  window._lastPausedIds = null;
+  stopConflicting(chId, opts.manual ? state.settings.fadeSec : 0, opts.isCrossfade ? opts.fromId : null);
 
   if (rt.webAudioRouted && rt.chGain && audioCtx && audioCtx.state === 'running') {
     try {
@@ -1091,16 +1081,10 @@ function prepareAndStartPlayerSync(ch, rt, chId, opts = {}) {
     } catch (e) {}
   }
 
-  try {
-    if (rt.audio.ended || (rt.audio.duration && rt.audio.currentTime >= (rt.audio.duration - 0.15))) {
-      rt.audio.currentTime = 0;
-      resetClipsForChannel(ch);
-    }
-  } catch (e) {}
-
-  if ((rt.audio.currentTime || 0) < 0.2) {
-    resetClipsForChannel(ch);
-  }
+  // हर नई शुरुआत गीत के आरंभ से (Resume अलग रास्ते से होता है)
+  try { if (rt.audio.currentTime > 0) rt.audio.currentTime = 0; } catch (e) {}
+  resetClipsForChannel(ch);
+  stopClip(rt);
 
   rt.duckFactor = 1.0;
   rt.crossfadeTriggered = false;
@@ -1109,7 +1093,7 @@ function prepareAndStartPlayerSync(ch, rt, chId, opts = {}) {
   rt.isPlaying = true;
   const nowPlayMs = Date.now();
   const estDurSec = rt.audio.duration || ch.duration || 0;
-  const curStartSec = rt.audio.currentTime || 0;
+  const curStartSec = 0;
   rt.lastSyncWallMs = nowPlayMs;
   rt.lastSyncAudioTime = curStartSec;
   rt.trackStartWallMs = nowPlayMs - Math.round(curStartSec * 1000);
@@ -1117,13 +1101,11 @@ function prepareAndStartPlayerSync(ch, rt, chId, opts = {}) {
   primaryTrackId = chId;
 
   if (opts.manual) {
-    shufflePlayedSet.clear();
-    shufflePlayedSet.add(chId);
-  } else {
-    shufflePlayedSet.add(chId);
+    findChannel(chId)?.page.channels.forEach(c => shufflePlayedSet.delete(c.id));
   }
+  shufflePlayedSet.add(chId);
 
-  const fadeInSec = opts.isCrossfade ? state.settings.crossfadeSec : (opts.manual ? state.settings.fadeSec : 0);
+  const fadeInSec = opts.isCrossfade ? (opts.fadeSec || 0) : (opts.manual ? state.settings.fadeSec : 0);
   if (fadeInSec > 0) {
     fadeChannel(rt, ch, 0, 1, fadeInSec);
   } else {
@@ -1227,11 +1209,8 @@ function stopChannel(chId, fadeSec = 0) {
   const rt = players.get(chId);
   if (!rt) return;
 
-  if (rt.activeClipAudio) {
-    rt.activeClipAudio.pause();
-    rt.activeClipAudio = null;
-  }
-  rt.duckFactor = 1.0;
+  cancelFade(rt);
+  stopClip(rt);
 
   if (found) {
     found.channel.clips.forEach(c => c.played = false);
@@ -1241,6 +1220,7 @@ function stopChannel(chId, fadeSec = 0) {
     rt.audio.pause();
     rt.audio.currentTime = 0;
     rt.isPlaying = false;
+    rt.stopping = false;
     rt.fadeMultiplier = 1;
     rt.duckFactor = 1.0;
     if (found) updateChannelGain(found.channel, rt, true);
@@ -1261,6 +1241,7 @@ function stopChannel(chId, fadeSec = 0) {
   };
 
   if (fadeSec > 0 && rt.isPlaying) {
+    rt.stopping = true;
     fadeChannel(rt, found?.channel, rt.fadeMultiplier, 0, fadeSec, finishStop);
   } else {
     finishStop();
@@ -1274,13 +1255,11 @@ async function toggleChannelPlay(chId) {
   } else {
     if (rt && rt.audio.paused && rt.audio.currentTime > 0) {
       await ensureAudioContext();
-      if (!state.multiplay) {
-        for (const [otherId, otherRt] of players.entries()) {
-          if (otherId !== chId && otherRt.isPlaying) {
-            stopChannel(otherId, 0);
-          }
-        }
-      }
+      stopConflicting(chId, 0);
+      cancelFade(rt);
+      rt.stopping = false;
+      rt.fadeMultiplier = 1;
+      window._lastPausedIds = null;
       rt.isPlaying = true;
       primaryTrackId = chId;
       resetWallClock(rt);
@@ -1307,61 +1286,57 @@ function getNextChannelInSequence(currentChId, peekOnly = false) {
   const found = findChannel(currentChId);
   if (!found) return null;
   const { page } = found;
+  const ok = c => !c.onlyAtTime && !c.startTime;
+  const pickRandom = list => list.length ? list[Math.floor(Math.random() * list.length)] : null;
 
-  const eligible = page.channels.filter(c => !c.onlyAtTime && !c.startTime);
-
+  let next = null;
   if (state.shuffle) {
-    const remaining = eligible.filter(c => !shufflePlayedSet.has(c.id));
-    if (remaining.length > 0) {
-      return remaining[Math.floor(Math.random() * remaining.length)];
-    }
-    return null;
+    next = pickRandom(page.channels.filter(c => ok(c) && c.id !== currentChId && !shufflePlayedSet.has(c.id)));
+  } else {
+    const idx = page.channels.findIndex(c => c.id === currentChId);
+    next = page.channels.slice(idx + 1).find(ok) || null;
   }
-
-  const idx = page.channels.findIndex(c => c.id === currentChId);
-  for (let i = idx + 1; i < page.channels.length; i++) {
-    const cand = page.channels[i];
-    if (!cand.onlyAtTime && !cand.startTime) {
-      return cand;
-    }
-  }
+  if (next) return next;
 
   if (state.pageMode === 'continue') {
     const pIdx = state.pages.findIndex(p => p.id === page.id);
-    for (let pi = pIdx + 1; pi < state.pages.length; pi++) {
-      const nextPage = state.pages[pi];
-      const firstCand = nextPage.channels.find(c => !c.onlyAtTime && !c.startTime);
-      if (firstCand) {
-        if (!peekOnly) {
-          state.activePageId = nextPage.id;
-          renderPages();
-        }
-        return firstCand;
+    for (const nextPage of state.pages.slice(pIdx + 1)) {
+      const list = nextPage.channels.filter(ok);
+      if (!list.length) continue;
+      if (!peekOnly) {
+        list.forEach(c => shufflePlayedSet.delete(c.id));
+        state.activePageId = nextPage.id;
+        pagePlayedSeconds = 0;
+        saveState();
+        renderPages();
+        renderChannels();
       }
+      return state.shuffle ? pickRandom(list) : list[0];
     }
   }
   return null;
 }
 
-function handleTrackEnded(chId, fromCrossfade = false) {
+function handleTrackEnded(chId) {
   const found = findChannel(chId);
   const rt = players.get(chId);
   if (rt) {
-    if (rt.endedHandled && !fromCrossfade) return;
+    // जो गीत पहले से बंद हो रहा है (fade-out/crossfade), वह अगला गीत शुरू नहीं करेगा
+    if (rt.stopping) { stopChannel(chId, 0); return; }
+    if (rt.endedHandled) return;
     rt.endedHandled = true;
     rt.isPlaying = false;
+    rt.audio.pause();
     rt.duckFactor = 1.0;
-    if (rt.activeClipAudio) {
-      rt.activeClipAudio.pause();
-      rt.activeClipAudio = null;
-    }
+    stopClip(rt);
   }
   if (found) {
     found.channel.clips.forEach(c => c.played = false);
   }
 
-  const stillPlayingCount = Array.from(players.values()).filter(p => p.isPlaying).length;
-  if (stillPlayingCount > 0 && !fromCrossfade) {
+  const others = Array.from(players.values()).filter(p => p.isPlaying && !p.stopping);
+  const blocked = others.some(p => state.multiplay || conflictsWith(p.chId, chId));
+  if (blocked) {
     renderChannels();
     updateLeftControls();
     return;
@@ -1378,39 +1353,80 @@ function handleTrackEnded(chId, fromCrossfade = false) {
     return;
   }
 
-  if (state.endMode === 'continue' && !fromCrossfade) {
+  if (state.endMode === 'continue') {
     const nextCh = getNextChannelInSequence(chId);
     if (nextCh) {
-      const nextRt = players.get(nextCh.id);
-      if (nextRt) {
-        prepareAndStartPlayerSync(nextCh, nextRt, nextCh.id, { manual: false });
-        updateMediaSession(nextCh, nextRt);
-        updateBackgroundKeepAlive();
-        const upcoming = getNextChannelInSequence(nextCh.id, true);
-        if (upcoming && !players.has(upcoming.id)) {
-          createOrGetPlayer(upcoming).catch(() => {});
-        }
-        renderChannels();
-        updateLeftControls();
-        return;
-      }
       playChannel(nextCh.id, { manual: false });
       return;
     }
   }
 
-  primaryTrackId = null;
+  if (primaryTrackId === chId) {
+    primaryTrackId = others.length ? others[0].chId : null;
+  }
   updateBackgroundKeepAlive();
   renderChannels();
   updateLeftControls();
 }
 
 // ==================== CLIPS ENGINE (Guaranteed Fader Ducking During Clip) ====================
+function paintStripFader(chId) {
+  const strip = document.querySelector(`.channel-strip[data-ch-id="${chId}"]`);
+  const found = findChannel(chId);
+  if (!strip || !found) return;
+  const shown = Math.round(found.channel.volume * (players.get(chId)?.duckFactor ?? 1));
+  const fader = strip.querySelector('.v-fader');
+  fader.value = shown;
+  fader.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${shown}%, var(--slider-track) ${shown}%, var(--slider-track) 100%)`;
+  strip.querySelector('.ch-vol-txt').textContent = `${shown}%`;
+}
+
+function cancelDuckRamp(rt) {
+  if (!rt.duckStep) return;
+  clearInterval(rt.duckTimer);
+  activeFades.delete(rt.duckStep);
+  rt.duckStep = null;
+}
+
+// Fader को धीरे-धीरे नीचे/ऊपर ले जाना
+function rampDuck(ch, rt, target, ms = 600) {
+  cancelDuckRamp(rt);
+  const from = rt.duckFactor ?? 1;
+  const startMs = Date.now();
+  const step = () => {
+    const k = document.hidden ? 1 : Math.min(1, (Date.now() - startMs) / ms);
+    rt.duckFactor = from + (target - from) * k;
+    updateChannelGain(ch, rt, true);
+    paintStripFader(ch.id);
+    if (k >= 1) cancelDuckRamp(rt);
+  };
+  rt.duckStep = step;
+  activeFades.add(step);
+  rt.duckTimer = setInterval(step, 30);
+  step();
+}
+
+// Clip को तुरंत बंद करके Fader सामान्य करना
+function stopClip(rt) {
+  cancelDuckRamp(rt);
+  if (rt.activeClipAudio) rt.activeClipAudio.pause();
+  rt.activeClipAudio = null;
+  rt.activeClipObj = null;
+  rt.clipLoading = false;
+  rt.clipToken = (rt.clipToken || 0) + 1;
+  rt.duckFactor = 1.0;
+  paintStripFader(rt.chId);
+}
+
 async function triggerClipForChannel(ch, rt, clipObj) {
   clipObj.played = true;
+  rt.clipLoading = true;
+  const token = rt.clipToken = (rt.clipToken || 0) + 1;
   await ensureAudioContext();
   const blob = await getAudioBlob(clipObj.fileId);
-  if (!blob) return;
+  if (token !== rt.clipToken) return;
+  rt.clipLoading = false;
+  if (!blob || !rt.isPlaying) return;
 
   const clipUrl = URL.createObjectURL(blob);
   const clipAudio = new Audio(clipUrl);
@@ -1432,26 +1448,14 @@ async function triggerClipForChannel(ch, rt, clipObj) {
 
   const duckPct = Number(state.settings.clipDuckPct ?? 50);
   const targetDuck = Math.max(0.02, (100 - duckPct) / 100);
-  rt.duckFactor = targetDuck;
-  updateChannelGain(ch, rt, true);
-
-  // Keep ducking enforced while clip plays even if UI/fader updates
-  const duckGuardInterval = setInterval(() => {
-    if (!rt.activeClipAudio) {
-      clearInterval(duckGuardInterval);
-      return;
-    }
-    rt.duckFactor = targetDuck;
-    updateChannelGain(ch, rt, true);
-  }, 120);
+  rampDuck(ch, rt, targetDuck);
 
   const restoreMainSongVolume = () => {
-    clearInterval(duckGuardInterval);
+    URL.revokeObjectURL(clipUrl);
+    if (rt.activeClipAudio !== clipAudio) return;
     rt.activeClipAudio = null;
     rt.activeClipObj = null;
-    rt.duckFactor = 1.0;
-    updateChannelGain(ch, rt, true);
-    URL.revokeObjectURL(clipUrl);
+    rampDuck(ch, rt, 1);
   };
 
   clipAudio.onended = restoreMainSongVolume;
@@ -1551,49 +1555,37 @@ function checkActiveTracksCompletion(nowMs = Date.now()) {
       }
     }
 
+    if (rt.stopping) {
+      // crossfade में पिछला गीत अपने अंत पर पहुँच गया हो तो उसे बंद करें
+      if (!rt.fadeStep && dur > 0 && (cur >= dur - 0.12 || rt.audio.ended)) stopChannel(chId, 0);
+      continue;
+    }
+
     const wallClockExpired = (dur > 0 && rt.trackEndWallMs > 0 && nowMs >= rt.trackEndWallMs - 80);
     if ((dur > 0 && (cur >= dur - 0.12 || rt.audio.ended || wallClockExpired)) && !rt.endedHandled) {
-      if (state.endMode === 'continue' && !rt.crossfadeTriggered) {
-        const nextCh = getNextChannelInSequence(chId);
-        if (nextCh) {
-          rt.endedHandled = true;
-          rt.crossfadeTriggered = true;
-          stopChannel(chId, 0);
-          const nextRt = players.get(nextCh.id);
-          if (nextRt) {
-            prepareAndStartPlayerSync(nextCh, nextRt, nextCh.id, { manual: false });
-            updateMediaSession(nextCh, nextRt);
-            updateBackgroundKeepAlive();
-            const upcoming = getNextChannelInSequence(nextCh.id, true);
-            if (upcoming && !players.has(upcoming.id)) {
-              createOrGetPlayer(upcoming).catch(() => {});
-            }
-          } else {
-            playChannel(nextCh.id, { manual: false });
-          }
-          continue;
-        }
-      }
-      handleTrackEnded(chId, false);
+      handleTrackEnded(chId);
       continue;
     }
 
     if (state.endMode === 'continue' && !rt.crossfadeTriggered && dur > 0) {
-      const cf = state.settings.crossfadeSec;
+      const cf = Math.min(state.settings.crossfadeSec, dur / 3);
       const triggerBefore = cf > 0 ? cf : 0.3;
-      if (dur - cur <= triggerBefore && dur - cur > 0.05) {
+      if (dur - cur <= triggerBefore && dur - cur > 0.15) {
         const nextCh = getNextChannelInSequence(chId);
         if (nextCh) {
           rt.crossfadeTriggered = true;
-          playChannel(nextCh.id, { isCrossfade: true });
+          rt.stopping = true;
+          stopClip(rt);
+          playChannel(nextCh.id, { isCrossfade: true, fromId: chId, fadeSec: cf });
           if (cf > 0) {
             fadeChannel(rt, ch, rt.fadeMultiplier, 0, cf, () => stopChannel(chId, 0));
           }
+          continue;
         }
       }
     }
 
-    if (ch.clipsActive && !rt.activeClipAudio && ch.clips && ch.clips.length > 0) {
+    if (ch.clipsActive && !rt.activeClipAudio && !rt.clipLoading && ch.clips && ch.clips.length > 0) {
       for (const c of ch.clips) {
         const targetSec = Number(c.atSec) || 0;
         if (!c.played && cur >= targetSec && (cur - targetSec) <= 3.0) {
@@ -2030,20 +2022,103 @@ function renderPages() {
   bar.appendChild(addPageBtn);
 }
 
-let draggedChIdx = null;
 
-function reorderChannels(fromIdx, toIdx) {
+let dragActive = false;
+let renderPending = false;
+
+// ⋮⋮⋮ पकड़कर गीत को दाएँ-बाएँ खिसकाना
+function startStripDrag(e, strip, handle) {
+  if (dragActive || (e.button !== undefined && e.button !== 0)) return;
+  e.preventDefault();
+  dragActive = true;
+  const container = document.getElementById('channelsContainer');
   const page = getActivePage();
-  if (fromIdx === null || toIdx === null || fromIdx === toIdx) return;
-  if (fromIdx < 0 || toIdx < 0 || fromIdx >= page.channels.length || toIdx >= page.channels.length) return;
-  const moved = page.channels.splice(fromIdx, 1)[0];
-  page.channels.splice(toIdx, 0, moved);
-  saveState();
-  renderChannels();
+  const rect = strip.getBoundingClientRect();
+  const grabX = e.clientX - rect.left;
+  let pointerX = e.clientX;
+  let frame = 0;
+
+  const slot = document.createElement('div');
+  slot.className = 'drag-slot';
+  slot.style.width = slot.style.minWidth = rect.width + 'px';
+  slot.style.height = rect.height + 'px';
+  container.insertBefore(slot, strip);
+
+  strip.classList.add('lifted');
+  Object.assign(strip.style, {
+    width: rect.width + 'px', height: rect.height + 'px',
+    left: rect.left + 'px', top: rect.top + 'px'
+  });
+  try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+  if (navigator.vibrate) navigator.vibrate(15);
+
+  const others = () => Array.from(container.querySelectorAll('.channel-strip:not(.lifted)'));
+
+  const moveSlot = () => {
+    const before = others().find(s => {
+      const r = s.getBoundingClientRect();
+      // चल रहे animation को घटाकर असली जगह
+      const shift = new DOMMatrix(getComputedStyle(s).transform).m41;
+      return pointerX < r.left - shift + r.width / 2;
+    }) || container.querySelector('.add-channel-card');
+    let following = slot.nextElementSibling;
+    if (following === strip) following = following.nextElementSibling;
+    if (following === before) return;
+
+    const old = new Map(others().map(s => [s, s.getBoundingClientRect().left]));
+    container.insertBefore(slot, before);
+    old.forEach((x, s) => {
+      const dx = x - s.getBoundingClientRect().left;
+      if (dx) s.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 160, easing: 'ease-out' });
+    });
+  };
+
+  // किनारे के पास ले जाने पर सूची अपने आप scroll हो
+  const tick = () => {
+    const c = container.getBoundingClientRect();
+    const edge = 56;
+    let speed = 0;
+    if (pointerX < c.left + edge) speed = -Math.min(1, (c.left + edge - pointerX) / edge) * 12;
+    else if (pointerX > c.right - edge) speed = Math.min(1, (pointerX - (c.right - edge)) / edge) * 12;
+    if (speed) container.scrollLeft += speed;
+    strip.style.left = (pointerX - grabX) + 'px';
+    moveSlot();
+    frame = requestAnimationFrame(tick);
+  };
+
+  const onMove = ev => { if (ev.pointerId === e.pointerId) pointerX = ev.clientX; };
+  const onEnd = ev => {
+    if (ev.pointerId !== e.pointerId) return;
+    cancelAnimationFrame(frame);
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onEnd);
+    window.removeEventListener('pointercancel', onEnd);
+
+    if (ev.type === 'pointerup') {
+      pointerX = ev.clientX;
+      moveSlot();
+      const order = Array.from(container.children)
+        .filter(el => el === slot || (el !== strip && el.classList.contains('channel-strip')))
+        .map(el => el === slot ? strip.dataset.chId : el.dataset.chId);
+      page.channels.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    }
+    dragActive = false;
+    renderPending = false;
+    saveState();
+    renderChannels();
+  };
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onEnd);
+  window.addEventListener('pointercancel', onEnd);
+  frame = requestAnimationFrame(tick);
 }
 
 function renderChannels() {
+  // drag के बीच सूची दोबारा न बने
+  if (dragActive) { renderPending = true; return; }
   const container = document.getElementById('channelsContainer');
+  const keepScroll = container.dataset.pageId === getActivePage().id ? container.scrollLeft : 0;
+  container.dataset.pageId = getActivePage().id;
   container.innerHTML = '';
   const page = getActivePage();
   let cumulativeSec = 0;
@@ -2056,6 +2131,7 @@ function renderChannels() {
     const strip = document.createElement('div');
     strip.className = 'channel-strip' + (isPlaying ? ' playing' : '');
     strip.dataset.idx = idx;
+    strip.dataset.chId = ch.id;
 
     // 1. Clips pill button (top, matching screenshot)
     const clipsBtn = document.createElement('button');
@@ -2069,7 +2145,8 @@ function renderChannels() {
     muteBtn.textContent = ch.muted ? '🔇 Muted' : '🔊 Mute';
     muteBtn.onclick = () => {
       ch.muted = !ch.muted;
-      if (rt) updateChannelGain(ch, rt, true);
+      const live = players.get(ch.id);
+      if (live) updateChannelGain(ch, live, true);
       saveState();
       renderChannels();
     };
@@ -2088,21 +2165,24 @@ function renderChannels() {
     const fader = document.createElement('input');
     fader.type = 'range';
     fader.className = 'v-fader';
-    fader.min = 0; fader.max = 100; fader.value = ch.volume;
+    fader.min = 0; fader.max = 100; fader.value = Math.round(ch.volume * (rt?.duckFactor ?? 1));
     const paintFaderFill = (val) => {
       fader.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${val}%, var(--slider-track) ${val}%, var(--slider-track) 100%)`;
     };
-    paintFaderFill(ch.volume);
+    paintFaderFill(fader.value);
     sliderBox.appendChild(fader);
 
     const volTxt = document.createElement('div');
     volTxt.className = 'ch-vol-txt';
-    volTxt.textContent = `${ch.volume}%`;
+    volTxt.textContent = `${fader.value}%`;
     fader.oninput = (e) => {
-      ch.volume = Number(e.target.value);
-      volTxt.textContent = `${ch.volume}%`;
-      paintFaderFill(ch.volume);
-      if (rt) updateChannelGain(ch, rt, true);
+      const live = players.get(ch.id);
+      const duck = live?.duckFactor ?? 1;
+      const shown = Number(e.target.value);
+      ch.volume = Math.min(100, Math.round(shown / duck));
+      volTxt.textContent = `${shown}%`;
+      paintFaderFill(shown);
+      if (live) updateChannelGain(ch, live, true);
       saveState();
     };
     faderWrap.append(sliderBox, volTxt);
@@ -2124,101 +2204,8 @@ function renderChannels() {
     dragHandle.textContent = '⋮⋮⋮';
     dragHandle.title = 'गीत को उठाकर आगे-पीछे रखें';
 
-    // Desktop HTML5 drag ONLY when holding dragHandle (⋮⋮⋮), lifting the whole strip as drag image
-    let handleArmedForDrag = false;
-    dragHandle.addEventListener('mousedown', () => {
-      handleArmedForDrag = true;
-      strip.draggable = true;
-    });
-    document.addEventListener('mouseup', () => {
-      if (handleArmedForDrag) {
-        handleArmedForDrag = false;
-        strip.draggable = false;
-      }
-    });
-
-    strip.ondragstart = (e) => {
-      if (!handleArmedForDrag) {
-        e.preventDefault();
-        return;
-      }
-      draggedChIdx = idx;
-      strip.classList.add('dragging-card');
-      if (e.dataTransfer) {
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setDragImage(strip, strip.offsetWidth / 2, strip.offsetHeight / 2);
-      }
-    };
-    strip.ondragend = () => {
-      handleArmedForDrag = false;
-      strip.draggable = false;
-      strip.classList.remove('dragging-card');
-      container.querySelectorAll('.channel-strip').forEach(s => s.classList.remove('drag-over'));
-    };
-    strip.ondragover = (e) => {
-      if (draggedChIdx === null) return;
-      e.preventDefault();
-      strip.classList.add('drag-over');
-    };
-    strip.ondragleave = () => strip.classList.remove('drag-over');
-    strip.ondrop = (e) => {
-      if (draggedChIdx === null) return;
-      e.preventDefault();
-      strip.classList.remove('drag-over');
-      strip.classList.remove('dragging-card');
-      handleArmedForDrag = false;
-      strip.draggable = false;
-      reorderChannels(draggedChIdx, idx);
-      draggedChIdx = null;
-    };
-
-    // Touch / Mobile whole-card floating lift & drop ONLY when holding dragHandle (⋮⋮⋮)
-    let ghostEl = null;
-    let dragOffsetX = 0;
-    let dragOffsetY = 0;
-    dragHandle.addEventListener('touchstart', (e) => {
-      const t = e.touches[0];
-      const rect = strip.getBoundingClientRect();
-      draggedChIdx = idx;
-      dragOffsetX = t.clientX - rect.left;
-      dragOffsetY = t.clientY - rect.top;
-
-      ghostEl = strip.cloneNode(true);
-      ghostEl.classList.add('drag-ghost-card');
-      ghostEl.style.width = rect.width + 'px';
-      ghostEl.style.height = rect.height + 'px';
-      ghostEl.style.left = rect.left + 'px';
-      ghostEl.style.top = rect.top + 'px';
-      document.body.appendChild(ghostEl);
-
-      strip.classList.add('dragging-card');
-    }, { passive: true });
-
-    dragHandle.addEventListener('touchmove', (e) => {
-      if (!ghostEl) return;
-      const t = e.touches[0];
-      ghostEl.style.left = (t.clientX - dragOffsetX) + 'px';
-      ghostEl.style.top = (t.clientY - dragOffsetY) + 'px';
-
-      const targetStrip = document.elementFromPoint(t.clientX, t.clientY)?.closest('.channel-strip');
-      container.querySelectorAll('.channel-strip').forEach(s => s.classList.remove('drag-over'));
-      if (targetStrip && targetStrip !== strip) targetStrip.classList.add('drag-over');
-    }, { passive: true });
-
-    dragHandle.addEventListener('touchend', (e) => {
-      if (ghostEl) {
-        ghostEl.remove();
-        ghostEl = null;
-      }
-      strip.classList.remove('dragging-card');
-      const t = e.changedTouches[0];
-      const targetStrip = document.elementFromPoint(t.clientX, t.clientY)?.closest('.channel-strip');
-      container.querySelectorAll('.channel-strip').forEach(s => s.classList.remove('drag-over'));
-      if (targetStrip && targetStrip.dataset.idx !== undefined && draggedChIdx !== null) {
-        reorderChannels(draggedChIdx, Number(targetStrip.dataset.idx));
-      }
-      draggedChIdx = null;
-    });
+    dragHandle.addEventListener('pointerdown', (e) => startStripDrag(e, strip, dragHandle));
+    dragHandle.addEventListener('contextmenu', (e) => e.preventDefault());
 
     strip.append(clipsBtn, muteBtn, playBtn, faderWrap, nameBtn, timeRow, dragHandle);
     container.appendChild(strip);
@@ -2237,6 +2224,7 @@ function renderChannels() {
   addCard.innerHTML = '<span style="font-size:26px;">+</span><span>Add song</span>';
   addCard.onclick = () => document.getElementById('songFileInput').click();
   container.appendChild(addCard);
+  container.scrollLeft = keepScroll;
 
   updatePageTotalTimerDisplay();
 }
@@ -2785,6 +2773,13 @@ document.getElementById('btnEndMode').onclick = () => {
 document.getElementById('btnPageMode').onclick = () => {
   const modes = ['stop', 'continue', 'multiple'];
   state.pageMode = modes[(modes.indexOf(state.pageMode) + 1) % modes.length];
+  // Page mode गीतों को क्रम से चलाने के लिए है, इसलिए End mode "Continue" कर दें
+  state.endMode = 'continue';
+  showToast({
+    stop: 'Page:Stop - इस पेज के सभी गीत बजकर बंद होंगे',
+    continue: 'Page:Cont - पेज पूरा होने पर अगला पेज बजेगा',
+    multiple: 'Page:Multi - अलग-अलग पेज के गीत साथ बज सकते हैं'
+  }[state.pageMode]);
   saveState();
   updateLeftControls();
 };
@@ -2831,7 +2826,7 @@ document.getElementById('btnPlayPauseAll').onclick = () => {
     window._lastPausedIds = playing.map(p => p.chId);
     playing.forEach(p => pauseChannel(p.chId));
   } else if (window._lastPausedIds && window._lastPausedIds.length > 0) {
-    window._lastPausedIds.forEach(id => toggleChannelPlay(id));
+    [...window._lastPausedIds].forEach(id => toggleChannelPlay(id));
   } else if (primaryTrackId && players.has(primaryTrackId)) {
     toggleChannelPlay(primaryTrackId);
   } else {
@@ -2847,7 +2842,8 @@ document.getElementById('btnPrev').onclick = () => {
     rt.audio.currentTime = 0;
     return;
   }
-  const page = getActivePage();
+  const page = findChannel(primaryTrackId)?.page;
+  if (!page) return;
   const idx = page.channels.findIndex(c => c.id === primaryTrackId);
   if (idx > 0) playChannel(page.channels[idx - 1].id, { manual: true });
 };

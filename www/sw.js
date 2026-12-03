@@ -1,4 +1,4 @@
-const CACHE_NAME = 'channel-soundboard-v14';
+const CACHE_NAME = 'channel-soundboard-v15';
 const ASSETS = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
