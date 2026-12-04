@@ -359,6 +359,7 @@ jobs:
           import android.media.MediaPlayer;
           import android.media.audiofx.BassBoost;
           import android.media.audiofx.Equalizer;
+          import android.media.audiofx.LoudnessEnhancer;
           import android.os.Build;
           import android.os.Handler;
           import android.os.Looper;
@@ -387,6 +388,7 @@ jobs:
                   MediaPlayer player;
                   Equalizer equalizer;
                   BassBoost bass;
+                  LoudnessEnhancer loudness;
                   int duration;
                   int position;
                   int pendingSeek = -1;
@@ -405,6 +407,7 @@ jobs:
               private boolean hasFocus;
               private float[] eqDb = new float[0];
               private float bassDb = 0f;
+              private float boostDb = 0f;
               // "यह गीत खत्म हो तो वह चलाओ": web page के सोए रहने पर भी क्रम चलता रहे
               private final HashMap<String, String> links = new HashMap<>();
               private final Handler handler = new Handler(Looper.getMainLooper());
@@ -615,6 +618,7 @@ jobs:
               }
 
               private void close(Track t) {
+                  if (t.loudness != null) { t.loudness.release(); t.loudness = null; }
                   if (t.equalizer != null) { t.equalizer.release(); t.equalizer = null; }
                   if (t.bass != null) { t.bass.release(); t.bass = null; }
                   if (t.player != null) { t.player.release(); t.player = null; }
@@ -723,8 +727,28 @@ jobs:
                   for (Track t : tracks.values()) applyEffects(t);
               }
 
+              // आवाज़ बढ़ाना: LoudnessEnhancer तेज़ हिस्सों को दबाकर आवाज़ फटने से बचाता है
+              @JavascriptInterface
+              public synchronized void setBoost(double db) {
+                  boostDb = (float) Math.max(0, Math.min(10, db));
+                  for (Track t : tracks.values()) applyEffects(t);
+              }
+
+              private void applyBoost(Track t) {
+                  try {
+                      if (boostDb > 0 && t.loudness == null) t.loudness = new LoudnessEnhancer(t.player.getAudioSessionId());
+                      if (t.loudness != null) {
+                          t.loudness.setTargetGain((int) (boostDb * 100));
+                          t.loudness.setEnabled(boostDb > 0);
+                      }
+                  } catch (RuntimeException e) {
+                      android.util.Log.w("NativeAudio", "loudness boost not available", e);
+                  }
+              }
+
               private void applyEffects(Track t) {
                   if (t.player == null) return;
+                  applyBoost(t);
                   boolean eqOn = false;
                   for (float g : eqDb) if (g != 0f) eqOn = true;
                   try {
@@ -807,5 +831,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ChannelSoundboard-v17-APK
+          name: ChannelSoundboard-v19-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
