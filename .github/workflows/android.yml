@@ -360,6 +360,8 @@ jobs:
           import android.media.audiofx.BassBoost;
           import android.media.audiofx.Equalizer;
           import android.os.Build;
+          import android.os.Handler;
+          import android.os.Looper;
           import android.os.PowerManager;
           import android.util.Base64;
           import android.webkit.JavascriptInterface;
@@ -367,6 +369,7 @@ jobs:
           import java.io.File;
           import java.io.FileOutputStream;
           import java.util.ArrayList;
+          import java.util.HashMap;
           import java.util.LinkedHashMap;
           import java.util.Map;
 
@@ -389,6 +392,8 @@ jobs:
                   int pendingSeek = -1;
                   float volume = 1f;
                   boolean playing;
+                  int lastSeen = -1;
+                  int stuck;
               }
 
               private final Context context;
@@ -400,6 +405,33 @@ jobs:
               private boolean hasFocus;
               private float[] eqDb = new float[0];
               private float bassDb = 0f;
+              // "यह गीत खत्म हो तो वह चलाओ": web page के सोए रहने पर भी क्रम चलता रहे
+              private final HashMap<String, String> links = new HashMap<>();
+              private final Handler handler = new Handler(Looper.getMainLooper());
+              private boolean watching;
+
+              // अवधि पर नज़र: अंत के पास गीत अटक जाए और "खत्म" की सूचना न आए तो आगे बढ़ें
+              private final Runnable watchdog = new Runnable() {
+                  @Override
+                  public void run() {
+                      ArrayList<String> finished = new ArrayList<>();
+                      boolean any = false;
+                      synchronized (NativeAudio.this) {
+                          for (Map.Entry<String, Track> e : tracks.entrySet()) {
+                              Track t = e.getValue();
+                              if (!t.playing || t.player == null) continue;
+                              any = true;
+                              int now = t.player.getCurrentPosition();
+                              t.stuck = now == t.lastSeen ? t.stuck + 1 : 0;
+                              t.lastSeen = now;
+                              if (t.stuck >= 3 && t.duration > 0 && now >= t.duration - 3000) finished.add(e.getKey());
+                          }
+                          watching = any;
+                      }
+                      for (String pid : finished) complete(pid, null);
+                      if (any) handler.postDelayed(this, 1000);
+                  }
+              };
 
               public NativeAudio(Context context, Js js) {
                   this.context = context.getApplicationContext();
@@ -489,14 +521,7 @@ jobs:
                       mp.release();
                       return false;
                   }
-                  mp.setOnCompletionListener(done -> {
-                      synchronized (NativeAudio.this) {
-                          if (t.player != done) return;
-                          t.playing = false;
-                          t.position = t.duration;
-                      }
-                      notifyTrack(pid, "ended");
-                  });
+                  mp.setOnCompletionListener(done -> complete(pid, done));
                   mp.setOnSeekCompleteListener(done -> {
                       synchronized (NativeAudio.this) {
                           t.pendingSeek = -1;
@@ -517,6 +542,76 @@ jobs:
                   if (t.position > 0 && t.position < t.duration) mp.seekTo(t.position);
                   applyEffects(t);
                   return true;
+              }
+
+              private void complete(String pid, MediaPlayer source) {
+                  String started = "";
+                  synchronized (this) {
+                      Track t = tracks.get(pid);
+                      if (t == null || !t.playing || (source != null && t.player != source)) return;
+                      if (source == null && t.player != null) t.player.pause();
+                      t.playing = false;
+                      t.position = t.duration;
+                      String nextId = links.get(pid);
+                      if (nextId != null && startFromBeginning(nextId)) {
+                          started = nextId;
+                          // उसके बाद वाला गीत पहले से तैयार रखें
+                          String after = links.get(nextId);
+                          Track later = after == null ? null : tracks.get(after);
+                          if (later != null && open(after, later)) trim(after);
+                      }
+                  }
+                  js.run("if (window.onNativeAudio) window.onNativeAudio('" + safe(pid) + "','ended','" + safe(started) + "');");
+              }
+
+              private boolean startFromBeginning(String pid) {
+                  Track t = tracks.get(pid);
+                  if (t == null) return false;
+                  t.position = 0;
+                  if (!open(pid, t)) return false;
+                  try {
+                      if (t.player.getCurrentPosition() > 0) {
+                          t.pendingSeek = 0;
+                          t.player.seekTo(0);
+                      }
+                      t.player.start();
+                  } catch (IllegalStateException e) {
+                      close(t);
+                      return false;
+                  }
+                  markPlaying(t);
+                  trim(pid);
+                  return true;
+              }
+
+              private void markPlaying(Track t) {
+                  t.playing = true;
+                  t.lastSeen = -1;
+                  t.stuck = 0;
+                  if (!watching) {
+                      watching = true;
+                      handler.postDelayed(watchdog, 1000);
+                  }
+              }
+
+              // pairs: "n1>n2,n2>n3"
+              @JavascriptInterface
+              public synchronized void setLinks(String pairs) {
+                  links.clear();
+                  for (String pair : pairs.split(",")) {
+                      int at = pair.indexOf('>');
+                      if (at > 0) links.put(pair.substring(0, at), pair.substring(at + 1));
+                  }
+                  for (Map.Entry<String, String> e : new ArrayList<>(links.entrySet())) {
+                      Track now = tracks.get(e.getKey());
+                      Track next = tracks.get(e.getValue());
+                      if (now != null && now.playing && next != null && open(e.getValue(), next)) trim(e.getValue());
+                  }
+              }
+
+              @JavascriptInterface
+              public synchronized void unlink(String pid) {
+                  links.remove(pid);
               }
 
               private void close(Track t) {
@@ -550,7 +645,7 @@ jobs:
                       close(t);
                       return false;
                   }
-                  t.playing = true;
+                  markPlaying(t);
                   trim(pid);
                   return true;
               }
@@ -594,6 +689,8 @@ jobs:
 
               @JavascriptInterface
               public synchronized void release(String pid) {
+                  links.remove(pid);
+                  links.values().remove(pid);
                   Track t = tracks.remove(pid);
                   if (t != null) close(t);
               }
@@ -602,6 +699,9 @@ jobs:
               public synchronized void releaseAll() {
                   for (Track t : tracks.values()) close(t);
                   tracks.clear();
+                  links.clear();
+                  handler.removeCallbacks(watchdog);
+                  watching = false;
                   abandonFocus();
               }
 
@@ -707,5 +807,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ChannelSoundboard-v16-APK
+          name: ChannelSoundboard-v17-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
