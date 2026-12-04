@@ -687,13 +687,72 @@ class NativeAudioPlayer {
   }
 }
 
-window.onNativeAudio = function (pid, type) {
+window.onNativeAudio = function (pid, type, nextPid) {
   const player = nativePlayers.get(pid);
   if (!player) return;
   player.paused = true;
   if (type === 'ended') player.ended = true;
+  const next = nextPid ? nativePlayers.get(nextPid) : null;
+  const chIdOf = audio => Array.from(players.values()).find(p => p.audio === audio)?.chId;
+  const nextChId = next ? chIdOf(next) : null;
+  const chId = chIdOf(player);
+  if (next && nextChId && chId) {
+    // अगला गीत Android पहले ही शुरू कर चुका है; ऐप को बस उसके साथ मिलाना है
+    next.paused = false;
+    next.ended = false;
+    if (next === player) player.paused = false;
+    handleTrackEnded(chId, nextChId);
+    return;
+  }
   player.emit(type);
 };
+
+// हर बजते गीत के बाद आने वाले गीत पहले से तैयार करके Android को बताना
+const MAX_CHAIN = 50;
+let chainToken = 0;
+let chainQueued = false;
+
+function scheduleChains() {
+  if (!nativeEngine || chainQueued) return;
+  chainQueued = true;
+  queueMicrotask(() => { chainQueued = false; refreshChains().catch(() => {}); });
+}
+
+async function refreshChains() {
+  const token = ++chainToken;
+  const links = new Map();
+  const publish = () => nativeEngine.setLinks(Array.from(links, ([a, b]) => `${a}>${b}`).join(','));
+  const roots = Array.from(players.values()).filter(p => p.isPlaying && !p.stopping && p.audio.isNative);
+  const alone = !state.multiplay || roots.length === 1;
+
+  for (const root of alone ? roots : []) {
+    if (state.endMode === 'repeat') {
+      links.set(root.audio.pid, root.audio.pid);
+      continue;
+    }
+    if (state.endMode !== 'continue') continue;
+    const played = new Set(shufflePlayedSet);
+    let current = root;
+    for (let i = 0; i < MAX_CHAIN; i++) {
+      const step = pickNext(current.chId, played, current.plannedNext);
+      current.plannedNext = step?.ch.id || null;
+      if (!step) break;
+      const nextRt = await createOrGetPlayer(step.ch);
+      if (token !== chainToken) return;
+      if (!nextRt || !nextRt.audio.isNative || links.has(nextRt.audio.pid)) break;
+      if (!nextRt.isPlaying) {
+        nextRt.duckFactor = 1;
+        nextRt.fadeMultiplier = 1;
+        updateChannelGain(step.ch, nextRt, true);
+      }
+      links.set(current.audio.pid, nextRt.audio.pid);
+      publish();
+      played.add(step.ch.id);
+      current = nextRt;
+    }
+  }
+  if (token === chainToken) publish();
+}
 
 // Call आने पर रुकना और खत्म होने पर वहीं से चलना
 let focusPausedIds = [];
@@ -782,6 +841,7 @@ function goIdleIfStillIdle() {
 }
 
 function updateBackgroundKeepAlive() {
+  scheduleChains();
   const playingList = Array.from(players.values()).filter(p => p.isPlaying);
   const anyPlaying = playingList.length > 0;
   const anyPausedWithTrack = !!primaryTrackId && players.has(primaryTrackId);
@@ -1198,7 +1258,7 @@ function prepareAndStartPlayerSync(ch, rt, chId, opts = {}) {
   cancelFade(rt);
   rt.stopping = false;
   window._lastPausedIds = null;
-  stopConflicting(chId, opts.manual ? state.settings.fadeSec : 0, opts.isCrossfade ? opts.fromId : null);
+  if (!opts.adopted) stopConflicting(chId, opts.manual ? state.settings.fadeSec : 0, opts.isCrossfade ? opts.fromId : null);
 
   if (rt.webAudioRouted && rt.chGain && audioCtx && audioCtx.state === 'running') {
     try {
@@ -1208,7 +1268,7 @@ function prepareAndStartPlayerSync(ch, rt, chId, opts = {}) {
   }
 
   // हर नई शुरुआत गीत के आरंभ से (Resume अलग रास्ते से होता है)
-  try { if (rt.audio.currentTime > 0) rt.audio.currentTime = 0; } catch (e) {}
+  try { if (!opts.adopted && rt.audio.currentTime > 0) rt.audio.currentTime = 0; } catch (e) {}
   resetClipsForChannel(ch);
   stopClip(rt);
 
@@ -1245,7 +1305,7 @@ function prepareAndStartPlayerSync(ch, rt, chId, opts = {}) {
     updateChannelGain(ch, rt, true);
   }
 
-  const playPromise = rt.audio.play();
+  const playPromise = opts.adopted ? null : rt.audio.play();
   if (playPromise && typeof playPromise.catch === 'function') {
     playPromise.catch(() => {
       if (audioCtx && audioCtx.state !== 'running') {
@@ -1368,6 +1428,7 @@ function stopChannel(chId, fadeSec = 0) {
 
   if (fadeSec > 0 && rt.isPlaying) {
     rt.stopping = true;
+    if (rt.audio.isNative) nativeEngine.unlink(rt.audio.pid);
     fadeChannel(rt, found?.channel, rt.fadeMultiplier, 0, fadeSec, finishStop);
   } else {
     finishStop();
@@ -1408,44 +1469,77 @@ function resetClipsForChannel(ch) {
   ch.clips.forEach(c => c.played = false);
 }
 
-function getNextChannelInSequence(currentChId, peekOnly = false) {
+// क्रम में अगला गीत (बिना कुछ बदले)
+function pickNext(currentChId, played, planned = null) {
   const found = findChannel(currentChId);
   if (!found) return null;
   const { page } = found;
-  const ok = c => !c.onlyAtTime && !c.startTime;
-  const pickRandom = list => list.length ? list[Math.floor(Math.random() * list.length)] : null;
+  const ok = c => !c.onlyAtTime && !c.startTime && c.id !== currentChId;
+  const random = list => {
+    if (!list.length) return null;
+    return list.find(c => c.id === planned) || list[Math.floor(Math.random() * list.length)];
+  };
 
   let next = null;
   if (state.shuffle) {
-    next = pickRandom(page.channels.filter(c => ok(c) && c.id !== currentChId && !shufflePlayedSet.has(c.id)));
+    next = random(page.channels.filter(c => ok(c) && !played.has(c.id)));
   } else {
     const idx = page.channels.findIndex(c => c.id === currentChId);
     next = page.channels.slice(idx + 1).find(ok) || null;
   }
-  if (next) return next;
+  if (next) return { ch: next, page };
 
   if (state.pageMode === 'continue') {
     const pIdx = state.pages.findIndex(p => p.id === page.id);
     for (const nextPage of state.pages.slice(pIdx + 1)) {
       const list = nextPage.channels.filter(ok);
       if (!list.length) continue;
-      if (!peekOnly) {
-        list.forEach(c => shufflePlayedSet.delete(c.id));
-        state.activePageId = nextPage.id;
-        pagePlayedSeconds = 0;
-        saveState();
-        renderPages();
-        renderChannels();
-      }
-      return state.shuffle ? pickRandom(list) : list[0];
+      list.forEach(c => played.delete(c.id));
+      return { ch: state.shuffle ? random(list) : list[0], page: nextPage };
     }
   }
   return null;
 }
 
-function handleTrackEnded(chId) {
+function showPageOf(fromChId, page) {
+  if (findChannel(fromChId)?.page.id === page.id) return;
+  page.channels.forEach(c => shufflePlayedSet.delete(c.id));
+  state.activePageId = page.id;
+  pagePlayedSeconds = 0;
+  saveState();
+  renderPages();
+  renderChannels();
+}
+
+function getNextChannelInSequence(currentChId, peekOnly = false) {
+  const step = pickNext(currentChId, new Set(shufflePlayedSet), players.get(currentChId)?.plannedNext);
+  if (!step) return null;
+  if (!peekOnly) showPageOf(currentChId, step.page);
+  return step.ch;
+}
+
+function handleTrackEnded(chId, adoptedChId = null) {
   const found = findChannel(chId);
   const rt = players.get(chId);
+  if (adoptedChId) {
+    const target = findChannel(adoptedChId);
+    if (!rt || !target) return;
+    stopClip(rt);
+    resetClipsForChannel(found?.channel);
+    if (adoptedChId === chId) {
+      // Repeat: Android ने गीत दोबारा शुरू कर दिया है
+      rt.audio.ended = false;
+      resetWallClock(rt);
+      updateMediaSession(target.channel, rt);
+      return;
+    }
+    rt.isPlaying = false;
+    rt.stopping = false;
+    rt.endedHandled = true;
+    showPageOf(chId, target.page);
+    playChannel(adoptedChId, { adopted: true });
+    return;
+  }
   if (rt) {
     // जो गीत पहले से बंद हो रहा है (fade-out/crossfade), वह अगला गीत शुरू नहीं करेगा
     if (rt.stopping) { stopChannel(chId, 0); return; }
@@ -1698,12 +1792,13 @@ function checkActiveTracksCompletion(nowMs = Date.now()) {
     }
 
     const wallClockExpired = (!rt.audio.isNative && dur > 0 && rt.trackEndWallMs > 0 && nowMs >= rt.trackEndWallMs - 80);
-    if ((dur > 0 && (cur >= dur - 0.12 || rt.audio.ended || wallClockExpired)) && !rt.endedHandled) {
+    if (!rt.audio.isNative && (dur > 0 && (cur >= dur - 0.12 || rt.audio.ended || wallClockExpired)) && !rt.endedHandled) {
       handleTrackEnded(chId);
       continue;
     }
 
-    if (state.endMode === 'continue' && !rt.crossfadeTriggered && dur > 0) {
+    if (state.endMode === 'continue' && !rt.crossfadeTriggered && dur > 0 &&
+        (!rt.audio.isNative || (!document.hidden && state.settings.crossfadeSec > 0))) {
       const cf = Math.min(state.settings.crossfadeSec, dur / 3);
       const triggerBefore = cf > 0 ? cf : 0.3;
       if (dur - cur <= triggerBefore && dur - cur > 0.15) {
@@ -1711,6 +1806,7 @@ function checkActiveTracksCompletion(nowMs = Date.now()) {
         if (nextCh) {
           rt.crossfadeTriggered = true;
           rt.stopping = true;
+          if (rt.audio.isNative) nativeEngine.unlink(rt.audio.pid);
           stopClip(rt);
           playChannel(nextCh.id, { isCrossfade: true, fromId: chId, fadeSec: cf });
           if (cf > 0) {
@@ -2855,7 +2951,7 @@ document.getElementById('btnSettings').onclick = () => {
     </div>
     <hr style="border-color:var(--border); width:100%;">
     <div style="font-size:12px; line-height:1.5; color:var(--muted);">
-      <b style="color:var(--text);">Channel Soundboard v16</b><br>
+      <b style="color:var(--text);">Channel Soundboard v17</b><br>
       • Audio: <b>${nativeEngine ? 'Android Native Player' : 'Web Player'}</b><br>
       • Multi-channel mixer, Multi-page playlists, Timed Clips with auto-ducking, Crossfade, 5-Band EQ & Bass Boost, Scheduled Timers, Offline IndexedDB storage.<br>
       • <b>Creator: Balram Sevak</b>
