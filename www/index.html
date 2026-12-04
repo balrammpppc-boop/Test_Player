@@ -140,7 +140,7 @@
   }
 
   .transport-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; gap: 3px; flex-shrink: 0;
   }
   .circle-btn {
     width: 44px; height: 44px; border-radius: 50%;
@@ -170,6 +170,9 @@
     background: var(--accent); color: var(--accent-text); border-color: var(--accent);
   }
   .pill-btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+  .time-picker { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .time-picker select.time-part { width: auto; min-width: 50px; padding: 5px 2px; }
 
   .mid-pills-row {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; flex-shrink: 0;
@@ -576,6 +579,7 @@ const DEFAULT_STATE = {
     fadeSec: 1.2,
     crossfadeSec: 3.0,
     clipDuckPct: 50,
+    boostDb: 4,
     theme: 'dark',
     eqPreset: 'Flat',
     bassDb: 0
@@ -726,14 +730,16 @@ async function refreshChains() {
   const alone = !state.multiplay || roots.length === 1;
 
   for (const root of alone ? roots : []) {
-    if (state.endMode === 'repeat') {
-      links.set(root.audio.pid, root.audio.pid);
-      continue;
-    }
-    if (state.endMode !== 'continue') continue;
     const played = new Set(shufflePlayedSet);
     let current = root;
     for (let i = 0; i < MAX_CHAIN; i++) {
+      // क्रम अगले पेज में पहुँचे, तो वहाँ उस पेज का mode लागू होगा
+      const mode = endModeOf(current.chId);
+      if (mode === 'repeat') {
+        links.set(current.audio.pid, current.audio.pid);
+        publish();
+      }
+      if (mode !== 'continue') break;
       const step = pickNext(current.chId, played, current.plannedNext);
       current.plannedNext = step?.ch.id || null;
       if (!step) break;
@@ -971,6 +977,7 @@ async function ensureAudioContext() {
 function applyAudioSettings() {
   if (nativeEngine) {
     nativeEngine.setEffects((EQ_PRESETS[state.settings.eqPreset] || EQ_PRESETS.Flat).join(','), Number(state.settings.bassDb || 0));
+    nativeEngine.setBoost(Number(state.settings.boostDb ?? 4));
     syncAllChannelsOutputRouting();
   }
   if (!audioCtx) return;
@@ -1332,7 +1339,7 @@ async function playChannel(chId, opts = {}) {
     if (audioCtx && audioCtx.state !== 'running') {
       audioCtx.resume().then(() => syncAllChannelsOutputRouting()).catch(() => {});
     }
-    if (state.endMode === 'continue') {
+    if (endModeOf(chId) === 'continue') {
       const upcoming = getNextChannelInSequence(chId, true);
       if (upcoming && !players.has(upcoming.id)) {
         createOrGetPlayer(upcoming).catch(() => {});
@@ -1354,7 +1361,7 @@ async function playChannel(chId, opts = {}) {
   prepareAndStartPlayerSync(ch, rt, chId, opts);
 
   // Immediately pre-warm next track player while audio session is active (crucial for short/silent tracks!)
-  if (state.endMode === 'continue') {
+  if (endModeOf(chId) === 'continue') {
     const upcoming = getNextChannelInSequence(chId, true);
     if (upcoming && !players.has(upcoming.id)) {
       createOrGetPlayer(upcoming).catch(() => {});
@@ -1469,6 +1476,15 @@ function resetClipsForChannel(ch) {
   ch.clips.forEach(c => c.played = false);
 }
 
+// हर पेज का अपना End mode; जिस पेज पर चुना न गया हो, वह पुरानी साझा setting लेता है
+function endModeOfPage(page) {
+  return page?.endMode || state.endMode;
+}
+
+function endModeOf(chId) {
+  return endModeOfPage(findChannel(chId)?.page);
+}
+
 // क्रम में अगला गीत (बिना कुछ बदले)
 function pickNext(currentChId, played, planned = null) {
   const found = findChannel(currentChId);
@@ -1562,7 +1578,7 @@ function handleTrackEnded(chId, adoptedChId = null) {
     return;
   }
 
-  if (state.endMode === 'repeat') {
+  if (endModeOf(chId) === 'repeat') {
     if (found && rt) {
       prepareAndStartPlayerSync(found.channel, rt, chId, { manual: false });
       updateMediaSession(found.channel, rt);
@@ -1573,7 +1589,7 @@ function handleTrackEnded(chId, adoptedChId = null) {
     return;
   }
 
-  if (state.endMode === 'continue') {
+  if (endModeOf(chId) === 'continue') {
     const nextCh = getNextChannelInSequence(chId);
     if (nextCh) {
       playChannel(nextCh.id, { manual: false });
@@ -1599,6 +1615,12 @@ function paintStripFader(chId) {
   fader.value = shown;
   fader.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${shown}%, var(--slider-track) ${shown}%, var(--slider-track) 100%)`;
   strip.querySelector('.ch-vol-txt').textContent = `${shown}%`;
+}
+
+// कान को आवाज़ का फ़र्क साफ़ लगे, इसलिए घटाव वर्ग (square) में: 50% = एक-चौथाई level
+function duckTarget() {
+  const keep = 1 - Math.max(0, Math.min(100, Number(state.settings.clipDuckPct ?? 50))) / 100;
+  return keep * keep;
 }
 
 function cancelDuckRamp(rt) {
@@ -1674,9 +1696,7 @@ async function triggerClipForChannel(ch, rt, clipObj) {
   rt.activeClipAudio = clipAudio;
   rt.activeClipObj = clipObj;
 
-  const duckPct = Number(state.settings.clipDuckPct ?? 50);
-  const targetDuck = Math.max(0.02, (100 - duckPct) / 100);
-  rampDuck(ch, rt, targetDuck);
+  rampDuck(ch, rt, duckTarget());
 
   const restoreMainSongVolume = () => {
     URL.revokeObjectURL(clipUrl);
@@ -1777,7 +1797,7 @@ function checkActiveTracksCompletion(nowMs = Date.now()) {
       }
     }
 
-    if (dur > 0 && (dur - cur) <= 5.0 && (dur - cur) > 0.15 && state.endMode === 'continue' && !rt._nextPrewarmed) {
+    if (dur > 0 && (dur - cur) <= 5.0 && (dur - cur) > 0.15 && endModeOf(chId) === 'continue' && !rt._nextPrewarmed) {
       rt._nextPrewarmed = true;
       const preNext = getNextChannelInSequence(chId, true);
       if (preNext && !players.has(preNext.id)) {
@@ -1797,7 +1817,7 @@ function checkActiveTracksCompletion(nowMs = Date.now()) {
       continue;
     }
 
-    if (state.endMode === 'continue' && !rt.crossfadeTriggered && dur > 0 &&
+    if (endModeOf(chId) === 'continue' && !rt.crossfadeTriggered && dur > 0 &&
         (!rt.audio.isNative || (!document.hidden && state.settings.crossfadeSec > 0))) {
       const cf = Math.min(state.settings.crossfadeSec, dur / 3);
       const triggerBefore = cf > 0 ? cf : 0.3;
@@ -1842,25 +1862,19 @@ setInterval(() => {
 
 // ==================== SCHEDULED TIMERS LOOP (Every 1.5s) ====================
 async function checkScheduledTimers() {
-  const now = new Date();
-  const nowMins = now.getHours() * 60 + now.getMinutes();
-
-  function checkTimeMatch(hhmm) {
-    if (!hhmm) return false;
-    const [h, m] = hhmm.split(':').map(Number);
-    const targetMins = h * 60 + m;
-    let diff = nowMins - targetMins;
-    if (diff < -720) diff += 1440;
-    if (diff >= 0 && diff <= 10) return 'trigger';
-    if (diff > 10) return 'expired';
-    return 'wait';
+  function checkTimer(obj, key) {
+    if (!obj[key]) return false;
+    if (!obj[key + 'Due']) obj[key + 'Due'] = nextOccurrence(obj[key]);
+    const late = Date.now() - obj[key + 'Due'];
+    if (late < 0) return 'wait';
+    return late <= 10 * 60 * 1000 ? 'trigger' : 'expired';
   }
 
   let changed = false;
 
   for (const page of state.pages) {
     if (page.startTime) {
-      const st = checkTimeMatch(page.startTime);
+      const st = checkTimer(page, 'startTime');
       if (st === 'trigger') {
         page.startTime = '';
         changed = true;
@@ -1873,7 +1887,7 @@ async function checkScheduledTimers() {
       }
     }
     if (page.stopTime) {
-      const sp = checkTimeMatch(page.stopTime);
+      const sp = checkTimer(page, 'stopTime');
       if (sp === 'trigger') {
         page.stopTime = '';
         changed = true;
@@ -1886,7 +1900,7 @@ async function checkScheduledTimers() {
 
     for (const ch of page.channels) {
       if (ch.startTime) {
-        const st = checkTimeMatch(ch.startTime);
+        const st = checkTimer(ch, 'startTime');
         if (st === 'trigger') {
           ch.startTime = '';
           changed = true;
@@ -1898,12 +1912,12 @@ async function checkScheduledTimers() {
         }
       }
       if (ch.stopTime) {
-        const sp = checkTimeMatch(ch.stopTime);
+        const sp = checkTimer(ch, 'stopTime');
         if (sp === 'trigger') {
           ch.stopTime = '';
           changed = true;
           stopChannel(ch.id, state.settings.fadeSec);
-          if (state.endMode === 'continue') {
+          if (endModeOf(ch.id) === 'continue') {
             const nxt = getNextChannelInSequence(ch.id);
             if (nxt) playChannel(nxt.id, { manual: false });
           }
@@ -1922,7 +1936,7 @@ async function checkScheduledTimers() {
   }
 }
 
-setInterval(checkScheduledTimers, 1500);
+setInterval(checkScheduledTimers, 500);
 function upgradePlayersToWebAudioIfRunning() {
   if (!needsWebAudio() || document.hidden || !audioCtx || audioCtx.state !== 'running') return;
   for (const [chId, rt] of players.entries()) {
@@ -2135,7 +2149,7 @@ function updateLeftControls() {
   btnSh.classList.toggle('active', state.shuffle);
 
   const endLabels = { stop: '⏹ Stop', repeat: '🔁 Repeat', continue: '⏭ Continue' };
-  document.getElementById('btnEndMode').textContent = endLabels[state.endMode];
+  document.getElementById('btnEndMode').textContent = endLabels[endModeOfPage(getActivePage())];
 
   const pageShort = { stop: 'Page:Stop', continue: 'Page:Cont', multiple: 'Page:Multi' };
   document.getElementById('btnPageMode').textContent = pageShort[state.pageMode];
@@ -2174,7 +2188,8 @@ function renderPages() {
     btn.className = 'page-tab' + (p.id === state.activePageId ? ' active' : '');
     btn.dataset.pageIdx = idx;
     const hasTimer = (p.startTime || p.stopTime) ? ' ⏰' : '';
-    btn.textContent = `⠿ ${p.name}${hasTimer}`;
+    const modeIcon = { stop: '⏹', repeat: '🔁', continue: '⏭' }[endModeOfPage(p)];
+    btn.textContent = `⠿ ${p.name} ${modeIcon}${hasTimer}`;
 
     btn.draggable = true;
     btn.ondragstart = (e) => {
@@ -2252,6 +2267,8 @@ function renderPages() {
     renderChannels();
   };
   bar.appendChild(addPageBtn);
+  // पेज बदलते ही नीचे का End बटन उस पेज का mode दिखाए
+  updateLeftControls();
 }
 
 
@@ -2561,7 +2578,50 @@ function openModal(title, bodyEl, footerBtns = []) {
 function closeModal() {
   document.getElementById('modalBackdrop').classList.remove('open');
 }
-document.getElementById('modalCloseBtn').onclick = closeModal;
+document.getElementById('modalCloseBtn').onclick = () => {
+  if (typeof clipDrafts !== 'undefined') clipDrafts.clear();
+  closeModal();
+};
+
+// ==================== TIME PICKER (H:M:S और M:S) ====================
+const pad2 = n => String(n).padStart(2, '0');
+
+function numberSelect(id, count, selected, blank = false) {
+  let html = blank ? `<option value="">--</option>` : '';
+  for (let i = 0; i < count; i++) {
+    html += `<option value="${i}" ${i === selected ? 'selected' : ''}>${pad2(i)}</option>`;
+  }
+  return `<select id="${id}" class="time-part">${html}</select>`;
+}
+
+function timePicker(id, value) {
+  const [h, m, s] = value ? value.split(':').map(Number) : [-1, 0, 0];
+  return `<div class="time-picker">
+    <span>H</span>${numberSelect(id + '-h', 24, h, true)}
+    <span>M</span>${numberSelect(id + '-m', 60, m || 0)}
+    <span>S</span>${numberSelect(id + '-s', 60, s || 0)}
+  </div>`;
+}
+
+// H "--" हो तो timer बंद
+function readTime(wrap, id) {
+  const val = part => wrap.querySelector(`#${id}-${part}`).value;
+  return val('h') === '' ? '' : [val('h'), val('m'), val('s')].map(pad2).join(':');
+}
+
+// Save दबाने के बाद आने वाला अगला समय (बीत चुका हो तो कल)
+function nextOccurrence(value) {
+  const [h, m, s] = value.split(':').map(Number);
+  const due = new Date();
+  due.setHours(h, m, s || 0, 0);
+  if (due.getTime() <= Date.now()) due.setDate(due.getDate() + 1);
+  return due.getTime();
+}
+
+function setTimer(obj, key, value) {
+  obj[key] = value;
+  obj[key + 'Due'] = value ? nextOccurrence(value) : 0;
+}
 
 function openChannelModal(ch) {
   const wrap = document.createElement('div');
@@ -2571,8 +2631,8 @@ function openChannelModal(ch) {
 
   wrap.innerHTML = `
     <div class="form-row"><label>गीत का नाम:</label><input type="text" id="mChName" value="${ch.name}"></div>
-    <div class="form-row"><label>Start समय (एक बार):</label><input type="time" id="mChStart" value="${ch.startTime || ''}"></div>
-    <div class="form-row"><label>Stop समय (एक बार):</label><input type="time" id="mChStop" value="${ch.stopTime || ''}"></div>
+    <div class="form-row"><label>Start समय (एक बार):</label>${timePicker('mChStart', ch.startTime)}</div>
+    <div class="form-row"><label>Stop समय (एक बार):</label>${timePicker('mChStop', ch.stopTime)}</div>
     <div class="form-row">
       <label><input type="checkbox" id="mChOnlyTime" ${ch.onlyAtTime ? 'checked' : ''}> सिर्फ़ अपने समय पर (Continue/Shuffle से बाहर)</label>
     </div>
@@ -2583,8 +2643,8 @@ function openChannelModal(ch) {
     </div>
   `;
 
-  wrap.querySelector('#mChStart').addEventListener('change', (e) => {
-    if (e.target.value) wrap.querySelector('#mChOnlyTime').checked = true;
+  wrap.querySelector('#mChStart-h').addEventListener('change', (e) => {
+    if (e.target.value !== '') wrap.querySelector('#mChOnlyTime').checked = true;
   });
 
   openModal('गीत सेटिंग्स', wrap, [
@@ -2616,8 +2676,8 @@ function openChannelModal(ch) {
       onClick: async () => {
         await ensureAudioContext();
         ch.name = wrap.querySelector('#mChName').value.trim() || ch.name;
-        ch.startTime = wrap.querySelector('#mChStart').value;
-        ch.stopTime = wrap.querySelector('#mChStop').value;
+        if (readTime(wrap, 'mChStart') !== (ch.startTime || '').split(':').concat('00').slice(0, 3).join(':') || !ch.startTime) setTimer(ch, 'startTime', readTime(wrap, 'mChStart'));
+        if (readTime(wrap, 'mChStop') !== (ch.stopTime || '').split(':').concat('00').slice(0, 3).join(':') || !ch.stopTime) setTimer(ch, 'stopTime', readTime(wrap, 'mChStop'));
         ch.onlyAtTime = wrap.querySelector('#mChOnlyTime').checked;
 
         const targetPageId = wrap.querySelector('#mChPage').value;
@@ -2659,6 +2719,8 @@ function openChannelModal(ch) {
     }
   ]);
 }
+
+const clipDrafts = new Map(); // Apply से पहले चुना गया समय
 
 function openClipsModal(ch) {
   clipTargetChannelId = ch.id;
@@ -2702,7 +2764,6 @@ function openClipsModal(ch) {
   listDiv.style.gap = '6px';
 
   let previewAudio = null;
-  const timeInputs = [];
 
   ch.clips.forEach((clip, idx) => {
     const row = document.createElement('div');
@@ -2729,21 +2790,13 @@ function openClipsModal(ch) {
     nameSpan.className = 'cname';
     nameSpan.textContent = clip.name;
 
-    const timeInp = document.createElement('input');
-    timeInp.type = 'text';
-    timeInp.style.width = '58px';
-    timeInp.placeholder = 'm:ss';
-    timeInp.value = formatTime(clip.atSec || 0);
-    timeInp.oninput = () => {
-      clip.atSec = parseTimeStr(timeInp.value);
-      clip.played = false;
-    };
-    timeInp.onchange = () => {
-      clip.atSec = parseTimeStr(timeInp.value);
-      clip.played = false;
-      saveState();
-    };
-    timeInputs.push({ clip, inp: timeInp });
+    const at = clipDrafts.has(clip.id) ? clipDrafts.get(clip.id) : Math.round(Number(clip.atSec) || 0);
+    const timeInp = document.createElement('div');
+    timeInp.className = 'time-picker';
+    timeInp.innerHTML = `<span>M</span>${numberSelect('clipM' + idx, 60, Math.min(59, Math.floor(at / 60)))}
+      <span>S</span>${numberSelect('clipS' + idx, 60, at % 60)}`;
+    const [minSel, secSel] = timeInp.querySelectorAll('select');
+    timeInp.onchange = () => clipDrafts.set(clip.id, Number(minSel.value) * 60 + Number(secSel.value));
 
     const delBtn = document.createElement('button');
     delBtn.textContent = '✕';
@@ -2768,10 +2821,11 @@ function openClipsModal(ch) {
       cls: 'active',
       onClick: () => {
         if (previewAudio) previewAudio.pause();
-        timeInputs.forEach(({ clip, inp }) => {
-          clip.atSec = parseTimeStr(inp.value);
+        ch.clips.forEach(clip => {
+          if (clipDrafts.has(clip.id)) clip.atSec = clipDrafts.get(clip.id);
           clip.played = false;
         });
+        clipDrafts.clear();
         ch.clips.sort((a, b) => (Number(a.atSec) || 0) - (Number(b.atSec) || 0));
         ch.clipsActive = ch.clips.length > 0;
         saveState();
@@ -2814,8 +2868,8 @@ function openPageSettingsModal(page) {
   wrap.style.gap = '10px';
   wrap.innerHTML = `
     <div class="form-row"><label>पेज का नाम:</label><input type="text" id="pName" value="${page.name}"></div>
-    <div class="form-row"><label>Page Start समय:</label><input type="time" id="pStart" value="${page.startTime || ''}"></div>
-    <div class="form-row"><label>Page Stop समय:</label><input type="time" id="pStop" value="${page.stopTime || ''}"></div>
+    <div class="form-row"><label>Page Start समय:</label>${timePicker('pStart', page.startTime)}</div>
+    <div class="form-row"><label>Page Stop समय:</label>${timePicker('pStop', page.stopTime)}</div>
   `;
 
   openModal(`पेज सेटिंग्स - ${page.name}`, wrap, [
@@ -2838,6 +2892,7 @@ function openPageSettingsModal(page) {
         const newPage = {
           id: 'page_' + Date.now(),
           name: `${page.name} (copy)`,
+          endMode: endModeOfPage(page),
           startTime: '',
           stopTime: '',
           channels: copyChannels
@@ -2874,8 +2929,8 @@ function openPageSettingsModal(page) {
       onClick: async () => {
         await ensureAudioContext();
         page.name = wrap.querySelector('#pName').value.trim() || page.name;
-        page.startTime = wrap.querySelector('#pStart').value;
-        page.stopTime = wrap.querySelector('#pStop').value;
+        if (readTime(wrap, 'pStart') !== (page.startTime || '').split(':').concat('00').slice(0, 3).join(':') || !page.startTime) setTimer(page, 'startTime', readTime(wrap, 'pStart'));
+        if (readTime(wrap, 'pStop') !== (page.stopTime || '').split(':').concat('00').slice(0, 3).join(':') || !page.stopTime) setTimer(page, 'stopTime', readTime(wrap, 'pStop'));
         saveState();
         closeModal();
         renderPages();
@@ -2941,6 +2996,10 @@ document.getElementById('btnSettings').onclick = () => {
       <input type="range" id="duckInp" min="0" max="100" step="5" value="${state.settings.clipDuckPct}">
     </div>
     <div class="form-row">
+      <label>आवाज़ बढ़ाएँ (Volume Boost): <b id="boostLbl">+${state.settings.boostDb ?? 4} dB</b></label>
+      <input type="range" id="boostInp" min="0" max="10" step="1" value="${state.settings.boostDb ?? 4}">
+    </div>
+    <div class="form-row">
       <label>Display Theme:</label>
       <select id="themeSel">
         <option value="dark" ${state.settings.theme==='dark'?'selected':''}>Dark</option>
@@ -2951,7 +3010,7 @@ document.getElementById('btnSettings').onclick = () => {
     </div>
     <hr style="border-color:var(--border); width:100%;">
     <div style="font-size:12px; line-height:1.5; color:var(--muted);">
-      <b style="color:var(--text);">Channel Soundboard v17</b><br>
+      <b style="color:var(--text);">Channel Soundboard v19</b><br>
       • Audio: <b>${nativeEngine ? 'Android Native Player' : 'Web Player'}</b><br>
       • Multi-channel mixer, Multi-page playlists, Timed Clips with auto-ducking, Crossfade, 5-Band EQ & Bass Boost, Scheduled Timers, Offline IndexedDB storage.<br>
       • <b>Creator: Balram Sevak</b>
@@ -2971,6 +3030,17 @@ document.getElementById('btnSettings').onclick = () => {
   wrap.querySelector('#duckInp').oninput = (e) => {
     state.settings.clipDuckPct = Number(e.target.value);
     wrap.querySelector('#duckLbl').textContent = state.settings.clipDuckPct + '%';
+    // Clip अभी बज रही हो तो नया स्तर तुरंत लागू करें
+    for (const [id, rt] of players.entries()) {
+      const found = findChannel(id);
+      if (found && rt.activeClipAudio) rampDuck(found.channel, rt, duckTarget(), 150);
+    }
+    saveState();
+  };
+  wrap.querySelector('#boostInp').oninput = (e) => {
+    state.settings.boostDb = Number(e.target.value);
+    wrap.querySelector('#boostLbl').textContent = `+${state.settings.boostDb} dB`;
+    applyAudioSettings();
     saveState();
   };
   wrap.querySelector('#themeSel').onchange = (e) => {
@@ -2998,23 +3068,25 @@ document.getElementById('btnShuffle').onclick = () => {
 
 document.getElementById('btnEndMode').onclick = () => {
   const modes = ['stop', 'repeat', 'continue'];
-  state.endMode = modes[(modes.indexOf(state.endMode) + 1) % modes.length];
+  const page = getActivePage();
+  page.endMode = modes[(modes.indexOf(endModeOfPage(page)) + 1) % modes.length];
+  showToast(`${page.name}: ${{ stop: '⏹ Stop', repeat: '🔁 Repeat', continue: '⏭ Continue' }[page.endMode]}`);
   saveState();
-  updateLeftControls();
+  renderPages();
 };
 
 document.getElementById('btnPageMode').onclick = () => {
   const modes = ['stop', 'continue', 'multiple'];
   state.pageMode = modes[(modes.indexOf(state.pageMode) + 1) % modes.length];
-  // Page mode गीतों को क्रम से चलाने के लिए है, इसलिए End mode "Continue" कर दें
-  state.endMode = 'continue';
+  // Page mode गीतों को क्रम से चलाने के लिए है, इसलिए सामने वाले पेज का End mode "Continue" कर दें
+  getActivePage().endMode = 'continue';
   showToast({
     stop: 'Page:Stop - इस पेज के सभी गीत बजकर बंद होंगे',
     continue: 'Page:Cont - पेज पूरा होने पर अगला पेज बजेगा',
     multiple: 'Page:Multi - अलग-अलग पेज के गीत साथ बज सकते हैं'
   }[state.pageMode]);
   saveState();
-  updateLeftControls();
+  renderPages();
 };
 
 document.getElementById('btnPageTimer').onclick = () => {
