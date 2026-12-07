@@ -1,11 +1,12 @@
+
 {
   "name": "channel-soundboard",
   "version": "20.1.0",
   "private": true,
   "description": "Channel Soundboard - multi-page audio player with centralized playback engine",
   "main": "www/index.html",
-  "scripts": { 
-    "build": "node -e \"const fs=require('fs'),p=require('path');const files=['index.html','manifest.webmanifest','sw.js'];fs.mkdirSync('www',{recursive:true});for(const f of files){if(fs.existsSync(f))fs.copyFileSync(f,p.join('www',f));else if(!fs.existsSync(p.join('www',f)))throw new Error('Missing '+f+' in root and www/')}console.log('Web assets ready in www/')\""
+  "scripts": {
+    "build": "node -e \"const fs=require('fs'),p=require('path');const files=['index.html','manifest.webmanifest','sw.js'];fs.mkdirSync('www',{recursive:true});for(const f of files){if(fs.existsSync(f))fs.copyFileSync(f,p.join('www',f));else if(!fs.existsSync(p.join('www',f)))throw new Error('Missing '+f+' in root and www/')}console.log('Web assets ready in www/')\"",
     "android": "npm run build && npx cap sync android"
   },
   "dependencies": {
