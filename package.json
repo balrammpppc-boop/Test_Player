@@ -1,10 +1,12 @@
 {
   "name": "channel-soundboard",
-  "version": "12.0.0",
-  "description": "Channel Soundboard Mobile App - Balram Sevak",
+  "version": "20.1.0",
+  "private": true,
+  "description": "Channel Soundboard - multi-page audio player with centralized playback engine",
   "main": "www/index.html",
   "scripts": {
-    "build": "echo 'Static web files ready'"
+    "build": "node -e \"const fs=require('fs');fs.mkdirSync('www',{recursive:true});for(const f of ['index.html','manifest.webmanifest','sw.js'])fs.copyFileSync(f,'www/'+f)\"",
+    "android": "npm run build && npx cap sync android"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.1",
