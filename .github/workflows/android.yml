@@ -23,10 +23,19 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies & Add Android
+      - name: Install dependencies and prepare web assets
         run: |
           npm install
-          npx cap add android
+          npm run build
+
+      - name: Add Android platform
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+      - name: Verify Capacitor web assets
+        run: test -f www/index.html && test -f www/manifest.webmanifest && test -f www/sw.js
 
       - name: Add Native Lockscreen Media Card, Seekbar & Safe Area to MainActivity
         run: |
@@ -831,5 +840,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ChannelSoundboard-v19-APK
+          name: ChannelSoundboard-v20.1-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
