@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Channel Soundboard v20.1 - Balram Sevak</title>
+<title>Channel Soundboard v12 - Balram Sevak</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#141517">
 <style>
@@ -99,25 +99,6 @@
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
 
-  .settings-mode-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex-shrink:0}
-  .settings-mode-row .pill-btn{min-width:0;padding-left:5px;padding-right:5px}
-  .ch-action-dots{display:flex;justify-content:center;gap:7px;align-items:center}
-  .tiny-round{width:22px;height:22px;border-radius:50%;border:1px solid var(--border);padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-  .tiny-round.mute-on{background:var(--danger);color:#fff}
-  .tiny-round.skip-on{background:#facc15;color:#111;border-color:#eab308}
-  .tiny-round.skip-off{background:#16a34a;color:#fff;border-color:#15803d}
-  .add-folder-card{min-width:110px;min-height:70px;border:1px dashed var(--border);border-radius:12px;background:var(--card);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
-  .channel-strip.selected-track{outline:2px solid var(--accent);outline-offset:2px}
-  .page-tab.page-playing::after{content:' ●';color:#22c55e;font-size:10px}
-  .timer-card{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--border);border-radius:10px}
-  .timer-entry{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:end}
-  .timer-entry label{font-size:12px;color:var(--muted)}
-  .timer-entry select,.timer-entry input{min-width:0;width:100%}
-  .song-list-actions{display:flex;gap:6px;align-items:center}
-  .song-duration{font-size:11px;color:var(--muted);white-space:nowrap}
-  .ch-name-btn{color:var(--text)!important}
-  .waveform-wrap{touch-action:pan-y}
-  @media (max-width:720px){.settings-mode-row{grid-template-columns:1fr 1fr}.left-panel{width:250px}}
   /* Waveform Header */
   .waveform-wrap {
     position: relative; width: 100%; height: 64px;
@@ -135,8 +116,7 @@
   #wfRemaining { right: 6px; }
 
   .track-banner {
-    background: var(--panel);
-    color: var(--text);
+    background: #1a1c20;
     border-bottom: 2px solid var(--accent);
     padding: 6px 12px;
     font-size: 14px; font-weight: 700;
@@ -455,6 +435,69 @@
     font-size: 12px; z-index: 2000; display: none; border: 1px solid var(--accent);
     box-shadow: 0 6px 20px rgba(0,0,0,0.5);
   }
+
+  /* ===== v20 ===== */
+  input[type="range"] { direction: ltr; }
+  /* Light theme में गीत का नाम दिखे: banner अब theme के रंग लेता है */
+  .track-banner { background: var(--panel); color: var(--text); }
+  .waveform-wrap { touch-action: none; user-select: none; -webkit-user-select: none; }
+  .two-row { display: flex; gap: 6px; flex-shrink: 0; }
+  .two-row .pill-btn { flex: 1; min-width: 0; padding: 6px 6px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v-fader-wrap { min-height: 150px; }
+  .v-slider-box { min-height: 130px; }
+  .ch-pill { position: relative; }
+  .cnt-badge {
+    position: absolute; top: -6px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px;
+    border-radius: 9px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.4);
+  }
+  .mini-row { display: flex; gap: 10px; align-items: center; justify-content: center; flex-shrink: 0; }
+  .round-btn {
+    width: 30px; height: 30px; border-radius: 50%; padding: 0;
+    background: var(--strip-btn); color: var(--text); border: 2px solid var(--border);
+    font-size: 15px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .round-btn.muted-btn { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .round-btn.mode-green { background: #2ecc71; border-color: #1f9d55; }
+  .round-btn.mode-yellow { background: #ffd600; border-color: #c9a800; }
+  .channel-strip.selected { outline: 2px solid #4da3ff; outline-offset: 1px; }
+  .ch-flags { font-size: 10px; font-weight: 700; color: var(--accent); text-align: center; flex-shrink: 0; line-height: 1.1; }
+  .ch-time-row { font-size: 10px; }
+  .tm-ind { color: var(--accent); font-weight: 800; font-size: 11px; }
+  .pg-play { display: none; color: #2ecc71; font-weight: 900; animation: pgpulse 1s infinite; }
+  .page-tab.active .pg-play { color: var(--accent-text); }
+  .page-tab.has-playing .pg-play { display: inline; }
+  @keyframes pgpulse { 50% { opacity: .35; } }
+  .add-channel-card { gap: 0; justify-content: stretch; overflow: hidden; }
+  .add-sub { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; padding: 4px; text-align: center; }
+  .add-sub + .add-sub { border-top: 2px dashed var(--border); }
+  .add-sub:hover { color: var(--accent); }
+  /* dialogs */
+  .dlg-row { display: flex; align-items: center; gap: 8px; }
+  .dlg-row > label { white-space: nowrap; font-weight: 700; font-size: 13px; }
+  .dlg-row > input[type=text], .dlg-row > select { flex: 1; min-width: 0; }
+  .dlg-btns { display: flex; gap: 8px; }
+  .dlg-btns > button, .dlg-wide, .dlg-small {
+    flex: 1; min-height: 38px; border-radius: 19px; background: var(--card); color: var(--text);
+    border: 1px solid var(--border); font-weight: 700; font-size: 13px; cursor: pointer; padding: 6px 10px;
+  }
+  .dlg-small { flex: none; }
+  .dlg-wide { width: 100%; background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .dlg-btns > button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .dlg-btns > button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .wheel-row { display: flex; gap: 12px; justify-content: center; }
+  .wheel-col { flex: 1; text-align: center; font-weight: 700; }
+  .wheel-col select { width: 100%; font-size: 20px; text-align: center; }
+  .wheel-col select option { padding: 5px 0; text-align: center; }
+  .item-row { display: flex; align-items: center; gap: 6px; padding: 6px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); flex-wrap: wrap; }
+  .item-row .nm { flex: 1; min-width: 90px; font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item-row input[type=number] { width: 74px; }
+  .item-row .lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .x-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: var(--danger); color: #fff; font-weight: 800; cursor: pointer; }
+  .pp-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: var(--accent); color: var(--accent-text); font-weight: 800; cursor: pointer; }
+  .ptable { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .ptable th, .ptable td { border-bottom: 1px solid var(--border); padding: 4px 6px; text-align: start; }
+  #modalFooter button { text-transform: uppercase; }
 </style>
 </head>
 <body>
@@ -467,7 +510,7 @@
   </div>
 
   <!-- Track Title Banner -->
-  <div class="track-banner" id="wfTitle">कोई गीत नहीं चल रहा</div>
+  <div class="track-banner" id="wfTitle" data-i18n="noSong">कोई गीत नहीं चल रहा</div>
 
   <!-- Workspace -->
   <div class="workspace">
@@ -484,22 +527,22 @@
       <div class="mid-pills-row">
         <button class="mini-pill" id="btnMultiplay">Multiplay</button>
         <button class="mini-pill" id="btnShuffle">Shuffle</button>
-        <button class="mini-pill" id="btnEQ">EQ</button>
+        <button class="mini-pill" id="btnEQ" data-i18n="eq">EQ</button>
         <button class="mini-pill" id="btnPageMode">Page:Stop</button>
       </div>
 
-      <div class="settings-mode-row">
+      <div class="two-row">
         <button class="pill-btn active" id="btnEndMode">🔁 Repeat</button>
-        <button class="pill-btn" id="btnSettings">⚙ Settings</button>
+        <button class="pill-btn" id="btnSettings" data-i18n="settings">⚙ Settings</button>
       </div>
 
       <div class="timer-clear-row">
         <span class="timer-readout" id="btnPageTimer" title="Reset Played Time">🕒 0:00 / 0:00</span>
-        <button class="clear-pill-btn" id="btnClearPage">Clear</button>
+        <button class="clear-pill-btn" id="btnClearPage" data-i18n="clear">Clear</button>
       </div>
 
       <div class="master-row">
-        <span id="masterLabel">Master</span>
+        <span data-i18n="master">Master</span>
         <input type="range" id="masterSlider" min="0" max="100" value="100">
         <span id="masterVal">100%</span>
       </div>
@@ -519,8 +562,8 @@
 </div>
 
 <input type="file" id="songFileInput" accept="audio/*" multiple style="display:none">
-<input type="file" id="folderFileInput" accept="audio/*" webkitdirectory directory multiple style="display:none">
 <input type="file" id="replaceFileInput" accept="audio/*" style="display:none">
+<input type="file" id="folderFileInput" webkitdirectory directory multiple style="display:none">
 <input type="file" id="clipFileInput" accept="audio/*" multiple style="display:none">
 
 <!-- Generic Modal -->
@@ -590,7 +633,7 @@ function deleteAudioBlob(id) {
 // ==================== APP STATE ====================
 const DEFAULT_STATE = {
   pages: [
-    { id: 'page_1', name: 'Page 1', startTime: '', stopTime: '', channels: [] }
+    { id: 'page_1', name: 'Page 1', playedSec: 0, timer: null, channels: [] }
   ],
   activePageId: 'page_1',
   multiplay: false,
@@ -606,90 +649,324 @@ const DEFAULT_STATE = {
     theme: 'dark',
     eqPreset: 'Flat',
     bassDb: 0,
-    language: 'hi'
+    lang: 'hi'
   }
 };
 
 let state = JSON.parse(localStorage.getItem('csb_state_v12') || 'null') || structuredClone(DEFAULT_STATE);
-state.settings = { ...DEFAULT_STATE.settings, ...(state.settings || {}) };
-state.pages = (state.pages || []).map(p => ({ playedSeconds: 0, timerConfig: null, ...(p || {}), channels: (p.channels || []).map(c => ({ silenceTimers: [], startAfterEnd: false, removeAfterPlay: false, timerConfig: null, ...(c || {}) })) }));
 function saveState() {
   localStorage.setItem('csb_state_v12', JSON.stringify(state));
   updateBackgroundKeepAlive();
 }
 
-
-const LANG_OPTIONS = [
-  ['en','English'],['ne','नेपाली'],['hi','हिन्दी'],['ur','اردو'],['zh','中文（普通话）'],
-  ['es','Español'],['ar','العربية الفصحى'],['fr','Français'],['bn','বাংলা'],['pt','Português'],
-  ['id','Bahasa Indonesia'],['ru','Русский']
-];
-const UI_WORDS = {
-  en:{settings:'Settings',multiplay:'Multiplay',shuffle:'Shuffle',eq:'EQ',pageStop:'Page:Stop',repeat:'Repeat',stop:'Stop',continue:'Continue',pageCont:'Page:Cont',pageMulti:'Page:Multi',master:'Master',addSong:'Add Song',addFolder:'Add Folder',songs:'Songs',mute:'Mute',unmute:'Unmute',songName:'Song name',pageName:'Page name',timer:'Timer',save:'Save',delete:'Delete',duplicate:'Duplicate',replace:'Replace',movePage:'Move to page',whenEnds:'When timer ends',startPlayback:'Start playback',stopPlayback:'Stop playback',hours:'Hours',minutes:'Minutes',addSongs:'Add Songs',clearSongs:'Clear Songs',silenceTimer:'Silence Timer',addTimer:'Add Timer',clearTimer:'Clear Timer',apply:'Apply',close:'Close',onlyOwn:'Only at its own time (exclude from Continue/Shuffle)',startAfterEnd:'Start Song After Playing End',playing:'Playing',noSong:'No song is playing',language:'App language',theme:'Display Theme',fade:'Fade in / out',crossfade:'Crossfade',duck:'Reduce song volume during clip',boost:'Volume Boost'},
-  ne:{settings:'सेटिङ',multiplay:'एकैसाथ गीत बजाउने',shuffle:'क्रम परिवर्तन',eq:'ध्वनि समायोजक',pageStop:'पेज: रोक्नुहोस्',repeat:'दोहोर्‍याउनुहोस्',stop:'रोक्नुहोस्',continue:'जारी राख्नुहोस्',pageCont:'पेज: जारी',pageMulti:'पेज: बहु',master:'मुख्य आवाज',addSong:'गीत थप्नुहोस्',addFolder:'फोल्डर थप्नुहोस्',songs:'गीतहरू',mute:'मौन',unmute:'आवाज खोल्नुहोस्',songName:'गीतको नाम',pageName:'पेजको नाम',timer:'टाइमर',save:'सुरक्षित गर्नुहोस्',delete:'मेटाउनुहोस्',duplicate:'प्रतिलिपि',replace:'फेर्नुहोस्',movePage:'पृष्ठमा सार्नुहोस्',whenEnds:'टाइमर सकिँदा',startPlayback:'प्लेब्याक सुरु',stopPlayback:'प्लेब्याक रोक',hours:'घण्टा',minutes:'मिनेट',addSongs:'गीत थप्नुहोस्',clearSongs:'गीत हटाउनुहोस्',silenceTimer:'मौन टाइमर',addTimer:'टाइमर थप्नुहोस्',clearTimer:'टाइमर हटाउनुहोस्',apply:'लागू गर्नुहोस्',close:'बन्द',onlyOwn:'आफ्नै निर्धारित समयमा मात्र (जारी/क्रम परिवर्तनबाट बाहिर)',startAfterEnd:'गीत सकिएपछि यो गीत सुरु',playing:'बजिरहेको',noSong:'कुनै गीत बजिरहेको छैन',language:'एपको भाषा',theme:'थिम',fade:'ध्वनि क्रमशः बढाउने / घटाउने',crossfade:'गीतहरूबीच सहज ध्वनि परिवर्तन',duck:'क्लिप बज्दा गीतको आवाज घटाउनुहोस्',boost:'आवाज बढाउने'},
-  hi:{settings:'सेटिंग',multiplay:'एक साथ कई गीत',shuffle:'गीतों का क्रम बदलें',eq:'ध्वनि समायोजक',pageStop:'पृष्ठ: रोकें',repeat:'दोहराएँ',stop:'रोकें',continue:'जारी रखें',pageCont:'पृष्ठ: जारी रखें',pageMulti:'पृष्ठ: एकाधिक',master:'मुख्य आवाज़',addSong:'गीत जोड़ें',addFolder:'फ़ोल्डर जोड़ें',songs:'गीत',mute:'मौन',unmute:'आवाज़ चालू करें',songName:'गीत का नाम',pageName:'पेज का नाम',timer:'टाइमर',save:'सहेजें',delete:'हटाएँ',duplicate:'डुप्लिकेट',replace:'बदलें',movePage:'पृष्ठ बदलें',whenEnds:'टाइमर समाप्त होने पर',startPlayback:'गीत चलाएँ',stopPlayback:'गीत रोकें',hours:'घंटे',minutes:'मिनट',addSongs:'गीत जोड़ें',clearSongs:'गीत हटाएँ',silenceTimer:'मौन अंतराल टाइमर',addTimer:'टाइमर जोड़ें',clearTimer:'टाइमर हटाएँ',apply:'लागू करें',close:'बंद करें',onlyOwn:'केवल अपने निर्धारित समय पर (जारी/क्रम बदलने से बाहर)',startAfterEnd:'गीत समाप्त होने के बाद यह गीत शुरू करें',playing:'बज रहा है',noSong:'कोई गीत नहीं चल रहा',language:'ऐप की भाषा',theme:'प्रदर्शन शैली',fade:'आवाज़ धीरे-धीरे बढ़ाएँ / घटाएँ',crossfade:'दो गीतों के बीच सहज बदलाव',duck:'क्लिप बजते समय गीत की आवाज़ कम करें',boost:'आवाज़ बढ़ाएँ'},
-  ur:{settings:'ترتیبات',multiplay:'ملٹی پلے',shuffle:'شفل',eq:'ایکولائزر',pageStop:'صفحہ: روکیں',repeat:'دہرائیں',stop:'روکیں',continue:'جاری رکھیں',pageCont:'صفحہ: جاری',pageMulti:'صفحہ: ملٹی',master:'مرکزی آواز',addSong:'گانا شامل کریں',addFolder:'فولڈر شامل کریں',songs:'گانے',mute:'خاموش',unmute:'آواز کھولیں',songName:'گانے کا نام',pageName:'صفحے کا نام',timer:'ٹائمر',save:'محفوظ کریں',delete:'حذف کریں',duplicate:'نقل بنائیں',replace:'تبدیل کریں',movePage:'صفحہ تبدیل کریں',whenEnds:'ٹائمر ختم ہونے پر',startPlayback:'پلے بیک شروع کریں',stopPlayback:'پلے بیک روکیں',hours:'گھنٹے',minutes:'منٹ',addSongs:'گانے شامل کریں',clearSongs:'گانے صاف کریں',silenceTimer:'خاموشی کا ٹائمر',addTimer:'ٹائمر شامل کریں',clearTimer:'ٹائمر صاف کریں',apply:'لاگو کریں',close:'بند کریں',onlyOwn:'صرف اپنے وقت پر',startAfterEnd:'گانا ختم ہونے پر یہ گانا چلائیں',playing:'چل رہا ہے',noSong:'کوئی گانا نہیں چل رہا',language:'ایپ کی زبان',theme:'ڈسپلے تھیم',fade:'فیڈ اِن / آؤٹ',crossfade:'کراس فیڈ',duck:'کلپ کے دوران آواز کم کریں',boost:'آواز بڑھائیں'},
-  zh:{settings:'设置',multiplay:'多轨播放',shuffle:'随机播放',eq:'均衡器',pageStop:'页面：停止',repeat:'重复',stop:'停止',continue:'继续',pageCont:'页面：继续',pageMulti:'页面：多轨',master:'主音量',addSong:'添加歌曲',addFolder:'添加文件夹',songs:'歌曲',mute:'静音',unmute:'取消静音',songName:'歌曲名称',pageName:'页面名称',timer:'定时器',save:'保存',delete:'删除',duplicate:'复制',replace:'替换',movePage:'移动到页面',whenEnds:'定时结束时',startPlayback:'开始播放',stopPlayback:'停止播放',hours:'小时',minutes:'分钟',addSongs:'添加歌曲',clearSongs:'清除歌曲',silenceTimer:'静音间隔定时器',addTimer:'添加定时器',clearTimer:'清除定时器',apply:'应用',close:'关闭',onlyOwn:'仅在指定时间播放',startAfterEnd:'当前歌曲结束后播放此歌曲',playing:'正在播放',noSong:'当前没有播放歌曲',language:'应用语言',theme:'显示主题',fade:'淡入 / 淡出',crossfade:'交叉淡化',duck:'播放片段时降低歌曲音量',boost:'音量增强'},
-  es:{settings:'Ajustes',multiplay:'Reproducción múltiple',shuffle:'Aleatorio',eq:'Ecualizador',pageStop:'Página: detener',repeat:'Repetir',stop:'Detener',continue:'Continuar',pageCont:'Página: continuar',pageMulti:'Página: múltiple',master:'Volumen principal',addSong:'Añadir canción',addFolder:'Añadir carpeta',songs:'Canciones',mute:'Silenciar',unmute:'Activar sonido',songName:'Nombre de canción',pageName:'Nombre de página',timer:'Temporizador',save:'Guardar',delete:'Eliminar',duplicate:'Duplicar',replace:'Reemplazar',movePage:'Mover a página',whenEnds:'Al terminar el temporizador',startPlayback:'Iniciar reproducción',stopPlayback:'Detener reproducción',hours:'Horas',minutes:'Minutos',addSongs:'Añadir canciones',clearSongs:'Borrar canciones',silenceTimer:'Temporizador de silencio',addTimer:'Añadir temporizador',clearTimer:'Borrar temporizador',apply:'Aplicar',close:'Cerrar',onlyOwn:'Solo a su hora',startAfterEnd:'Iniciar esta canción al terminar la actual',playing:'Reproduciendo',noSong:'No se está reproduciendo ninguna canción',language:'Idioma de la aplicación',theme:'Tema',fade:'Fundido de entrada / salida',crossfade:'Fundido cruzado',duck:'Reducir volumen durante el clip',boost:'Aumentar volumen'},
-  ar:{settings:'الإعدادات',multiplay:'تشغيل متعدد',shuffle:'عشوائي',eq:'معادل الصوت',pageStop:'الصفحة: إيقاف',repeat:'تكرار',stop:'إيقاف',continue:'متابعة',pageCont:'الصفحة: متابعة',pageMulti:'الصفحة: متعدد',master:'الصوت الرئيسي',addSong:'إضافة أغنية',addFolder:'إضافة مجلد',songs:'الأغاني',mute:'كتم',unmute:'إلغاء الكتم',songName:'اسم الأغنية',pageName:'اسم الصفحة',timer:'المؤقت',save:'حفظ',delete:'حذف',duplicate:'نسخ',replace:'استبدال',movePage:'نقل إلى صفحة',whenEnds:'عند انتهاء المؤقت',startPlayback:'بدء التشغيل',stopPlayback:'إيقاف التشغيل',hours:'ساعات',minutes:'دقائق',addSongs:'إضافة أغاني',clearSongs:'مسح الأغاني',silenceTimer:'مؤقت الصمت',addTimer:'إضافة مؤقت',clearTimer:'مسح المؤقت',apply:'تطبيق',close:'إغلاق',onlyOwn:'في الوقت المحدد فقط',startAfterEnd:'تشغيل هذه الأغنية بعد انتهاء الحالية',playing:'قيد التشغيل',noSong:'لا توجد أغنية قيد التشغيل',language:'لغة التطبيق',theme:'المظهر',fade:'تلاشي تدريجي',crossfade:'تداخل صوتي',duck:'خفض الصوت أثناء المقطع',boost:'تعزيز الصوت'},
-  fr:{settings:'Paramètres',multiplay:'Lecture multiple',shuffle:'Aléatoire',eq:'Égaliseur',pageStop:'Page : arrêt',repeat:'Répéter',stop:'Arrêter',continue:'Continuer',pageCont:'Page : continuer',pageMulti:'Page : multiple',master:'Volume principal',addSong:'Ajouter une chanson',addFolder:'Ajouter un dossier',songs:'Chansons',mute:'Muet',unmute:'Activer le son',songName:'Nom de la chanson',pageName:'Nom de la page',timer:'Minuteur',save:'Enregistrer',delete:'Supprimer',duplicate:'Dupliquer',replace:'Remplacer',movePage:'Déplacer vers la page',whenEnds:'À la fin du minuteur',startPlayback:'Démarrer la lecture',stopPlayback:'Arrêter la lecture',hours:'Heures',minutes:'Minutes',addSongs:'Ajouter des chansons',clearSongs:'Effacer les chansons',silenceTimer:'Minuteur de silence',addTimer:'Ajouter un minuteur',clearTimer:'Effacer le minuteur',apply:'Appliquer',close:'Fermer',onlyOwn:'Uniquement à son heure',startAfterEnd:'Lire cette chanson après la fin de la piste',playing:'Lecture en cours',noSong:'Aucune chanson en cours',language:'Langue de l’application',theme:'Thème',fade:'Fondu entrant / sortant',crossfade:'Fondu enchaîné',duck:'Réduire le volume pendant le clip',boost:'Amplification'},
-  bn:{settings:'সেটিংস',multiplay:'একাধিক প্লে',shuffle:'এলোমেলো',eq:'ইকুয়ালাইজার',pageStop:'পেজ: বন্ধ',repeat:'পুনরাবৃত্তি',stop:'বন্ধ',continue:'চালিয়ে যান',pageCont:'পেজ: চালু',pageMulti:'পেজ: মাল্টি',master:'মাস্টার ভলিউম',addSong:'গান যোগ করুন',addFolder:'ফোল্ডার যোগ করুন',songs:'গান',mute:'নীরব',unmute:'শব্দ চালু',songName:'গানের নাম',pageName:'পেজের নাম',timer:'টাইমার',save:'সংরক্ষণ',delete:'মুছুন',duplicate:'নকল',replace:'পরিবর্তন',movePage:'পেজে সরান',whenEnds:'টাইমার শেষ হলে',startPlayback:'প্লেব্যাক শুরু',stopPlayback:'প্লেব্যাক বন্ধ',hours:'ঘণ্টা',minutes:'মিনিট',addSongs:'গান যোগ করুন',clearSongs:'গান মুছুন',silenceTimer:'নীরবতার টাইমার',addTimer:'টাইমার যোগ',clearTimer:'টাইমার মুছুন',apply:'প্রয়োগ',close:'বন্ধ',onlyOwn:'শুধু নির্দিষ্ট সময়ে',startAfterEnd:'বর্তমান গান শেষে এই গান চালান',playing:'চলছে',noSong:'কোনো গান চলছে না',language:'অ্যাপের ভাষা',theme:'থিম',fade:'ফেড ইন / আউট',crossfade:'ক্রসফেড',duck:'ক্লিপ চলার সময় শব্দ কমান',boost:'ভলিউম বাড়ান'},
-  pt:{settings:'Configurações',multiplay:'Reprodução múltipla',shuffle:'Aleatório',eq:'Equalizador',pageStop:'Página: parar',repeat:'Repetir',stop:'Parar',continue:'Continuar',pageCont:'Página: continuar',pageMulti:'Página: múltipla',master:'Volume principal',addSong:'Adicionar música',addFolder:'Adicionar pasta',songs:'Músicas',mute:'Silenciar',unmute:'Ativar som',songName:'Nome da música',pageName:'Nome da página',timer:'Temporizador',save:'Salvar',delete:'Excluir',duplicate:'Duplicar',replace:'Substituir',movePage:'Mover para página',whenEnds:'Quando o temporizador terminar',startPlayback:'Iniciar reprodução',stopPlayback:'Parar reprodução',hours:'Horas',minutes:'Minutos',addSongs:'Adicionar músicas',clearSongs:'Limpar músicas',silenceTimer:'Temporizador de silêncio',addTimer:'Adicionar temporizador',clearTimer:'Limpar temporizador',apply:'Aplicar',close:'Fechar',onlyOwn:'Somente no horário definido',startAfterEnd:'Iniciar esta música após a atual',playing:'Reproduzindo',noSong:'Nenhuma música em reprodução',language:'Idioma do aplicativo',theme:'Tema',fade:'Fade in / out',crossfade:'Crossfade',duck:'Reduzir volume durante o clipe',boost:'Aumentar volume'},
-  id:{settings:'Pengaturan',multiplay:'Putar beberapa',shuffle:'Acak',eq:'Equalizer',pageStop:'Halaman: berhenti',repeat:'Ulangi',stop:'Berhenti',continue:'Lanjutkan',pageCont:'Halaman: lanjut',pageMulti:'Halaman: multi',master:'Volume utama',addSong:'Tambah lagu',addFolder:'Tambah folder',songs:'Lagu',mute:'Bisukan',unmute:'Aktifkan suara',songName:'Nama lagu',pageName:'Nama halaman',timer:'Pengatur waktu',save:'Simpan',delete:'Hapus',duplicate:'Duplikat',replace:'Ganti',movePage:'Pindahkan ke halaman',whenEnds:'Saat timer berakhir',startPlayback:'Mulai pemutaran',stopPlayback:'Hentikan pemutaran',hours:'Jam',minutes:'Menit',addSongs:'Tambah lagu',clearSongs:'Hapus lagu',silenceTimer:'Timer senyap',addTimer:'Tambah timer',clearTimer:'Hapus timer',apply:'Terapkan',close:'Tutup',onlyOwn:'Hanya pada waktu sendiri',startAfterEnd:'Putar lagu ini setelah lagu selesai',playing:'Sedang diputar',noSong:'Tidak ada lagu yang diputar',language:'Bahasa aplikasi',theme:'Tema tampilan',fade:'Fade in / out',crossfade:'Crossfade',duck:'Kurangi volume saat klip diputar',boost:'Peningkatan volume'},
-  ru:{settings:'Настройки',multiplay:'Мультивоспроизведение',shuffle:'Перемешать',eq:'Эквалайзер',pageStop:'Страница: стоп',repeat:'Повтор',stop:'Стоп',continue:'Продолжить',pageCont:'Страница: далее',pageMulti:'Страница: мульти',master:'Общая громкость',addSong:'Добавить песню',addFolder:'Добавить папку',songs:'Песни',mute:'Без звука',unmute:'Включить звук',songName:'Название песни',pageName:'Название страницы',timer:'Таймер',save:'Сохранить',delete:'Удалить',duplicate:'Дублировать',replace:'Заменить',movePage:'Переместить на страницу',whenEnds:'Когда таймер завершится',startPlayback:'Начать воспроизведение',stopPlayback:'Остановить воспроизведение',hours:'Часы',minutes:'Минуты',addSongs:'Добавить песни',clearSongs:'Очистить песни',silenceTimer:'Таймер тишины',addTimer:'Добавить таймер',clearTimer:'Очистить таймер',apply:'Применить',close:'Закрыть',onlyOwn:'Только в заданное время',startAfterEnd:'Запустить эту песню после окончания текущей',playing:'Воспроизведение',noSong:'Нет воспроизводимой песни',language:'Язык приложения',theme:'Тема оформления',fade:'Плавное появление / затухание',crossfade:'Кроссфейд',duck:'Снизить громкость во время клипа',boost:'Усиление громкости'}
+// ==================== CENTRAL I18N (12 भाषाएँ) ====================
+// सारा UI-text यहीं है। t('key', {n:1}) से मिलता है। हर भाषा में हर key ज़रूरी है (टेस्ट में जाँचा जाता है)।
+const I18N = {
+  en: { name:'English', dir:'ltr',
+    noSong:'No song playing', playing:'Playing', paused:'Paused', timerActive:'⏰ Timer active', offline:'Offline ready',
+    multiplay:'Multiplay', multiOn:'Multi:ON', shuffle:'Shuffle', shufOn:'Shuf:ON',
+    endStop:'⏹ Stop', endRepeat:'🔁 Repeat', endContinue:'⏭ Continue', pmStop:'Page:Stop', pmCont:'Page:Cont', pmMulti:'Page:Multi',
+    settings:'⚙ Settings', eq:'EQ', clear:'Clear', confirm:'Confirm?', master:'Master', addSong:'Add song', addFolder:'Add folder',
+    clipTitle:'Clip', songs:'Songs', silenceTimer:'Silence Timer', apply:'Apply', addSongs:'Add Songs', clearSongs:'Clear Songs',
+    addTimer:'Add Timer', clearTimer:'Clear Timer', close:'Close', remove:'Remove', play:'Play', pause:'Pause',
+    stopMin:'Stop (min)', startMin:'Start (min)', atMin:'Play at (min)', timerN:'Timer-{n}', noSongsYet:'No songs added', noTimersYet:'No timers added',
+    pageSettings:'Page Settings - {name}', songSettings:'Song Settings', pageName:'Page name:', songName:'Song name:', save:'Save', timer:'Timer',
+    del:'Delete', dup:'Duplicate', replace:'Replace', moveToPage:'Move to Page', onlyOwn:'Only at its own time (outside Continue/Shuffle)',
+    startAfterEnd:'Start Song After Playing End', hours:'Hours', min:'Min', whenEnds:'When timer ends', stopPb:'Stop playback', startPb:'Start playback', start:'Start',
+    settingsTitle:'Settings & About', fade:'Fade in / out', crossfade:'Crossfade', duck:'Lower song during clip', boost:'Volume Boost', theme:'Display Theme',
+    dark:'Dark', light:'Light', blue:'Blue', green:'Green', language:'Language', eqPreset:'Equalizer preset', eqTitle:'Equalizer & Bass Boost', bass:'Bass Boost', done:'Done',
+    pageTable:'Page play time', page:'Page', total:'Total', played:'Played', resetPlayed:'Reset played time',
+    about:'Multi-channel soundboard with multi-page playlists, clips, silence timers, crossfade, EQ and offline storage.', audioEngine:'Audio engine', native:'Android native player', web:'Web player', creator:'Creator',
+    mute:'Mute / unmute', keepTip:'Green: stays in the playlist', autoTip:'Yellow: removed after it is fully played', dragTip:'Drag to reorder', selTip:'Double-click to show the waveform',
+    tFileMissing:'Audio file not found', tAdded:'{n} songs added', tFolderAdded:'{n} songs added from the folder, {s} unsupported files skipped', tFolderNone:'No supported audio files in this folder ({s} skipped)',
+    tReplaced:'Song replaced', tMinPage:'At least one page is required', tTimerSet:'Timer set', tTimerCleared:'Timer cleared', tNeedApply:'Add at least one song or silence timer first',
+    tSilInvalid:'In {t}, Start must be later than Stop', tCleared:'All songs on this page were removed', tCopyAdded:'Copy of "{name}" added to {page}', tPageTimerReset:'Page time reset',
+    tPageStop:'Page:Stop - songs on this page play once and stop', tPageCont:'Page:Cont - the next page plays when this page ends', tPageMulti:'Page:Multi - songs of different pages can play together',
+    tEndMode:'{name}: {mode}', tApplied:'Applied', tQueued:'Will start after the current song ends', tQueueOff:'Queued start cancelled', tSaved:'Saved', tNoSeek:'Select a song first (double-click its fader)' },
+  ne: { name:'नेपाली', dir:'ltr',
+    noSong:'कुनै गीत बजिरहेको छैन', playing:'बज्दै छ', paused:'रोकिएको', timerActive:'⏰ टाइमर सक्रिय', offline:'अफलाइन तयार',
+    multiplay:'मल्टिप्ले', multiOn:'मल्टि:खुला', shuffle:'सफल', shufOn:'सफल:खुला',
+    endStop:'⏹ रोक्नुहोस्', endRepeat:'🔁 दोहोर्‍याउनुहोस्', endContinue:'⏭ जारी', pmStop:'पेज:रोक', pmCont:'पेज:जारी', pmMulti:'पेज:मल्टि',
+    settings:'⚙ सेटिङ', eq:'EQ', clear:'खाली', confirm:'पक्का?', master:'मास्टर', addSong:'गीत थप्नुहोस्', addFolder:'फोल्डर थप्नुहोस्',
+    clipTitle:'क्लिप', songs:'गीतहरू', silenceTimer:'मौन टाइमर', apply:'लागू गर्नुहोस्', addSongs:'गीत थप्नुहोस्', clearSongs:'गीत हटाउनुहोस्',
+    addTimer:'टाइमर थप्नुहोस्', clearTimer:'टाइमर हटाउनुहोस्', close:'बन्द', remove:'हटाउनुहोस्', play:'बजाउनुहोस्', pause:'रोक्नुहोस्',
+    stopMin:'रोक्ने (मिनेट)', startMin:'सुरु (मिनेट)', atMin:'बज्ने समय (मिनेट)', timerN:'टाइमर-{n}', noSongsYet:'कुनै गीत थपिएको छैन', noTimersYet:'कुनै टाइमर थपिएको छैन',
+    pageSettings:'पेज सेटिङ - {name}', songSettings:'गीत सेटिङ', pageName:'पेजको नाम:', songName:'गीतको नाम:', save:'सुरक्षित गर्नुहोस्', timer:'टाइमर',
+    del:'मेटाउनुहोस्', dup:'नक्कल', replace:'बदल्नुहोस्', moveToPage:'पेजमा सार्नुहोस्', onlyOwn:'आफ्नै समयमा मात्र (Continue/Shuffle बाहेक)',
+    startAfterEnd:'बजिरहेको गीत सकिएपछि यो गीत सुरु गर्नुहोस्', hours:'घण्टा', min:'मिनेट', whenEnds:'टाइमर सकिएपछि', stopPb:'बजाउन रोक्नुहोस्', startPb:'बजाउन सुरु गर्नुहोस्', start:'सुरु',
+    settingsTitle:'सेटिङ र बारेमा', fade:'फेड इन / आउट', crossfade:'क्रसफेड', duck:'क्लिप बज्दा गीत घटाउने', boost:'आवाज बढाउनुहोस्', theme:'डिस्प्ले थिम',
+    dark:'अँध्यारो', light:'उज्यालो', blue:'निलो', green:'हरियो', language:'भाषा', eqPreset:'इक्वलाइजर प्रिसेट', eqTitle:'इक्वलाइजर र बास बुस्ट', bass:'बास बुस्ट', done:'सकियो',
+    pageTable:'पेज बज्ने समय', page:'पेज', total:'जम्मा', played:'बजेको', resetPlayed:'बजेको समय शून्य गर्नुहोस्',
+    about:'मल्टि-च्यानल साउन्डबोर्ड: मल्टि-पेज प्लेलिस्ट, क्लिप, मौन टाइमर, क्रसफेड, EQ र अफलाइन भण्डारण।', audioEngine:'अडियो इन्जिन', native:'एन्ड्रोइड नेटिभ प्लेयर', web:'वेब प्लेयर', creator:'निर्माता',
+    mute:'म्युट / अनम्युट', keepTip:'हरियो: प्लेलिस्टमा रहन्छ', autoTip:'पहेँलो: पूरै बजेपछि हटाइन्छ', dragTip:'क्रम फेर्न तान्नुहोस्', selTip:'वेभफर्म हेर्न डबल-क्लिक गर्नुहोस्',
+    tFileMissing:'अडियो फाइल फेला परेन', tAdded:'{n} गीत थपियो', tFolderAdded:'फोल्डरबाट {n} गीत थपियो, {s} असमर्थित फाइल छोडियो', tFolderNone:'यो फोल्डरमा समर्थित अडियो फाइल छैन ({s} छोडियो)',
+    tReplaced:'गीत बदलियो', tMinPage:'कम्तीमा एउटा पेज चाहिन्छ', tTimerSet:'टाइमर सेट भयो', tTimerCleared:'टाइमर हटाइयो', tNeedApply:'पहिले कम्तीमा एउटा गीत वा मौन टाइमर थप्नुहोस्',
+    tSilInvalid:'{t} मा सुरु समय रोक्ने समयभन्दा पछि हुनुपर्छ', tCleared:'यो पेजका सबै गीत हटाइए', tCopyAdded:'"{name}" को प्रति {page} मा थपियो', tPageTimerReset:'पेजको समय शून्य भयो',
+    tPageStop:'पेज:रोक - यो पेजका गीत एक पटक बजेर रोकिन्छन्', tPageCont:'पेज:जारी - यो पेज सकिएपछि अर्को पेज बज्छ', tPageMulti:'पेज:मल्टि - फरक पेजका गीत सँगै बज्न सक्छन्',
+    tEndMode:'{name}: {mode}', tApplied:'लागू भयो', tQueued:'अहिलेको गीत सकिएपछि सुरु हुन्छ', tQueueOff:'पर्खाइ रद्द भयो', tSaved:'सुरक्षित भयो', tNoSeek:'पहिले गीत छान्नुहोस् (यसको फेडरमा डबल-क्लिक)' },
+  hi: { name:'हिन्दी', dir:'ltr',
+    noSong:'कोई गीत नहीं चल रहा', playing:'चल रहा है', paused:'रुका हुआ', timerActive:'⏰ टाइमर चालू', offline:'ऑफ़लाइन तैयार',
+    multiplay:'मल्टीप्ले', multiOn:'मल्टी:चालू', shuffle:'शफ़ल', shufOn:'शफ़ल:चालू',
+    endStop:'⏹ रुकें', endRepeat:'🔁 दोहराएँ', endContinue:'⏭ जारी', pmStop:'पेज:रुको', pmCont:'पेज:जारी', pmMulti:'पेज:मल्टी',
+    settings:'⚙ सेटिंग्स', eq:'EQ', clear:'साफ़', confirm:'पक्का?', master:'मास्टर', addSong:'गीत जोड़ें', addFolder:'फ़ोल्डर जोड़ें',
+    clipTitle:'क्लिप', songs:'गीत', silenceTimer:'साइलेंस टाइमर', apply:'लागू करें', addSongs:'गीत जोड़ें', clearSongs:'गीत हटाएँ',
+    addTimer:'टाइमर जोड़ें', clearTimer:'टाइमर हटाएँ', close:'बंद करें', remove:'हटाएँ', play:'चलाएँ', pause:'रोकें',
+    stopMin:'रुकने का समय (मिनट)', startMin:'शुरू का समय (मिनट)', atMin:'चलने का समय (मिनट)', timerN:'टाइमर-{n}', noSongsYet:'कोई गीत नहीं जोड़ा गया', noTimersYet:'कोई टाइमर नहीं जोड़ा गया',
+    pageSettings:'पेज सेटिंग्स - {name}', songSettings:'गीत सेटिंग्स', pageName:'पेज का नाम:', songName:'गीत का नाम:', save:'सेव करें', timer:'टाइमर',
+    del:'हटाएँ', dup:'डुप्लीकेट', replace:'बदलें', moveToPage:'पेज बदलें (Move to Page)', onlyOwn:'सिर्फ़ अपने समय पर (Continue/Shuffle से बाहर)',
+    startAfterEnd:'चल रहा गीत खत्म होने पर यह गीत शुरू करें', hours:'घंटे', min:'मिनट', whenEnds:'टाइमर खत्म होने पर', stopPb:'प्लेबैक रोकें', startPb:'प्लेबैक शुरू करें', start:'शुरू करें',
+    settingsTitle:'सेटिंग्स और जानकारी', fade:'फ़ेड इन / आउट', crossfade:'क्रॉसफ़ेड', duck:'क्लिप के समय गीत घटाना', boost:'आवाज़ बढ़ाएँ (Volume Boost)', theme:'डिस्प्ले थीम',
+    dark:'डार्क', light:'लाइट', blue:'नीला', green:'हरा', language:'भाषा', eqPreset:'इक्वलाइज़र प्रीसेट', eqTitle:'इक्वलाइज़र और बास बूस्ट', bass:'बास बूस्ट', done:'हो गया',
+    pageTable:'पेज का बजने का समय', page:'पेज', total:'कुल', played:'बजा', resetPlayed:'बजा हुआ समय शून्य करें',
+    about:'मल्टी-चैनल साउंडबोर्ड: मल्टी-पेज प्लेलिस्ट, क्लिप, साइलेंस टाइमर, क्रॉसफ़ेड, EQ और ऑफ़लाइन स्टोरेज।', audioEngine:'ऑडियो इंजन', native:'Android नेटिव प्लेयर', web:'वेब प्लेयर', creator:'निर्माता',
+    mute:'म्यूट / अनम्यूट', keepTip:'हरा: प्लेलिस्ट में रहेगा', autoTip:'पीला: पूरा बजने के बाद हट जाएगा', dragTip:'क्रम बदलने के लिए खींचें', selTip:'वेवफ़ॉर्म देखने के लिए डबल-क्लिक करें',
+    tFileMissing:'ऑडियो फ़ाइल नहीं मिली', tAdded:'{n} गीत जोड़े गए', tFolderAdded:'फ़ोल्डर से {n} गीत जोड़े गए, {s} असमर्थित फ़ाइलें छोड़ी गईं', tFolderNone:'इस फ़ोल्डर में समर्थित ऑडियो फ़ाइल नहीं है ({s} छोड़ी गईं)',
+    tReplaced:'गीत बदल दिया गया', tMinPage:'कम से कम एक पेज रहना ज़रूरी है', tTimerSet:'टाइमर सेट हो गया', tTimerCleared:'टाइमर हटा दिया गया', tNeedApply:'पहले कम से कम एक गीत या साइलेंस टाइमर जोड़ें',
+    tSilInvalid:'{t} में Start का समय Stop के बाद होना चाहिए', tCleared:'इस पेज के सभी गीत हटा दिए गए', tCopyAdded:'"{name}" की कॉपी {page} में जोड़ दी गई', tPageTimerReset:'पेज का समय शून्य किया गया',
+    tPageStop:'पेज:रुको - इस पेज के गीत एक बार बजकर रुकेंगे', tPageCont:'पेज:जारी - यह पेज पूरा होने पर अगला पेज बजेगा', tPageMulti:'पेज:मल्टी - अलग-अलग पेज के गीत साथ बज सकते हैं',
+    tEndMode:'{name}: {mode}', tApplied:'लागू हो गया', tQueued:'मौजूदा गीत खत्म होने पर शुरू होगा', tQueueOff:'कतार से हटा दिया गया', tSaved:'सेव हो गया', tNoSeek:'पहले गीत चुनें (उसके फ़ेडर पर डबल-क्लिक)' },
+  ur: { name:'اردو', dir:'rtl',
+    noSong:'کوئی گانا نہیں چل رہا', playing:'چل رہا ہے', paused:'رکا ہوا', timerActive:'⏰ ٹائمر فعال', offline:'آف لائن تیار',
+    multiplay:'ملٹی پلے', multiOn:'ملٹی:آن', shuffle:'شفل', shufOn:'شفل:آن',
+    endStop:'⏹ رکیں', endRepeat:'🔁 دہرائیں', endContinue:'⏭ جاری', pmStop:'صفحہ:رکیں', pmCont:'صفحہ:جاری', pmMulti:'صفحہ:ملٹی',
+    settings:'⚙ ترتیبات', eq:'EQ', clear:'صاف', confirm:'یقینی؟', master:'ماسٹر', addSong:'گانا شامل کریں', addFolder:'فولڈر شامل کریں',
+    clipTitle:'کلپ', songs:'گانے', silenceTimer:'خاموشی ٹائمر', apply:'لاگو کریں', addSongs:'گانے شامل کریں', clearSongs:'گانے ہٹائیں',
+    addTimer:'ٹائمر شامل کریں', clearTimer:'ٹائمر ہٹائیں', close:'بند کریں', remove:'ہٹائیں', play:'چلائیں', pause:'روکیں',
+    stopMin:'رکنے کا وقت (منٹ)', startMin:'شروع کا وقت (منٹ)', atMin:'چلنے کا وقت (منٹ)', timerN:'ٹائمر-{n}', noSongsYet:'کوئی گانا شامل نہیں', noTimersYet:'کوئی ٹائمر شامل نہیں',
+    pageSettings:'صفحہ کی ترتیبات - {name}', songSettings:'گانے کی ترتیبات', pageName:'صفحہ کا نام:', songName:'گانے کا نام:', save:'محفوظ کریں', timer:'ٹائمر',
+    del:'حذف کریں', dup:'نقل', replace:'تبدیل کریں', moveToPage:'صفحے میں منتقل کریں', onlyOwn:'صرف اپنے وقت پر (Continue/Shuffle سے باہر)',
+    startAfterEnd:'چلتا گانا ختم ہونے پر یہ گانا شروع کریں', hours:'گھنٹے', min:'منٹ', whenEnds:'ٹائمر ختم ہونے پر', stopPb:'پلے بیک روکیں', startPb:'پلے بیک شروع کریں', start:'شروع',
+    settingsTitle:'ترتیبات اور معلومات', fade:'فیڈ اِن / آؤٹ', crossfade:'کراس فیڈ', duck:'کلپ کے وقت گانا کم کریں', boost:'آواز بڑھائیں', theme:'ڈسپلے تھیم',
+    dark:'گہرا', light:'ہلکا', blue:'نیلا', green:'سبز', language:'زبان', eqPreset:'ایکولائزر پری سیٹ', eqTitle:'ایکولائزر اور بیس بوسٹ', bass:'بیس بوسٹ', done:'مکمل',
+    pageTable:'صفحہ چلنے کا وقت', page:'صفحہ', total:'کل', played:'چلا', resetPlayed:'چلا ہوا وقت صفر کریں',
+    about:'ملٹی چینل ساؤنڈ بورڈ: ملٹی پیج پلے لسٹ، کلپس، خاموشی ٹائمر، کراس فیڈ، EQ اور آف لائن اسٹوریج۔', audioEngine:'آڈیو انجن', native:'اینڈرائیڈ نیٹو پلیئر', web:'ویب پلیئر', creator:'خالق',
+    mute:'خاموش / آواز', keepTip:'سبز: پلے لسٹ میں رہے گا', autoTip:'پیلا: مکمل چلنے کے بعد ہٹ جائے گا', dragTip:'ترتیب بدلنے کے لیے گھسیٹیں', selTip:'ویوفارم دیکھنے کے لیے ڈبل کلک کریں',
+    tFileMissing:'آڈیو فائل نہیں ملی', tAdded:'{n} گانے شامل ہوئے', tFolderAdded:'فولڈر سے {n} گانے شامل ہوئے، {s} غیر تعاون یافتہ فائلیں چھوڑی گئیں', tFolderNone:'اس فولڈر میں تعاون یافتہ آڈیو فائل نہیں ({s} چھوڑی گئیں)',
+    tReplaced:'گانا تبدیل ہو گیا', tMinPage:'کم از کم ایک صفحہ ضروری ہے', tTimerSet:'ٹائمر سیٹ ہو گیا', tTimerCleared:'ٹائمر ہٹا دیا گیا', tNeedApply:'پہلے کم از کم ایک گانا یا خاموشی ٹائمر شامل کریں',
+    tSilInvalid:'{t} میں شروع کا وقت رکنے کے وقت کے بعد ہونا چاہیے', tCleared:'اس صفحہ کے تمام گانے ہٹا دیے گئے', tCopyAdded:'"{name}" کی نقل {page} میں شامل ہو گئی', tPageTimerReset:'صفحہ کا وقت صفر ہو گیا',
+    tPageStop:'صفحہ:رکیں - اس صفحہ کے گانے ایک بار چل کر رک جائیں گے', tPageCont:'صفحہ:جاری - یہ صفحہ ختم ہونے پر اگلا صفحہ چلے گا', tPageMulti:'صفحہ:ملٹی - مختلف صفحات کے گانے ساتھ چل سکتے ہیں',
+    tEndMode:'{name}: {mode}', tApplied:'لاگو ہو گیا', tQueued:'موجودہ گانا ختم ہونے پر شروع ہوگا', tQueueOff:'قطار سے ہٹا دیا گیا', tSaved:'محفوظ ہو گیا', tNoSeek:'پہلے گانا منتخب کریں (اس کے فیڈر پر ڈبل کلک)' },
+  zh: { name:'中文 (普通话)', dir:'ltr',
+    noSong:'没有正在播放的歌曲', playing:'播放中', paused:'已暂停', timerActive:'⏰ 定时器运行中', offline:'离线就绪',
+    multiplay:'多轨播放', multiOn:'多轨:开', shuffle:'随机', shufOn:'随机:开',
+    endStop:'⏹ 停止', endRepeat:'🔁 重复', endContinue:'⏭ 连续', pmStop:'页面:停止', pmCont:'页面:连续', pmMulti:'页面:多页',
+    settings:'⚙ 设置', eq:'均衡器', clear:'清空', confirm:'确认？', master:'主音量', addSong:'添加歌曲', addFolder:'添加文件夹',
+    clipTitle:'片段', songs:'歌曲', silenceTimer:'静音定时器', apply:'应用', addSongs:'添加歌曲', clearSongs:'清除歌曲',
+    addTimer:'添加定时器', clearTimer:'清除定时器', close:'关闭', remove:'移除', play:'播放', pause:'暂停',
+    stopMin:'停止（分钟）', startMin:'开始（分钟）', atMin:'播放时间（分钟）', timerN:'定时器-{n}', noSongsYet:'尚未添加歌曲', noTimersYet:'尚未添加定时器',
+    pageSettings:'页面设置 - {name}', songSettings:'歌曲设置', pageName:'页面名称：', songName:'歌曲名称：', save:'保存', timer:'定时器',
+    del:'删除', dup:'复制', replace:'替换', moveToPage:'移动到页面', onlyOwn:'仅在自己的时间播放（不参与连续/随机）',
+    startAfterEnd:'当前歌曲播放结束后开始此歌曲', hours:'小时', min:'分钟', whenEnds:'定时结束时', stopPb:'停止播放', startPb:'开始播放', start:'开始',
+    settingsTitle:'设置与关于', fade:'淡入 / 淡出', crossfade:'交叉淡化', duck:'片段播放时降低歌曲音量', boost:'音量增强', theme:'显示主题',
+    dark:'深色', light:'浅色', blue:'蓝色', green:'绿色', language:'语言', eqPreset:'均衡器预设', eqTitle:'均衡器与低音增强', bass:'低音增强', done:'完成',
+    pageTable:'页面播放时间', page:'页面', total:'总计', played:'已播放', resetPlayed:'重置已播放时间',
+    about:'多通道音效板：多页面播放列表、片段、静音定时器、交叉淡化、均衡器和离线存储。', audioEngine:'音频引擎', native:'Android 原生播放器', web:'网页播放器', creator:'作者',
+    mute:'静音 / 取消静音', keepTip:'绿色：保留在播放列表中', autoTip:'黄色：完整播放后移除', dragTip:'拖动以调整顺序', selTip:'双击以显示波形',
+    tFileMissing:'找不到音频文件', tAdded:'已添加 {n} 首歌曲', tFolderAdded:'已从文件夹添加 {n} 首歌曲，跳过 {s} 个不支持的文件', tFolderNone:'此文件夹中没有支持的音频文件（跳过 {s} 个）',
+    tReplaced:'歌曲已替换', tMinPage:'至少需要保留一个页面', tTimerSet:'定时器已设置', tTimerCleared:'定时器已清除', tNeedApply:'请先添加至少一首歌曲或静音定时器',
+    tSilInvalid:'{t} 中，开始时间必须晚于停止时间', tCleared:'已移除此页面的所有歌曲', tCopyAdded:'已将“{name}”的副本添加到 {page}', tPageTimerReset:'页面时间已重置',
+    tPageStop:'页面:停止 - 本页歌曲播放一次后停止', tPageCont:'页面:连续 - 本页结束后播放下一页', tPageMulti:'页面:多页 - 不同页面的歌曲可同时播放',
+    tEndMode:'{name}：{mode}', tApplied:'已应用', tQueued:'将在当前歌曲结束后开始', tQueueOff:'已取消排队', tSaved:'已保存', tNoSeek:'请先选择歌曲（双击其推子）' },
+  es: { name:'Español', dir:'ltr',
+    noSong:'Ninguna canción en reproducción', playing:'Reproduciendo', paused:'En pausa', timerActive:'⏰ Temporizador activo', offline:'Listo sin conexión',
+    multiplay:'Multirreproducción', multiOn:'Multi:SÍ', shuffle:'Aleatorio', shufOn:'Aleat:SÍ',
+    endStop:'⏹ Detener', endRepeat:'🔁 Repetir', endContinue:'⏭ Continuar', pmStop:'Pág:Detener', pmCont:'Pág:Contin.', pmMulti:'Pág:Multi',
+    settings:'⚙ Ajustes', eq:'EQ', clear:'Borrar', confirm:'¿Seguro?', master:'Maestro', addSong:'Añadir canción', addFolder:'Añadir carpeta',
+    clipTitle:'Clip', songs:'Canciones', silenceTimer:'Temporizador de silencio', apply:'Aplicar', addSongs:'Añadir canciones', clearSongs:'Borrar canciones',
+    addTimer:'Añadir temporizador', clearTimer:'Borrar temporizador', close:'Cerrar', remove:'Quitar', play:'Reproducir', pause:'Pausa',
+    stopMin:'Parar (min)', startMin:'Iniciar (min)', atMin:'Reproducir en (min)', timerN:'Temporizador-{n}', noSongsYet:'No se añadieron canciones', noTimersYet:'No se añadieron temporizadores',
+    pageSettings:'Ajustes de página - {name}', songSettings:'Ajustes de canción', pageName:'Nombre de la página:', songName:'Nombre de la canción:', save:'Guardar', timer:'Temporizador',
+    del:'Eliminar', dup:'Duplicar', replace:'Reemplazar', moveToPage:'Mover a la página', onlyOwn:'Solo a su propia hora (fuera de Continuar/Aleatorio)',
+    startAfterEnd:'Iniciar canción al terminar la actual', hours:'Horas', min:'Min', whenEnds:'Al terminar el temporizador', stopPb:'Detener reproducción', startPb:'Iniciar reproducción', start:'Iniciar',
+    settingsTitle:'Ajustes e información', fade:'Fundido de entrada / salida', crossfade:'Fundido cruzado', duck:'Bajar canción durante el clip', boost:'Aumento de volumen', theme:'Tema de pantalla',
+    dark:'Oscuro', light:'Claro', blue:'Azul', green:'Verde', language:'Idioma', eqPreset:'Preajuste del ecualizador', eqTitle:'Ecualizador y refuerzo de graves', bass:'Refuerzo de graves', done:'Listo',
+    pageTable:'Tiempo de reproducción por página', page:'Página', total:'Total', played:'Reproducido', resetPlayed:'Reiniciar tiempo reproducido',
+    about:'Mesa de sonido multicanal con listas de varias páginas, clips, temporizadores de silencio, fundido cruzado, EQ y almacenamiento sin conexión.', audioEngine:'Motor de audio', native:'Reproductor nativo de Android', web:'Reproductor web', creator:'Creador',
+    mute:'Silenciar / activar sonido', keepTip:'Verde: se queda en la lista', autoTip:'Amarillo: se quita tras reproducirse por completo', dragTip:'Arrastra para reordenar', selTip:'Doble clic para ver la forma de onda',
+    tFileMissing:'No se encontró el archivo de audio', tAdded:'{n} canciones añadidas', tFolderAdded:'{n} canciones añadidas de la carpeta, {s} archivos no compatibles omitidos', tFolderNone:'No hay audio compatible en esta carpeta ({s} omitidos)',
+    tReplaced:'Canción reemplazada', tMinPage:'Se necesita al menos una página', tTimerSet:'Temporizador configurado', tTimerCleared:'Temporizador borrado', tNeedApply:'Añade primero al menos una canción o un temporizador de silencio',
+    tSilInvalid:'En {t}, Iniciar debe ser posterior a Parar', tCleared:'Se quitaron todas las canciones de esta página', tCopyAdded:'Copia de «{name}» añadida a {page}', tPageTimerReset:'Tiempo de página reiniciado',
+    tPageStop:'Pág:Detener - las canciones de esta página suenan una vez y se detienen', tPageCont:'Pág:Contin. - al terminar esta página suena la siguiente', tPageMulti:'Pág:Multi - pueden sonar a la vez canciones de distintas páginas',
+    tEndMode:'{name}: {mode}', tApplied:'Aplicado', tQueued:'Empezará cuando termine la canción actual', tQueueOff:'Inicio en cola cancelado', tSaved:'Guardado', tNoSeek:'Selecciona primero una canción (doble clic en su fader)' },
+  ar: { name:'العربية', dir:'rtl',
+    noSong:'لا توجد أغنية قيد التشغيل', playing:'قيد التشغيل', paused:'متوقف مؤقتًا', timerActive:'⏰ المؤقت نشط', offline:'جاهز دون اتصال',
+    multiplay:'تشغيل متعدد', multiOn:'متعدد:تشغيل', shuffle:'عشوائي', shufOn:'عشوائي:تشغيل',
+    endStop:'⏹ إيقاف', endRepeat:'🔁 تكرار', endContinue:'⏭ متابعة', pmStop:'صفحة:إيقاف', pmCont:'صفحة:متابعة', pmMulti:'صفحة:متعدد',
+    settings:'⚙ الإعدادات', eq:'المعادل', clear:'مسح', confirm:'تأكيد؟', master:'الرئيسي', addSong:'إضافة أغنية', addFolder:'إضافة مجلد',
+    clipTitle:'مقطع', songs:'الأغاني', silenceTimer:'مؤقت الصمت', apply:'تطبيق', addSongs:'إضافة أغاني', clearSongs:'مسح الأغاني',
+    addTimer:'إضافة مؤقت', clearTimer:'مسح المؤقت', close:'إغلاق', remove:'إزالة', play:'تشغيل', pause:'إيقاف مؤقت',
+    stopMin:'إيقاف (دقيقة)', startMin:'بدء (دقيقة)', atMin:'التشغيل عند (دقيقة)', timerN:'المؤقت-{n}', noSongsYet:'لم تتم إضافة أغانٍ', noTimersYet:'لم تتم إضافة مؤقتات',
+    pageSettings:'إعدادات الصفحة - {name}', songSettings:'إعدادات الأغنية', pageName:'اسم الصفحة:', songName:'اسم الأغنية:', save:'حفظ', timer:'مؤقت',
+    del:'حذف', dup:'نسخ', replace:'استبدال', moveToPage:'نقل إلى صفحة', onlyOwn:'في وقتها الخاص فقط (خارج المتابعة/العشوائي)',
+    startAfterEnd:'ابدأ هذه الأغنية بعد انتهاء الأغنية الحالية', hours:'ساعات', min:'دقائق', whenEnds:'عند انتهاء المؤقت', stopPb:'إيقاف التشغيل', startPb:'بدء التشغيل', start:'ابدأ',
+    settingsTitle:'الإعدادات وحول', fade:'تلاشي دخول / خروج', crossfade:'تلاشي متقاطع', duck:'خفض الأغنية أثناء المقطع', boost:'تعزيز الصوت', theme:'سمة العرض',
+    dark:'داكن', light:'فاتح', blue:'أزرق', green:'أخضر', language:'اللغة', eqPreset:'إعداد المعادل', eqTitle:'المعادل وتعزيز الباس', bass:'تعزيز الباس', done:'تم',
+    pageTable:'وقت تشغيل الصفحات', page:'الصفحة', total:'الإجمالي', played:'تم تشغيله', resetPlayed:'إعادة ضبط وقت التشغيل',
+    about:'لوحة صوتية متعددة القنوات: قوائم تشغيل متعددة الصفحات، مقاطع، مؤقتات صمت، تلاشي متقاطع، معادل وتخزين دون اتصال.', audioEngine:'محرك الصوت', native:'مشغّل أندرويد الأصلي', web:'مشغّل الويب', creator:'المطوّر',
+    mute:'كتم / إلغاء الكتم', keepTip:'أخضر: يبقى في قائمة التشغيل', autoTip:'أصفر: يُزال بعد تشغيله بالكامل', dragTip:'اسحب لإعادة الترتيب', selTip:'انقر مرتين لعرض الموجة الصوتية',
+    tFileMissing:'لم يتم العثور على الملف الصوتي', tAdded:'تمت إضافة {n} أغنية', tFolderAdded:'تمت إضافة {n} أغنية من المجلد وتخطي {s} ملفًا غير مدعوم', tFolderNone:'لا توجد ملفات صوتية مدعومة في هذا المجلد (تم تخطي {s})',
+    tReplaced:'تم استبدال الأغنية', tMinPage:'يلزم وجود صفحة واحدة على الأقل', tTimerSet:'تم ضبط المؤقت', tTimerCleared:'تم مسح المؤقت', tNeedApply:'أضف أغنية أو مؤقت صمت واحدًا على الأقل أولًا',
+    tSilInvalid:'في {t} يجب أن يكون وقت البدء بعد وقت الإيقاف', tCleared:'تمت إزالة كل أغاني هذه الصفحة', tCopyAdded:'تمت إضافة نسخة من "{name}" إلى {page}', tPageTimerReset:'تمت إعادة ضبط وقت الصفحة',
+    tPageStop:'صفحة:إيقاف - تُشغَّل أغاني هذه الصفحة مرة واحدة ثم تتوقف', tPageCont:'صفحة:متابعة - تُشغَّل الصفحة التالية عند انتهاء هذه الصفحة', tPageMulti:'صفحة:متعدد - يمكن تشغيل أغاني صفحات مختلفة معًا',
+    tEndMode:'{name}: {mode}', tApplied:'تم التطبيق', tQueued:'ستبدأ بعد انتهاء الأغنية الحالية', tQueueOff:'تم إلغاء البدء المؤجل', tSaved:'تم الحفظ', tNoSeek:'اختر أغنية أولًا (انقر مرتين على المنزلق)' },
+  fr: { name:'Français', dir:'ltr',
+    noSong:'Aucun morceau en lecture', playing:'Lecture', paused:'En pause', timerActive:'⏰ Minuteur actif', offline:'Prêt hors ligne',
+    multiplay:'Multi-lecture', multiOn:'Multi:OUI', shuffle:'Aléatoire', shufOn:'Aléat:OUI',
+    endStop:'⏹ Arrêt', endRepeat:'🔁 Répéter', endContinue:'⏭ Continuer', pmStop:'Page:Arrêt', pmCont:'Page:Suite', pmMulti:'Page:Multi',
+    settings:'⚙ Réglages', eq:'EQ', clear:'Vider', confirm:'Confirmer ?', master:'Général', addSong:'Ajouter un morceau', addFolder:'Ajouter un dossier',
+    clipTitle:'Clip', songs:'Morceaux', silenceTimer:'Minuteur de silence', apply:'Appliquer', addSongs:'Ajouter des morceaux', clearSongs:'Effacer les morceaux',
+    addTimer:'Ajouter un minuteur', clearTimer:'Effacer le minuteur', close:'Fermer', remove:'Retirer', play:'Lecture', pause:'Pause',
+    stopMin:'Arrêt (min)', startMin:'Début (min)', atMin:'Jouer à (min)', timerN:'Minuteur-{n}', noSongsYet:'Aucun morceau ajouté', noTimersYet:'Aucun minuteur ajouté',
+    pageSettings:'Réglages de la page - {name}', songSettings:'Réglages du morceau', pageName:'Nom de la page :', songName:'Nom du morceau :', save:'Enregistrer', timer:'Minuteur',
+    del:'Supprimer', dup:'Dupliquer', replace:'Remplacer', moveToPage:'Déplacer vers la page', onlyOwn:'Uniquement à son heure (hors Continuer/Aléatoire)',
+    startAfterEnd:'Lancer ce morceau à la fin du morceau en cours', hours:'Heures', min:'Min', whenEnds:'À la fin du minuteur', stopPb:'Arrêter la lecture', startPb:'Démarrer la lecture', start:'Démarrer',
+    settingsTitle:'Réglages et à propos', fade:'Fondu entrant / sortant', crossfade:'Fondu enchaîné', duck:'Baisser le morceau pendant le clip', boost:'Amplification du volume', theme:'Thème d’affichage',
+    dark:'Sombre', light:'Clair', blue:'Bleu', green:'Vert', language:'Langue', eqPreset:'Préréglage de l’égaliseur', eqTitle:'Égaliseur et renfort des basses', bass:'Renfort des basses', done:'Terminé',
+    pageTable:'Durée de lecture par page', page:'Page', total:'Total', played:'Lu', resetPlayed:'Réinitialiser le temps lu',
+    about:'Table de sons multicanal : listes multi-pages, clips, minuteurs de silence, fondu enchaîné, égaliseur et stockage hors ligne.', audioEngine:'Moteur audio', native:'Lecteur natif Android', web:'Lecteur web', creator:'Créateur',
+    mute:'Couper / rétablir le son', keepTip:'Vert : reste dans la liste', autoTip:'Jaune : retiré après lecture complète', dragTip:'Glisser pour réordonner', selTip:'Double-clic pour afficher la forme d’onde',
+    tFileMissing:'Fichier audio introuvable', tAdded:'{n} morceaux ajoutés', tFolderAdded:'{n} morceaux ajoutés depuis le dossier, {s} fichiers non pris en charge ignorés', tFolderNone:'Aucun fichier audio pris en charge dans ce dossier ({s} ignorés)',
+    tReplaced:'Morceau remplacé', tMinPage:'Au moins une page est nécessaire', tTimerSet:'Minuteur réglé', tTimerCleared:'Minuteur effacé', tNeedApply:'Ajoutez d’abord au moins un morceau ou un minuteur de silence',
+    tSilInvalid:'Dans {t}, le début doit être après l’arrêt', tCleared:'Tous les morceaux de cette page ont été retirés', tCopyAdded:'Copie de « {name} » ajoutée à {page}', tPageTimerReset:'Temps de la page réinitialisé',
+    tPageStop:'Page:Arrêt - les morceaux de cette page se jouent une fois puis s’arrêtent', tPageCont:'Page:Suite - la page suivante démarre à la fin de celle-ci', tPageMulti:'Page:Multi - des morceaux de pages différentes peuvent jouer ensemble',
+    tEndMode:'{name} : {mode}', tApplied:'Appliqué', tQueued:'Démarrera à la fin du morceau en cours', tQueueOff:'Démarrage en attente annulé', tSaved:'Enregistré', tNoSeek:'Sélectionnez d’abord un morceau (double-clic sur son fader)' },
+  bn: { name:'বাংলা', dir:'ltr',
+    noSong:'কোনো গান বাজছে না', playing:'বাজছে', paused:'বিরতি', timerActive:'⏰ টাইমার চালু', offline:'অফলাইন প্রস্তুত',
+    multiplay:'মাল্টিপ্লে', multiOn:'মাল্টি:চালু', shuffle:'শাফল', shufOn:'শাফল:চালু',
+    endStop:'⏹ থামান', endRepeat:'🔁 পুনরাবৃত্তি', endContinue:'⏭ চালিয়ে যান', pmStop:'পেজ:থামা', pmCont:'পেজ:চলা', pmMulti:'পেজ:মাল্টি',
+    settings:'⚙ সেটিংস', eq:'EQ', clear:'মুছুন', confirm:'নিশ্চিত?', master:'মাস্টার', addSong:'গান যোগ করুন', addFolder:'ফোল্ডার যোগ করুন',
+    clipTitle:'ক্লিপ', songs:'গান', silenceTimer:'নীরবতা টাইমার', apply:'প্রয়োগ করুন', addSongs:'গান যোগ করুন', clearSongs:'গান মুছুন',
+    addTimer:'টাইমার যোগ করুন', clearTimer:'টাইমার মুছুন', close:'বন্ধ', remove:'সরান', play:'চালান', pause:'বিরতি',
+    stopMin:'থামার সময় (মিনিট)', startMin:'শুরুর সময় (মিনিট)', atMin:'বাজার সময় (মিনিট)', timerN:'টাইমার-{n}', noSongsYet:'কোনো গান যোগ করা হয়নি', noTimersYet:'কোনো টাইমার যোগ করা হয়নি',
+    pageSettings:'পেজ সেটিংস - {name}', songSettings:'গানের সেটিংস', pageName:'পেজের নাম:', songName:'গানের নাম:', save:'সংরক্ষণ', timer:'টাইমার',
+    del:'মুছুন', dup:'ডুপ্লিকেট', replace:'বদলান', moveToPage:'পেজে সরান', onlyOwn:'শুধু নিজের সময়ে (Continue/Shuffle-এর বাইরে)',
+    startAfterEnd:'চলমান গান শেষ হলে এই গান শুরু করুন', hours:'ঘণ্টা', min:'মিনিট', whenEnds:'টাইমার শেষ হলে', stopPb:'প্লেব্যাক থামান', startPb:'প্লেব্যাক শুরু করুন', start:'শুরু',
+    settingsTitle:'সেটিংস ও পরিচিতি', fade:'ফেড ইন / আউট', crossfade:'ক্রসফেড', duck:'ক্লিপের সময় গান কমানো', boost:'ভলিউম বুস্ট', theme:'ডিসপ্লে থিম',
+    dark:'গাঢ়', light:'হালকা', blue:'নীল', green:'সবুজ', language:'ভাষা', eqPreset:'ইকুয়ালাইজার প্রিসেট', eqTitle:'ইকুয়ালাইজার ও বেস বুস্ট', bass:'বেস বুস্ট', done:'হয়েছে',
+    pageTable:'পেজের বাজার সময়', page:'পেজ', total:'মোট', played:'বাজা হয়েছে', resetPlayed:'বাজার সময় শূন্য করুন',
+    about:'মাল্টি-চ্যানেল সাউন্ডবোর্ড: মাল্টি-পেজ প্লেলিস্ট, ক্লিপ, নীরবতা টাইমার, ক্রসফেড, EQ ও অফলাইন সংরক্ষণ।', audioEngine:'অডিও ইঞ্জিন', native:'অ্যান্ড্রয়েড নেটিভ প্লেয়ার', web:'ওয়েব প্লেয়ার', creator:'নির্মাতা',
+    mute:'মিউট / আনমিউট', keepTip:'সবুজ: প্লেলিস্টে থাকবে', autoTip:'হলুদ: পুরো বাজার পর সরে যাবে', dragTip:'ক্রম বদলাতে টানুন', selTip:'ওয়েভফর্ম দেখতে ডাবল-ক্লিক করুন',
+    tFileMissing:'অডিও ফাইল পাওয়া যায়নি', tAdded:'{n}টি গান যোগ হয়েছে', tFolderAdded:'ফোল্ডার থেকে {n}টি গান যোগ হয়েছে, {s}টি অসমর্থিত ফাইল বাদ', tFolderNone:'এই ফোল্ডারে সমর্থিত অডিও ফাইল নেই ({s}টি বাদ)',
+    tReplaced:'গান বদলানো হয়েছে', tMinPage:'অন্তত একটি পেজ থাকতে হবে', tTimerSet:'টাইমার সেট হয়েছে', tTimerCleared:'টাইমার মোছা হয়েছে', tNeedApply:'আগে অন্তত একটি গান বা নীরবতা টাইমার যোগ করুন',
+    tSilInvalid:'{t}-এ শুরুর সময় থামার সময়ের পরে হতে হবে', tCleared:'এই পেজের সব গান সরানো হয়েছে', tCopyAdded:'"{name}"-এর কপি {page}-এ যোগ হয়েছে', tPageTimerReset:'পেজের সময় শূন্য হয়েছে',
+    tPageStop:'পেজ:থামা - এই পেজের গান একবার বেজে থামবে', tPageCont:'পেজ:চলা - এই পেজ শেষ হলে পরের পেজ বাজবে', tPageMulti:'পেজ:মাল্টি - ভিন্ন পেজের গান একসাথে বাজতে পারে',
+    tEndMode:'{name}: {mode}', tApplied:'প্রয়োগ হয়েছে', tQueued:'বর্তমান গান শেষ হলে শুরু হবে', tQueueOff:'সারি বাতিল হয়েছে', tSaved:'সংরক্ষিত', tNoSeek:'আগে গান বেছে নিন (এর ফেডারে ডাবল-ক্লিক)' },
+  pt: { name:'Português', dir:'ltr',
+    noSong:'Nenhuma música tocando', playing:'Tocando', paused:'Pausado', timerActive:'⏰ Temporizador ativo', offline:'Pronto offline',
+    multiplay:'Multirreprodução', multiOn:'Multi:LIG', shuffle:'Aleatório', shufOn:'Aleat:LIG',
+    endStop:'⏹ Parar', endRepeat:'🔁 Repetir', endContinue:'⏭ Continuar', pmStop:'Pág:Parar', pmCont:'Pág:Contin.', pmMulti:'Pág:Multi',
+    settings:'⚙ Configurações', eq:'EQ', clear:'Limpar', confirm:'Confirmar?', master:'Geral', addSong:'Adicionar música', addFolder:'Adicionar pasta',
+    clipTitle:'Clipe', songs:'Músicas', silenceTimer:'Temporizador de silêncio', apply:'Aplicar', addSongs:'Adicionar músicas', clearSongs:'Limpar músicas',
+    addTimer:'Adicionar temporizador', clearTimer:'Limpar temporizador', close:'Fechar', remove:'Remover', play:'Tocar', pause:'Pausar',
+    stopMin:'Parar (min)', startMin:'Iniciar (min)', atMin:'Tocar em (min)', timerN:'Temporizador-{n}', noSongsYet:'Nenhuma música adicionada', noTimersYet:'Nenhum temporizador adicionado',
+    pageSettings:'Configurações da página - {name}', songSettings:'Configurações da música', pageName:'Nome da página:', songName:'Nome da música:', save:'Salvar', timer:'Temporizador',
+    del:'Excluir', dup:'Duplicar', replace:'Substituir', moveToPage:'Mover para a página', onlyOwn:'Somente no seu próprio horário (fora de Continuar/Aleatório)',
+    startAfterEnd:'Iniciar música ao fim da atual', hours:'Horas', min:'Min', whenEnds:'Quando o temporizador terminar', stopPb:'Parar reprodução', startPb:'Iniciar reprodução', start:'Iniciar',
+    settingsTitle:'Configurações e sobre', fade:'Fade in / out', crossfade:'Crossfade', duck:'Baixar música durante o clipe', boost:'Reforço de volume', theme:'Tema de exibição',
+    dark:'Escuro', light:'Claro', blue:'Azul', green:'Verde', language:'Idioma', eqPreset:'Predefinição do equalizador', eqTitle:'Equalizador e reforço de graves', bass:'Reforço de graves', done:'Concluído',
+    pageTable:'Tempo de reprodução por página', page:'Página', total:'Total', played:'Tocado', resetPlayed:'Zerar tempo tocado',
+    about:'Mesa de som multicanal com listas de várias páginas, clipes, temporizadores de silêncio, crossfade, EQ e armazenamento offline.', audioEngine:'Motor de áudio', native:'Player nativo do Android', web:'Player web', creator:'Criador',
+    mute:'Silenciar / reativar som', keepTip:'Verde: permanece na lista', autoTip:'Amarelo: removida após tocar por completo', dragTip:'Arraste para reordenar', selTip:'Clique duplo para ver a forma de onda',
+    tFileMissing:'Arquivo de áudio não encontrado', tAdded:'{n} músicas adicionadas', tFolderAdded:'{n} músicas adicionadas da pasta, {s} arquivos não suportados ignorados', tFolderNone:'Nenhum áudio suportado nesta pasta ({s} ignorados)',
+    tReplaced:'Música substituída', tMinPage:'É necessária pelo menos uma página', tTimerSet:'Temporizador definido', tTimerCleared:'Temporizador limpo', tNeedApply:'Adicione primeiro pelo menos uma música ou um temporizador de silêncio',
+    tSilInvalid:'Em {t}, o início deve ser depois da parada', tCleared:'Todas as músicas desta página foram removidas', tCopyAdded:'Cópia de "{name}" adicionada a {page}', tPageTimerReset:'Tempo da página zerado',
+    tPageStop:'Pág:Parar - as músicas desta página tocam uma vez e param', tPageCont:'Pág:Contin. - a próxima página toca ao fim desta', tPageMulti:'Pág:Multi - músicas de páginas diferentes podem tocar juntas',
+    tEndMode:'{name}: {mode}', tApplied:'Aplicado', tQueued:'Começará quando a música atual terminar', tQueueOff:'Início na fila cancelado', tSaved:'Salvo', tNoSeek:'Selecione primeiro uma música (clique duplo no fader)' },
+  id: { name:'Bahasa Indonesia', dir:'ltr',
+    noSong:'Tidak ada lagu diputar', playing:'Memutar', paused:'Dijeda', timerActive:'⏰ Timer aktif', offline:'Siap offline',
+    multiplay:'Multi-putar', multiOn:'Multi:ON', shuffle:'Acak', shufOn:'Acak:ON',
+    endStop:'⏹ Berhenti', endRepeat:'🔁 Ulangi', endContinue:'⏭ Lanjut', pmStop:'Hal:Henti', pmCont:'Hal:Lanjut', pmMulti:'Hal:Multi',
+    settings:'⚙ Pengaturan', eq:'EQ', clear:'Hapus', confirm:'Yakin?', master:'Utama', addSong:'Tambah lagu', addFolder:'Tambah folder',
+    clipTitle:'Klip', songs:'Lagu', silenceTimer:'Timer Hening', apply:'Terapkan', addSongs:'Tambah Lagu', clearSongs:'Hapus Lagu',
+    addTimer:'Tambah Timer', clearTimer:'Hapus Timer', close:'Tutup', remove:'Buang', play:'Putar', pause:'Jeda',
+    stopMin:'Berhenti (menit)', startMin:'Mulai (menit)', atMin:'Putar pada (menit)', timerN:'Timer-{n}', noSongsYet:'Belum ada lagu', noTimersYet:'Belum ada timer',
+    pageSettings:'Pengaturan Halaman - {name}', songSettings:'Pengaturan Lagu', pageName:'Nama halaman:', songName:'Nama lagu:', save:'Simpan', timer:'Timer',
+    del:'Hapus', dup:'Duplikat', replace:'Ganti', moveToPage:'Pindah ke Halaman', onlyOwn:'Hanya pada waktunya sendiri (di luar Lanjut/Acak)',
+    startAfterEnd:'Mulai lagu setelah lagu yang diputar selesai', hours:'Jam', min:'Menit', whenEnds:'Saat timer berakhir', stopPb:'Hentikan pemutaran', startPb:'Mulai pemutaran', start:'Mulai',
+    settingsTitle:'Pengaturan & Tentang', fade:'Fade in / out', crossfade:'Crossfade', duck:'Kecilkan lagu saat klip', boost:'Penguat Volume', theme:'Tema Tampilan',
+    dark:'Gelap', light:'Terang', blue:'Biru', green:'Hijau', language:'Bahasa', eqPreset:'Preset equalizer', eqTitle:'Equalizer & Penguat Bass', bass:'Penguat Bass', done:'Selesai',
+    pageTable:'Waktu putar per halaman', page:'Halaman', total:'Total', played:'Diputar', resetPlayed:'Setel ulang waktu putar',
+    about:'Soundboard multi-saluran dengan playlist multi-halaman, klip, timer hening, crossfade, EQ, dan penyimpanan offline.', audioEngine:'Mesin audio', native:'Pemutar native Android', web:'Pemutar web', creator:'Pembuat',
+    mute:'Bisukan / bunyikan', keepTip:'Hijau: tetap di playlist', autoTip:'Kuning: dihapus setelah diputar penuh', dragTip:'Seret untuk mengubah urutan', selTip:'Klik dua kali untuk menampilkan gelombang',
+    tFileMissing:'File audio tidak ditemukan', tAdded:'{n} lagu ditambahkan', tFolderAdded:'{n} lagu ditambahkan dari folder, {s} file tidak didukung dilewati', tFolderNone:'Tidak ada file audio yang didukung di folder ini ({s} dilewati)',
+    tReplaced:'Lagu diganti', tMinPage:'Minimal satu halaman diperlukan', tTimerSet:'Timer diatur', tTimerCleared:'Timer dihapus', tNeedApply:'Tambahkan dulu minimal satu lagu atau timer hening',
+    tSilInvalid:'Di {t}, Mulai harus setelah Berhenti', tCleared:'Semua lagu di halaman ini dihapus', tCopyAdded:'Salinan "{name}" ditambahkan ke {page}', tPageTimerReset:'Waktu halaman disetel ulang',
+    tPageStop:'Hal:Henti - lagu di halaman ini diputar sekali lalu berhenti', tPageCont:'Hal:Lanjut - halaman berikutnya diputar saat halaman ini selesai', tPageMulti:'Hal:Multi - lagu dari halaman berbeda dapat diputar bersamaan',
+    tEndMode:'{name}: {mode}', tApplied:'Diterapkan', tQueued:'Akan mulai setelah lagu saat ini selesai', tQueueOff:'Antrean mulai dibatalkan', tSaved:'Tersimpan', tNoSeek:'Pilih lagu dulu (klik dua kali pada fader-nya)' },
+  ru: { name:'Русский', dir:'ltr',
+    noSong:'Ничего не играет', playing:'Играет', paused:'Пауза', timerActive:'⏰ Таймер активен', offline:'Готово офлайн',
+    multiplay:'Мультивоспр.', multiOn:'Мульти:ВКЛ', shuffle:'Случайно', shufOn:'Случ.:ВКЛ',
+    endStop:'⏹ Стоп', endRepeat:'🔁 Повтор', endContinue:'⏭ Далее', pmStop:'Стр:Стоп', pmCont:'Стр:Далее', pmMulti:'Стр:Мульти',
+    settings:'⚙ Настройки', eq:'Эквалайзер', clear:'Очистить', confirm:'Точно?', master:'Общая', addSong:'Добавить песню', addFolder:'Добавить папку',
+    clipTitle:'Клип', songs:'Песни', silenceTimer:'Таймер тишины', apply:'Применить', addSongs:'Добавить песни', clearSongs:'Очистить песни',
+    addTimer:'Добавить таймер', clearTimer:'Очистить таймер', close:'Закрыть', remove:'Убрать', play:'Играть', pause:'Пауза',
+    stopMin:'Стоп (мин)', startMin:'Старт (мин)', atMin:'Играть на (мин)', timerN:'Таймер-{n}', noSongsYet:'Песни не добавлены', noTimersYet:'Таймеры не добавлены',
+    pageSettings:'Настройки страницы - {name}', songSettings:'Настройки песни', pageName:'Название страницы:', songName:'Название песни:', save:'Сохранить', timer:'Таймер',
+    del:'Удалить', dup:'Дублировать', replace:'Заменить', moveToPage:'Переместить на страницу', onlyOwn:'Только в своё время (вне Далее/Случайно)',
+    startAfterEnd:'Начать песню после окончания текущей', hours:'Часы', min:'Мин', whenEnds:'Когда таймер закончится', stopPb:'Остановить воспроизведение', startPb:'Начать воспроизведение', start:'Старт',
+    settingsTitle:'Настройки и информация', fade:'Нарастание / затухание', crossfade:'Кроссфейд', duck:'Приглушать песню во время клипа', boost:'Усиление громкости', theme:'Тема оформления',
+    dark:'Тёмная', light:'Светлая', blue:'Синяя', green:'Зелёная', language:'Язык', eqPreset:'Пресет эквалайзера', eqTitle:'Эквалайзер и усиление баса', bass:'Усиление баса', done:'Готово',
+    pageTable:'Время воспроизведения по страницам', page:'Страница', total:'Всего', played:'Сыграно', resetPlayed:'Сбросить сыгранное время',
+    about:'Многоканальный саундборд: многостраничные плейлисты, клипы, таймеры тишины, кроссфейд, эквалайзер и офлайн-хранилище.', audioEngine:'Аудиодвижок', native:'Нативный плеер Android', web:'Веб-плеер', creator:'Автор',
+    mute:'Выключить / включить звук', keepTip:'Зелёный: остаётся в плейлисте', autoTip:'Жёлтый: удаляется после полного воспроизведения', dragTip:'Перетащите, чтобы изменить порядок', selTip:'Двойной щелчок — показать волну',
+    tFileMissing:'Аудиофайл не найден', tAdded:'Добавлено песен: {n}', tFolderAdded:'Из папки добавлено песен: {n}, пропущено неподдерживаемых файлов: {s}', tFolderNone:'В этой папке нет поддерживаемых аудиофайлов (пропущено: {s})',
+    tReplaced:'Песня заменена', tMinPage:'Нужна хотя бы одна страница', tTimerSet:'Таймер установлен', tTimerCleared:'Таймер очищен', tNeedApply:'Сначала добавьте хотя бы одну песню или таймер тишины',
+    tSilInvalid:'В {t} время старта должно быть позже времени остановки', tCleared:'Все песни этой страницы удалены', tCopyAdded:'Копия «{name}» добавлена на {page}', tPageTimerReset:'Время страницы сброшено',
+    tPageStop:'Стр:Стоп - песни страницы играют один раз и останавливаются', tPageCont:'Стр:Далее - после этой страницы играет следующая', tPageMulti:'Стр:Мульти - песни разных страниц могут играть одновременно',
+    tEndMode:'{name}: {mode}', tApplied:'Применено', tQueued:'Начнётся после окончания текущей песни', tQueueOff:'Отложенный старт отменён', tSaved:'Сохранено', tNoSeek:'Сначала выберите песню (двойной щелчок по фейдеру)' }
 };
-
-const UI_EXTRA = {
- en:{previous:'Previous',playPause:'Play / Pause',next:'Next',resetPlayed:'Reset played time',clear:'Clear',addPage:'Add Page',page:'Page',multiOn:'Multi: ON',shuffleOn:'Shuffle: ON',playingStatus:'Playing',paused:'Paused',timerActive:'Timer active',offlineReady:'Offline ready',waitingStart:'Waiting for scheduled start',timerMinutes:'Timer (minutes)',noTimer:'No timer',minute:'min',removeSong:'Remove song',removeTimer:'Remove timer',timerStop:'Stop (minutes)',timerStart:'Start (minutes)',elapsedNote:'This timer starts when you press Start and uses elapsed time; it is not connected to the phone clock.',chooseTime:'Please choose a time',timerStarted:'Timer started',audioMissing:'Audio file not found',songsAdded:'songs added',songReplaced:'Song replaced',addSongsOrTimer:'Add Songs or Silence Timer first',songsTimerApplied:'Songs and Silence Timer applied',minOnePage:'At least one page is required',languageUpdated:'Language updated',pagePlayedReset:'Page played time reset',pageSongsCleared:'All songs on the current page were removed',equalizerBass:'Equalizer & Bass Boost',preset:'Equalizer preset',bassBoost:'Bass Boost (0 to +12 dB)',done:'Done',dark:'Dark',light:'Light',blue:'Blue',green:'Green',audio:'Audio',androidPlayer:'Android native player',webPlayer:'Web player',features:'Multi-channel mixer, multi-page playlists, timed songs with automatic ducking, crossfade, 5-band equalizer, bass boost, scheduled timers and offline IndexedDB storage.',creator:'Creator',muteToggle:'Mute / Unmute',skipRemove:'Remove this song from the list after it finishes',dragSong:'Drag to reorder songs',confirm:'Confirm?',settingsAbout:'Settings & About',songSettings:'Song settings',pageTimer:'Page timer',timerTitle:'Timer',remove:'Remove',on:'ON',off:'OFF',timerNumber:'Timer',startTimer:'Start timer',pageModeStopMsg:'Page: Stop — songs on this page stop after playing',pageModeContinueMsg:'Page: Continue — the next page starts when this page ends',pageModeMultipleMsg:'Page: Multi — songs from different pages can play together',endStop:'Stop',endRepeat:'Repeat',endContinue:'Continue'},
- ne:{previous:'अघिल्लो',playPause:'चलाउनुहोस् / रोक्नुहोस्',next:'अर्को',resetPlayed:'बजेको समय रिसेट',clear:'हटाउनुहोस्',addPage:'पेज थप्नुहोस्',page:'पेज',multiOn:'बहु: अन',shuffleOn:'र्‍यान्डम: अन',playingStatus:'बजिरहेको',paused:'रोकिएको',timerActive:'टाइमर सक्रिय',offlineReady:'अफलाइन तयार',waitingStart:'निर्धारित सुरु समयको प्रतीक्षा',timerMinutes:'टाइमर (मिनेट)',noTimer:'टाइमर छैन',minute:'मिनेट',removeSong:'गीत हटाउनुहोस्',removeTimer:'टाइमर हटाउनुहोस्',timerStop:'रोक्ने समय (मिनेट)',timerStart:'सुरु गर्ने समय (मिनेट)',elapsedNote:'यो टाइमर सुरु गर्नुहोस् थिचेपछि चल्छ र बितेको समयअनुसार गणना गर्छ; मोबाइलको घडीसँग यसको सम्बन्ध छैन।',chooseTime:'कृपया समय छान्नुहोस्',timerStarted:'टाइमर सुरु भयो',audioMissing:'अडियो फाइल भेटिएन',songsAdded:'गीत थपिए',songReplaced:'गीत बदलियो',addSongsOrTimer:'पहिले गीत वा मौन टाइमर थप्नुहोस्',songsTimerApplied:'गीत र मौन टाइमर लागू गरियो',minOnePage:'कम्तीमा एउटा पेज आवश्यक छ',languageUpdated:'भाषा परिवर्तन भयो',pagePlayedReset:'पेजको बजेको समय रिसेट गरियो',pageSongsCleared:'हालको पेजका सबै गीत हटाइयो',equalizerBass:'इक्वलाइजर र बास बुस्ट',preset:'इक्वलाइजर प्रिसेट',bassBoost:'बास बुस्ट (० देखि +१२ dB)',done:'सम्पन्न',dark:'गाढा',light:'हल्का',blue:'निलो',green:'हरियो',audio:'अडियो',androidPlayer:'एन्ड्रोइड नेटिभ प्लेयर',webPlayer:'वेब प्लेयर',features:'बहु-च्यानल मिक्सर, बहु-पेज प्लेलिस्ट, स्वतः आवाज घट्ने समयबद्ध गीत, क्रसफेड, ५-ब्यान्ड इक्वलाइजर, बास बुस्ट, निर्धारित टाइमर र अफलाइन IndexedDB भण्डारण।',creator:'निर्माता',muteToggle:'मौन / आवाज खोल्नुहोस्',skipRemove:'गीत सकिएपछि सूचीबाट हटाउनुहोस्',dragSong:'गीतलाई तानेर क्रम मिलाउनुहोस्',confirm:'पक्का गर्नुहुन्छ?',settingsAbout:'सेटिङ र परिचय',songSettings:'गीत सेटिङ',pageTimer:'पेज टाइमर',timerTitle:'टाइमर',remove:'हटाउनुहोस्',on:'चालु',off:'बन्द',timerNumber:'टाइमर',startTimer:'टाइमर सुरु गर्नुहोस्',pageModeStopMsg:'पेज: रोक — यो पेजका गीत सकिएपछि रोकिन्छन्',pageModeContinueMsg:'पेज: जारी — यो पेज सकिएपछि अर्को पेज बज्छ',pageModeMultipleMsg:'पेज: बहु — फरक पेजका गीत एकैसाथ बज्न सक्छन्',endStop:'रोक्नुहोस्',endRepeat:'दोहोर्‍याउनुहोस्',endContinue:'जारी राख्नुहोस्'},
- hi:{previous:'पिछला',playPause:'चलाएँ / रोकें',next:'अगला',resetPlayed:'बजने का समय रीसेट करें',clear:'साफ़ करें',addPage:'पेज जोड़ें',page:'पेज',multiOn:'मल्टी: चालू',shuffleOn:'शफल: चालू',playingStatus:'बज रहा है',paused:'रुका हुआ',timerActive:'टाइमर सक्रिय',offlineReady:'ऑफ़लाइन तैयार',waitingStart:'निर्धारित समय पर शुरू होने की प्रतीक्षा',timerMinutes:'टाइमर (मिनट)',noTimer:'कोई टाइमर नहीं',minute:'मिनट',removeSong:'गीत हटाएँ',removeTimer:'टाइमर हटाएँ',timerStop:'बंद होने का समय (मिनट)',timerStart:'शुरू होने का समय (मिनट)',elapsedNote:'यह टाइमर शुरू करें दबाने के बाद चलता है और बीते समय के अनुसार गिना जाता है; मोबाइल की घड़ी से इसका संबंध नहीं है।',chooseTime:'कृपया समय चुनें',timerStarted:'टाइमर शुरू हो गया',audioMissing:'ऑडियो फ़ाइल नहीं मिली',songsAdded:'गीत जोड़े गए',songReplaced:'गीत बदल दिया गया',addSongsOrTimer:'पहले गीत या मौन टाइमर जोड़ें',songsTimerApplied:'गीत और मौन टाइमर लागू हो गए',minOnePage:'कम से कम एक पेज होना ज़रूरी है',languageUpdated:'भाषा बदल दी गई',pagePlayedReset:'पेज का बजा हुआ समय रीसेट किया गया',pageSongsCleared:'खुले पेज के सभी गीत हटा दिए गए',equalizerBass:'इक्वलाइज़र और बास बूस्ट',preset:'इक्वलाइज़र प्रीसेट',bassBoost:'बास बूस्ट (0 से +12 dB)',done:'हो गया',dark:'डार्क',light:'लाइट',blue:'नीला',green:'हरा',audio:'ऑडियो',androidPlayer:'Android नेटिव प्लेयर',webPlayer:'वेब प्लेयर',features:'मल्टी-चैनल मिक्सर, मल्टी-पेज प्लेलिस्ट, ऑटो डकिंग वाले टाइम्ड गीत, क्रॉसफेड, 5-बैंड इक्वलाइज़र, बास बूस्ट, शेड्यूल टाइमर और ऑफलाइन IndexedDB स्टोरेज।',creator:'निर्माता',muteToggle:'म्यूट / अनम्यूट',skipRemove:'गीत समाप्त होने पर इसे सूची से हटाएँ',dragSong:'गीत को खींचकर क्रम बदलें',confirm:'पक्का करें?',settingsAbout:'सेटिंग और परिचय',songSettings:'गीत सेटिंग',pageTimer:'पेज टाइमर',timerTitle:'टाइमर',remove:'हटाएँ',on:'चालू',off:'बंद',timerNumber:'टाइमर',startTimer:'टाइमर शुरू करें',pageModeStopMsg:'पेज: रोकें — इस पेज के गीत समाप्त होने पर रुकेंगे',pageModeContinueMsg:'पेज: जारी — यह पेज पूरा होने पर अगला पेज बजेगा',pageModeMultipleMsg:'पेज: मल्टी — अलग-अलग पेज के गीत साथ बज सकते हैं',endStop:'रोकें',endRepeat:'दोहराएँ',endContinue:'जारी रखें'},
- ur:{previous:'پچھلا',playPause:'چلائیں / روکیں',next:'اگلا',resetPlayed:'چلنے کا وقت دوبارہ ترتیب دیں',clear:'صاف کریں',addPage:'صفحہ شامل کریں',page:'صفحہ',multiOn:'ملٹی: آن',shuffleOn:'شفل: آن',playingStatus:'چل رہا ہے',paused:'رکا ہوا',timerActive:'ٹائمر فعال',offlineReady:'آف لائن تیار',waitingStart:'مقررہ وقت پر شروع ہونے کا انتظار',timerMinutes:'ٹائمر (منٹ)',noTimer:'کوئی ٹائمر نہیں',minute:'منٹ',removeSong:'گانا ہٹائیں',removeTimer:'ٹائمر ہٹائیں',timerStop:'بند ہونے کا وقت (منٹ)',timerStart:'شروع ہونے کا وقت (منٹ)',elapsedNote:'یہ ٹائمر شروع کرنے کا بٹن دبانے پر چلتا ہے اور گزرے ہوئے وقت کے مطابق شمار ہوتا ہے؛ فون کی گھڑی سے اس کا تعلق نہیں۔',chooseTime:'براہ کرم وقت منتخب کریں',timerStarted:'ٹائمر شروع ہوگیا',audioMissing:'آڈیو فائل نہیں ملی',songsAdded:'گانے شامل کیے گئے',songReplaced:'گانا تبدیل ہوگیا',addSongsOrTimer:'پہلے گانے یا خاموشی کا ٹائمر شامل کریں',songsTimerApplied:'گانے اور خاموشی کا ٹائمر لاگو ہوگیا',minOnePage:'کم از کم ایک صفحہ ضروری ہے',languageUpdated:'زبان تبدیل ہوگئی',pagePlayedReset:'صفحے کا چلنے کا وقت ری سیٹ ہوگیا',pageSongsCleared:'موجودہ صفحے کے تمام گانے ہٹا دیے گئے',equalizerBass:'ایکولائزر اور باس بوسٹ',preset:'ایکولائزر پری سیٹ',bassBoost:'باس بوسٹ (0 سے +12 dB)',done:'مکمل',dark:'گہرا',light:'ہلکا',blue:'نیلا',green:'سبز',audio:'آڈیو',androidPlayer:'اینڈرائیڈ نیٹو پلیئر',webPlayer:'ویب پلیئر',features:'ملٹی چینل مکسر، متعدد صفحات کی پلے لسٹ، خودکار آواز کم کرنے والے ٹائمڈ گانے، کراس فیڈ، 5 بینڈ ایکولائزر، باس بوسٹ، شیڈول ٹائمر اور آف لائن IndexedDB اسٹوریج۔',creator:'تخلیق کار',muteToggle:'خاموش / آواز بحال',skipRemove:'گانا ختم ہونے پر فہرست سے ہٹائیں',dragSong:'گانے کو گھسیٹ کر ترتیب بدلیں',confirm:'تصدیق کریں؟',settingsAbout:'ترتیبات اور تعارف',songSettings:'گانے کی ترتیبات',pageTimer:'صفحے کا ٹائمر',timerTitle:'ٹائمر',remove:'ہٹائیں',on:'آن',off:'بند',timerNumber:'ٹائمر',startTimer:'ٹائمر شروع کریں',pageModeStopMsg:'صفحہ: روکیں — اس صفحے کے گانے ختم ہونے پر رک جائیں گے',pageModeContinueMsg:'صفحہ: جاری — یہ صفحہ ختم ہونے پر اگلا صفحہ چلے گا',pageModeMultipleMsg:'صفحہ: متعدد — مختلف صفحات کے گانے ساتھ چل سکتے ہیں',endStop:'روکیں',endRepeat:'دہرائیں',endContinue:'جاری رکھیں'},
- zh:{previous:'上一首',playPause:'播放 / 暂停',next:'下一首',resetPlayed:'重置已播放时间',clear:'清除',addPage:'添加页面',page:'页面',multiOn:'多轨：开启',shuffleOn:'随机：开启',playingStatus:'正在播放',paused:'已暂停',timerActive:'定时器已启用',offlineReady:'离线就绪',waitingStart:'等待预定时间开始',timerMinutes:'定时器（分钟）',noTimer:'无定时器',minute:'分钟',removeSong:'移除歌曲',removeTimer:'移除定时器',timerStop:'停止时间（分钟）',timerStart:'开始时间（分钟）',elapsedNote:'此定时器在按下开始后计时，依据已过时间运行；与手机时钟无关。',chooseTime:'请选择时间',timerStarted:'定时器已启动',audioMissing:'未找到音频文件',songsAdded:'首歌曲已添加',songReplaced:'歌曲已替换',addSongsOrTimer:'请先添加歌曲或静音定时器',songsTimerApplied:'歌曲和静音定时器已应用',minOnePage:'至少需要一个页面',languageUpdated:'语言已更新',pagePlayedReset:'页面播放时间已重置',pageSongsCleared:'当前页面的所有歌曲已清除',equalizerBass:'均衡器和低音增强',preset:'均衡器预设',bassBoost:'低音增强（0 至 +12 dB）',done:'完成',dark:'深色',light:'浅色',blue:'蓝色',green:'绿色',audio:'音频',androidPlayer:'Android 原生播放器',webPlayer:'网页播放器',features:'多声道混音器、多页面播放列表、自动降低背景音的定时歌曲、交叉淡化、五段均衡器、低音增强、计划定时器和离线 IndexedDB 存储。',creator:'创建者',muteToggle:'静音 / 取消静音',skipRemove:'歌曲结束后从列表中移除',dragSong:'拖动歌曲以调整顺序',confirm:'确认？',settingsAbout:'设置与关于',songSettings:'歌曲设置',pageTimer:'页面定时器',timerTitle:'定时器',remove:'移除',on:'开启',off:'关闭',timerNumber:'定时器',startTimer:'启动定时器',pageModeStopMsg:'页面：停止 — 本页歌曲播放完后停止',pageModeContinueMsg:'页面：继续 — 本页结束后播放下一页',pageModeMultipleMsg:'页面：多轨 — 不同页面的歌曲可以同时播放',endStop:'停止',endRepeat:'重复',endContinue:'继续'},
- es:{previous:'Anterior',playPause:'Reproducir / Pausar',next:'Siguiente',resetPlayed:'Reiniciar tiempo reproducido',clear:'Borrar',addPage:'Añadir página',page:'Página',multiOn:'Multi: activado',shuffleOn:'Aleatorio: activado',playingStatus:'Reproduciendo',paused:'En pausa',timerActive:'Temporizador activo',offlineReady:'Listo sin conexión',waitingStart:'Esperando la hora programada',timerMinutes:'Temporizador (minutos)',noTimer:'Sin temporizador',minute:'min',removeSong:'Eliminar canción',removeTimer:'Eliminar temporizador',timerStop:'Detener (minutos)',timerStart:'Iniciar (minutos)',elapsedNote:'Este temporizador comienza al pulsar Iniciar y usa el tiempo transcurrido; no depende del reloj del teléfono.',chooseTime:'Seleccione una duración',timerStarted:'Temporizador iniciado',audioMissing:'No se encontró el archivo de audio',songsAdded:'canciones añadidas',songReplaced:'Canción reemplazada',addSongsOrTimer:'Añada primero canciones o el temporizador de silencio',songsTimerApplied:'Canciones y temporizador de silencio aplicados',minOnePage:'Se necesita al menos una página',languageUpdated:'Idioma actualizado',pagePlayedReset:'Tiempo reproducido de la página reiniciado',pageSongsCleared:'Se eliminaron todas las canciones de la página actual',equalizerBass:'Ecualizador y refuerzo de graves',preset:'Preajuste del ecualizador',bassBoost:'Refuerzo de graves (0 a +12 dB)',done:'Hecho',dark:'Oscuro',light:'Claro',blue:'Azul',green:'Verde',audio:'Audio',androidPlayer:'Reproductor nativo de Android',webPlayer:'Reproductor web',features:'Mezclador multicanal, listas de varias páginas, canciones temporizadas con atenuación automática, fundido cruzado, ecualizador de 5 bandas, refuerzo de graves, temporizadores programados y almacenamiento IndexedDB sin conexión.',creator:'Creador',muteToggle:'Silenciar / Activar sonido',skipRemove:'Eliminar esta canción de la lista al terminar',dragSong:'Arrastre para reordenar canciones',confirm:'¿Confirmar?',settingsAbout:'Ajustes e información',songSettings:'Ajustes de canción',pageTimer:'Temporizador de página',timerTitle:'Temporizador',remove:'Eliminar',on:'ACTIVADO',off:'DESACTIVADO',timerNumber:'Temporizador',startTimer:'Iniciar temporizador',pageModeStopMsg:'Página: detener — las canciones de esta página se detienen al terminar',pageModeContinueMsg:'Página: continuar — la siguiente página comienza al terminar esta',pageModeMultipleMsg:'Página: múltiple — pueden sonar canciones de distintas páginas a la vez',endStop:'Detener',endRepeat:'Repetir',endContinue:'Continuar'},
- ar:{previous:'السابق',playPause:'تشغيل / إيقاف مؤقت',next:'التالي',resetPlayed:'إعادة ضبط وقت التشغيل',clear:'مسح',addPage:'إضافة صفحة',page:'صفحة',multiOn:'متعدد: تشغيل',shuffleOn:'عشوائي: تشغيل',playingStatus:'قيد التشغيل',paused:'متوقف مؤقتًا',timerActive:'المؤقت نشط',offlineReady:'جاهز دون اتصال',waitingStart:'بانتظار وقت البدء المحدد',timerMinutes:'المؤقت (بالدقائق)',noTimer:'لا يوجد مؤقت',minute:'دقيقة',removeSong:'إزالة الأغنية',removeTimer:'إزالة المؤقت',timerStop:'الإيقاف (بالدقائق)',timerStart:'البدء (بالدقائق)',elapsedNote:'يبدأ هذا المؤقت عند الضغط على بدء ويعتمد على الوقت المنقضي؛ ولا يرتبط بساعة الهاتف.',chooseTime:'يرجى اختيار مدة',timerStarted:'بدأ المؤقت',audioMissing:'لم يتم العثور على ملف الصوت',songsAdded:'تمت إضافة الأغاني',songReplaced:'تم استبدال الأغنية',addSongsOrTimer:'أضف الأغاني أو مؤقت الصمت أولاً',songsTimerApplied:'تم تطبيق الأغاني ومؤقت الصمت',minOnePage:'يجب وجود صفحة واحدة على الأقل',languageUpdated:'تم تحديث اللغة',pagePlayedReset:'تمت إعادة ضبط وقت تشغيل الصفحة',pageSongsCleared:'تمت إزالة جميع أغاني الصفحة الحالية',equalizerBass:'المعادل وتعزيز الجهير',preset:'إعداد المعادل',bassBoost:'تعزيز الجهير (0 إلى +12 dB)',done:'تم',dark:'داكن',light:'فاتح',blue:'أزرق',green:'أخضر',audio:'الصوت',androidPlayer:'مشغل أندرويد الأصلي',webPlayer:'مشغل الويب',features:'مزج متعدد القنوات، قوائم تشغيل متعددة الصفحات، أغانٍ مؤقتة مع خفض تلقائي للصوت، تلاشي متقاطع، معادل بخمسة نطاقات، تعزيز الجهير، مؤقتات مجدولة وتخزين IndexedDB دون اتصال.',creator:'المنشئ',muteToggle:'كتم / إلغاء الكتم',skipRemove:'إزالة هذه الأغنية من القائمة بعد انتهائها',dragSong:'اسحب لإعادة ترتيب الأغاني',confirm:'تأكيد؟',settingsAbout:'الإعدادات وحول التطبيق',songSettings:'إعدادات الأغنية',pageTimer:'مؤقت الصفحة',timerTitle:'المؤقت',remove:'إزالة',on:'تشغيل',off:'إيقاف',timerNumber:'المؤقت',startTimer:'بدء المؤقت',pageModeStopMsg:'الصفحة: إيقاف — تتوقف أغاني هذه الصفحة بعد انتهائها',pageModeContinueMsg:'الصفحة: متابعة — تبدأ الصفحة التالية عند انتهاء هذه الصفحة',pageModeMultipleMsg:'الصفحة: متعدد — يمكن تشغيل أغاني صفحات مختلفة معًا',endStop:'إيقاف',endRepeat:'تكرار',endContinue:'متابعة'},
- fr:{previous:'Précédent',playPause:'Lecture / Pause',next:'Suivant',resetPlayed:'Réinitialiser le temps de lecture',clear:'Effacer',addPage:'Ajouter une page',page:'Page',multiOn:'Multi : activé',shuffleOn:'Aléatoire : activé',playingStatus:'Lecture en cours',paused:'En pause',timerActive:'Minuteur actif',offlineReady:'Prêt hors ligne',waitingStart:'En attente de l’heure programmée',timerMinutes:'Minuteur (minutes)',noTimer:'Aucun minuteur',minute:'min',removeSong:'Supprimer la chanson',removeTimer:'Supprimer le minuteur',timerStop:'Arrêt (minutes)',timerStart:'Démarrage (minutes)',elapsedNote:'Ce minuteur démarre lorsque vous appuyez sur Démarrer et utilise le temps écoulé ; il ne dépend pas de l’horloge du téléphone.',chooseTime:'Veuillez choisir une durée',timerStarted:'Minuteur démarré',audioMissing:'Fichier audio introuvable',songsAdded:'chansons ajoutées',songReplaced:'Chanson remplacée',addSongsOrTimer:'Ajoutez d’abord des chansons ou un minuteur de silence',songsTimerApplied:'Chansons et minuteur de silence appliqués',minOnePage:'Au moins une page est nécessaire',languageUpdated:'Langue mise à jour',pagePlayedReset:'Temps de lecture de la page réinitialisé',pageSongsCleared:'Toutes les chansons de la page actuelle ont été supprimées',equalizerBass:'Égaliseur et amplification des basses',preset:'Préréglage de l’égaliseur',bassBoost:'Amplification des basses (0 à +12 dB)',done:'Terminé',dark:'Sombre',light:'Clair',blue:'Bleu',green:'Vert',audio:'Audio',androidPlayer:'Lecteur natif Android',webPlayer:'Lecteur Web',features:'Mixeur multicanal, listes de lecture multipages, chansons minutées avec atténuation automatique, fondu enchaîné, égaliseur 5 bandes, amplification des basses, minuteurs programmés et stockage IndexedDB hors ligne.',creator:'Créateur',muteToggle:'Muet / Réactiver le son',skipRemove:'Retirer cette chanson de la liste à la fin',dragSong:'Faites glisser pour réorganiser les chansons',confirm:'Confirmer ?',settingsAbout:'Paramètres et à propos',songSettings:'Paramètres de la chanson',pageTimer:'Minuteur de page',timerTitle:'Minuteur',remove:'Supprimer',on:'ACTIVÉ',off:'DÉSACTIVÉ',timerNumber:'Minuteur',startTimer:'Démarrer le minuteur',pageModeStopMsg:'Page : arrêt — les chansons de cette page s’arrêtent à la fin',pageModeContinueMsg:'Page : continuer — la page suivante démarre à la fin de celle-ci',pageModeMultipleMsg:'Page : multiple — des chansons de pages différentes peuvent être lues ensemble',endStop:'Arrêter',endRepeat:'Répéter',endContinue:'Continuer'},
- bn:{previous:'আগেরটি',playPause:'চালান / বিরতি',next:'পরেরটি',resetPlayed:'চালানোর সময় রিসেট',clear:'মুছুন',addPage:'পেজ যোগ করুন',page:'পেজ',multiOn:'মাল্টি: চালু',shuffleOn:'এলোমেলো: চালু',playingStatus:'চলছে',paused:'বিরতিতে',timerActive:'টাইমার সক্রিয়',offlineReady:'অফলাইনে প্রস্তুত',waitingStart:'নির্ধারিত শুরুর সময়ের অপেক্ষা',timerMinutes:'টাইমার (মিনিট)',noTimer:'কোনো টাইমার নেই',minute:'মিনিট',removeSong:'গান সরান',removeTimer:'টাইমার সরান',timerStop:'বন্ধের সময় (মিনিট)',timerStart:'শুরুর সময় (মিনিট)',elapsedNote:'Start চাপলে এই টাইমার শুরু হয় এবং অতিবাহিত সময় ধরে চলে; ফোনের ঘড়ির সঙ্গে সম্পর্ক নেই।',chooseTime:'অনুগ্রহ করে সময় নির্বাচন করুন',timerStarted:'টাইমার শুরু হয়েছে',audioMissing:'অডিও ফাইল পাওয়া যায়নি',songsAdded:'টি গান যোগ হয়েছে',songReplaced:'গান পরিবর্তন হয়েছে',addSongsOrTimer:'আগে গান বা নীরবতার টাইমার যোগ করুন',songsTimerApplied:'গান ও নীরবতার টাইমার প্রয়োগ হয়েছে',minOnePage:'অন্তত একটি পেজ প্রয়োজন',languageUpdated:'ভাষা আপডেট হয়েছে',pagePlayedReset:'পেজের চালানোর সময় রিসেট হয়েছে',pageSongsCleared:'বর্তমান পেজের সব গান সরানো হয়েছে',equalizerBass:'ইকুয়ালাইজার ও বেস বুস্ট',preset:'ইকুয়ালাইজার প্রিসেট',bassBoost:'বেস বুস্ট (0 থেকে +12 dB)',done:'সম্পন্ন',dark:'গাঢ়',light:'হালকা',blue:'নীল',green:'সবুজ',audio:'অডিও',androidPlayer:'অ্যান্ড্রয়েড নেটিভ প্লেয়ার',webPlayer:'ওয়েব প্লেয়ার',features:'মাল্টি-চ্যানেল মিক্সার, বহু-পেজ প্লেলিস্ট, স্বয়ংক্রিয় ভলিউম কমানোসহ টাইমড গান, ক্রসফেড, ৫-ব্যান্ড ইকুয়ালাইজার, বেস বুস্ট, নির্ধারিত টাইমার এবং অফলাইন IndexedDB স্টোরেজ।',creator:'নির্মাতা',muteToggle:'নীরব / শব্দ চালু',skipRemove:'শেষ হলে তালিকা থেকে এই গান সরান',dragSong:'গান টেনে ক্রম পরিবর্তন করুন',confirm:'নিশ্চিত করবেন?',settingsAbout:'সেটিংস ও পরিচিতি',songSettings:'গানের সেটিংস',pageTimer:'পেজ টাইমার',timerTitle:'টাইমার',remove:'সরান',on:'চালু',off:'বন্ধ',timerNumber:'টাইমার',startTimer:'টাইমার শুরু করুন',pageModeStopMsg:'পেজ: বন্ধ — এই পেজের গান শেষ হলে বন্ধ হবে',pageModeContinueMsg:'পেজ: চালু — এই পেজ শেষ হলে পরের পেজ চলবে',pageModeMultipleMsg:'পেজ: মাল্টি — বিভিন্ন পেজের গান একসঙ্গে চলতে পারে',endStop:'বন্ধ',endRepeat:'পুনরাবৃত্তি',endContinue:'চালিয়ে যান'},
- pt:{previous:'Anterior',playPause:'Reproduzir / Pausar',next:'Próxima',resetPlayed:'Redefinir tempo reproduzido',clear:'Limpar',addPage:'Adicionar página',page:'Página',multiOn:'Multi: ligado',shuffleOn:'Aleatório: ligado',playingStatus:'Reproduzindo',paused:'Pausado',timerActive:'Temporizador ativo',offlineReady:'Pronto offline',waitingStart:'Aguardando o horário programado',timerMinutes:'Temporizador (minutos)',noTimer:'Sem temporizador',minute:'min',removeSong:'Remover música',removeTimer:'Remover temporizador',timerStop:'Parar (minutos)',timerStart:'Iniciar (minutos)',elapsedNote:'Este temporizador começa ao pressionar Iniciar e usa o tempo decorrido; não depende do relógio do telefone.',chooseTime:'Escolha uma duração',timerStarted:'Temporizador iniciado',audioMissing:'Arquivo de áudio não encontrado',songsAdded:'músicas adicionadas',songReplaced:'Música substituída',addSongsOrTimer:'Adicione músicas ou o temporizador de silêncio primeiro',songsTimerApplied:'Músicas e temporizador de silêncio aplicados',minOnePage:'É necessária pelo menos uma página',languageUpdated:'Idioma atualizado',pagePlayedReset:'Tempo reproduzido da página redefinido',pageSongsCleared:'Todas as músicas da página atual foram removidas',equalizerBass:'Equalizador e reforço de graves',preset:'Predefinição do equalizador',bassBoost:'Reforço de graves (0 a +12 dB)',done:'Concluído',dark:'Escuro',light:'Claro',blue:'Azul',green:'Verde',audio:'Áudio',androidPlayer:'Reprodutor nativo Android',webPlayer:'Reprodutor Web',features:'Mixer multicanal, listas de várias páginas, músicas temporizadas com redução automática de volume, crossfade, equalizador de 5 bandas, reforço de graves, temporizadores programados e armazenamento IndexedDB offline.',creator:'Criador',muteToggle:'Silenciar / Ativar som',skipRemove:'Remover esta música da lista quando terminar',dragSong:'Arraste para reordenar as músicas',confirm:'Confirmar?',settingsAbout:'Configurações e sobre',songSettings:'Configurações da música',pageTimer:'Temporizador da página',timerTitle:'Temporizador',remove:'Remover',on:'ATIVADO',off:'DESATIVADO',timerNumber:'Temporizador',startTimer:'Iniciar temporizador',pageModeStopMsg:'Página: parar — as músicas desta página param ao terminar',pageModeContinueMsg:'Página: continuar — a próxima página começa quando esta terminar',pageModeMultipleMsg:'Página: múltipla — músicas de páginas diferentes podem tocar juntas',endStop:'Parar',endRepeat:'Repetir',endContinue:'Continuar'},
- id:{previous:'Sebelumnya',playPause:'Putar / Jeda',next:'Berikutnya',resetPlayed:'Atur ulang waktu pemutaran',clear:'Bersihkan',addPage:'Tambah halaman',page:'Halaman',multiOn:'Multi: aktif',shuffleOn:'Acak: aktif',playingStatus:'Sedang diputar',paused:'Dijeda',timerActive:'Timer aktif',offlineReady:'Siap offline',waitingStart:'Menunggu waktu mulai terjadwal',timerMinutes:'Timer (menit)',noTimer:'Tanpa timer',minute:'mnt',removeSong:'Hapus lagu',removeTimer:'Hapus timer',timerStop:'Berhenti (menit)',timerStart:'Mulai (menit)',elapsedNote:'Timer ini dimulai saat tombol Mulai ditekan dan memakai waktu berlalu; tidak terkait dengan jam ponsel.',chooseTime:'Silakan pilih durasi',timerStarted:'Timer dimulai',audioMissing:'File audio tidak ditemukan',songsAdded:'lagu ditambahkan',songReplaced:'Lagu diganti',addSongsOrTimer:'Tambahkan Lagu atau Timer Senyap terlebih dahulu',songsTimerApplied:'Lagu dan Timer Senyap diterapkan',minOnePage:'Minimal satu halaman diperlukan',languageUpdated:'Bahasa diperbarui',pagePlayedReset:'Waktu putar halaman diatur ulang',pageSongsCleared:'Semua lagu pada halaman ini dihapus',equalizerBass:'Equalizer & Bass Boost',preset:'Preset equalizer',bassBoost:'Bass Boost (0 hingga +12 dB)',done:'Selesai',dark:'Gelap',light:'Terang',blue:'Biru',green:'Hijau',audio:'Audio',androidPlayer:'Pemutar native Android',webPlayer:'Pemutar web',features:'Mixer multi-kanal, daftar putar multi-halaman, lagu bertimer dengan peredaman otomatis, crossfade, equalizer 5-band, bass boost, timer terjadwal, dan penyimpanan IndexedDB offline.',creator:'Pembuat',muteToggle:'Bisukan / Aktifkan suara',skipRemove:'Hapus lagu ini dari daftar setelah selesai',dragSong:'Seret untuk mengurutkan lagu',confirm:'Konfirmasi?',settingsAbout:'Pengaturan & Tentang',songSettings:'Pengaturan lagu',pageTimer:'Timer halaman',timerTitle:'Timer',remove:'Hapus',on:'AKTIF',off:'NONAKTIF',timerNumber:'Timer',startTimer:'Mulai timer',pageModeStopMsg:'Halaman: berhenti — lagu di halaman ini berhenti setelah selesai',pageModeContinueMsg:'Halaman: lanjut — halaman berikutnya dimulai setelah halaman ini selesai',pageModeMultipleMsg:'Halaman: multi — lagu dari halaman berbeda dapat diputar bersama',endStop:'Berhenti',endRepeat:'Ulangi',endContinue:'Lanjutkan'},
- ru:{previous:'Предыдущий',playPause:'Воспроизведение / Пауза',next:'Следующий',resetPlayed:'Сбросить время воспроизведения',clear:'Очистить',addPage:'Добавить страницу',page:'Страница',multiOn:'Мульти: вкл.',shuffleOn:'Перемешивание: вкл.',playingStatus:'Воспроизведение',paused:'Пауза',timerActive:'Таймер активен',offlineReady:'Готово офлайн',waitingStart:'Ожидание запланированного запуска',timerMinutes:'Таймер (минуты)',noTimer:'Без таймера',minute:'мин',removeSong:'Удалить песню',removeTimer:'Удалить таймер',timerStop:'Остановка (минуты)',timerStart:'Запуск (минуты)',elapsedNote:'Таймер запускается после нажатия «Старт» и отсчитывает прошедшее время; он не связан с часами телефона.',chooseTime:'Выберите длительность',timerStarted:'Таймер запущен',audioMissing:'Аудиофайл не найден',songsAdded:'песен добавлено',songReplaced:'Песня заменена',addSongsOrTimer:'Сначала добавьте песни или таймер тишины',songsTimerApplied:'Песни и таймер тишины применены',minOnePage:'Требуется хотя бы одна страница',languageUpdated:'Язык обновлён',pagePlayedReset:'Время воспроизведения страницы сброшено',pageSongsCleared:'Все песни текущей страницы удалены',equalizerBass:'Эквалайзер и усиление басов',preset:'Предустановка эквалайзера',bassBoost:'Усиление басов (от 0 до +12 дБ)',done:'Готово',dark:'Тёмная',light:'Светлая',blue:'Синяя',green:'Зелёная',audio:'Аудио',androidPlayer:'Нативный проигрыватель Android',webPlayer:'Веб-проигрыватель',features:'Многоканальный микшер, многостраничные плейлисты, песни с таймером и автоматическим снижением громкости, кроссфейд, 5-полосный эквалайзер, усиление басов, таймеры и офлайн-хранилище IndexedDB.',creator:'Автор',muteToggle:'Без звука / Включить звук',skipRemove:'Удалить песню из списка после завершения',dragSong:'Перетащите, чтобы изменить порядок песен',confirm:'Подтвердить?',settingsAbout:'Настройки и о приложении',songSettings:'Настройки песни',pageTimer:'Таймер страницы',timerTitle:'Таймер',remove:'Удалить'}
-};
-
-
-const UI_STATE = {
- en:{on:'ON',off:'OFF',timerNumber:'Timer',startTimer:'Start timer',pageModeStopMsg:'Page: Stop — songs on this page stop after playing',pageModeContinueMsg:'Page: Continue — the next page starts when this page ends',pageModeMultipleMsg:'Page: Multi — songs from different pages can play together',endStop:'Stop',endRepeat:'Repeat',endContinue:'Continue',copySuffix:'copy',presetFlat:'Flat',presetPop:'Pop',presetRock:'Rock',presetJazz:'Jazz',presetClassical:'Classical',presetVocal:'Vocal',presetDance:'Dance'},
- ne:{on:'चालु',off:'बन्द',timerNumber:'टाइमर',startTimer:'टाइमर सुरु गर्नुहोस्',pageModeStopMsg:'पेज: रोक — यो पेजका गीत सकिएपछि रोकिन्छन्',pageModeContinueMsg:'पेज: जारी — यो पेज सकिएपछि अर्को पेज बज्छ',pageModeMultipleMsg:'पेज: बहु — फरक पेजका गीत एकैसाथ बज्न सक्छन्',endStop:'रोक्नुहोस्',endRepeat:'दोहोर्‍याउनुहोस्',endContinue:'जारी राख्नुहोस्',copySuffix:'प्रतिलिपि',presetFlat:'समतल',presetPop:'पप',presetRock:'रक',presetJazz:'ज्याज',presetClassical:'शास्त्रीय',presetVocal:'स्वर',presetDance:'नृत्य'},
- hi:{on:'चालू',off:'बंद',timerNumber:'टाइमर',startTimer:'टाइमर शुरू करें',pageModeStopMsg:'पेज: रोकें — इस पेज के गीत समाप्त होने पर रुकेंगे',pageModeContinueMsg:'पेज: जारी — यह पेज पूरा होने पर अगला पेज बजेगा',pageModeMultipleMsg:'पेज: मल्टी — अलग-अलग पेज के गीत साथ बज सकते हैं',endStop:'रोकें',endRepeat:'दोहराएँ',endContinue:'जारी रखें',copySuffix:'प्रतिलिपि',presetFlat:'समतल',presetPop:'पॉप',presetRock:'रॉक',presetJazz:'जैज़',presetClassical:'शास्त्रीय',presetVocal:'स्वर',presetDance:'नृत्य'},
- ur:{on:'آن',off:'بند',timerNumber:'ٹائمر',startTimer:'ٹائمر شروع کریں',pageModeStopMsg:'صفحہ: روکیں — اس صفحے کے گانے ختم ہونے پر رک جائیں گے',pageModeContinueMsg:'صفحہ: جاری — یہ صفحہ ختم ہونے پر اگلا صفحہ چلے گا',pageModeMultipleMsg:'صفحہ: متعدد — مختلف صفحات کے گانے ساتھ چل سکتے ہیں',endStop:'روکیں',endRepeat:'دہرائیں',endContinue:'جاری رکھیں',copySuffix:'نقل',presetFlat:'ہموار',presetPop:'پاپ',presetRock:'راک',presetJazz:'جاز',presetClassical:'کلاسیکی',presetVocal:'آواز',presetDance:'رقص'},
- zh:{on:'开启',off:'关闭',timerNumber:'定时器',startTimer:'启动定时器',pageModeStopMsg:'页面：停止 — 本页歌曲播放完后停止',pageModeContinueMsg:'页面：继续 — 本页结束后播放下一页',pageModeMultipleMsg:'页面：多轨 — 不同页面的歌曲可以同时播放',endStop:'停止',endRepeat:'重复',endContinue:'继续',copySuffix:'副本',presetFlat:'平直',presetPop:'流行',presetRock:'摇滚',presetJazz:'爵士',presetClassical:'古典',presetVocal:'人声',presetDance:'舞曲'},
- es:{on:'ACTIVADO',off:'DESACTIVADO',timerNumber:'Temporizador',startTimer:'Iniciar temporizador',pageModeStopMsg:'Página: detener — las canciones de esta página se detienen al terminar',pageModeContinueMsg:'Página: continuar — la siguiente página comienza al terminar esta',pageModeMultipleMsg:'Página: múltiple — pueden sonar canciones de distintas páginas a la vez',endStop:'Detener',endRepeat:'Repetir',endContinue:'Continuar',copySuffix:'copia',presetFlat:'Plano',presetPop:'Pop',presetRock:'Rock',presetJazz:'Jazz',presetClassical:'Clásica',presetVocal:'Voz',presetDance:'Baile'},
- ar:{on:'تشغيل',off:'إيقاف',timerNumber:'المؤقت',startTimer:'بدء المؤقت',pageModeStopMsg:'الصفحة: إيقاف — تتوقف أغاني هذه الصفحة بعد انتهائها',pageModeContinueMsg:'الصفحة: متابعة — تبدأ الصفحة التالية عند انتهاء هذه الصفحة',pageModeMultipleMsg:'الصفحة: متعدد — يمكن تشغيل أغاني صفحات مختلفة معًا',endStop:'إيقاف',endRepeat:'تكرار',endContinue:'متابعة',copySuffix:'نسخة',presetFlat:'مسطح',presetPop:'بوب',presetRock:'روك',presetJazz:'جاز',presetClassical:'كلاسيكي',presetVocal:'صوتي',presetDance:'رقص'},
- fr:{on:'ACTIVÉ',off:'DÉSACTIVÉ',timerNumber:'Minuteur',startTimer:'Démarrer le minuteur',pageModeStopMsg:'Page : arrêt — les chansons de cette page s’arrêtent à la fin',pageModeContinueMsg:'Page : continuer — la page suivante démarre à la fin de celle-ci',pageModeMultipleMsg:'Page : multiple — des chansons de pages différentes peuvent être lues ensemble',endStop:'Arrêter',endRepeat:'Répéter',endContinue:'Continuer',copySuffix:'copie',presetFlat:'Plat',presetPop:'Pop',presetRock:'Rock',presetJazz:'Jazz',presetClassical:'Classique',presetVocal:'Voix',presetDance:'Danse'},
- bn:{on:'চালু',off:'বন্ধ',timerNumber:'টাইমার',startTimer:'টাইমার শুরু করুন',pageModeStopMsg:'পেজ: বন্ধ — এই পেজের গান শেষ হলে বন্ধ হবে',pageModeContinueMsg:'পেজ: চালু — এই পেজ শেষ হলে পরের পেজ চলবে',pageModeMultipleMsg:'পেজ: মাল্টি — বিভিন্ন পেজের গান একসঙ্গে চলতে পারে',endStop:'বন্ধ',endRepeat:'পুনরাবৃত্তি',endContinue:'চালিয়ে যান',copySuffix:'অনুলিপি',presetFlat:'সমতল',presetPop:'পপ',presetRock:'রক',presetJazz:'জ্যাজ',presetClassical:'শাস্ত্রীয়',presetVocal:'কণ্ঠ',presetDance:'নাচ'},
- pt:{on:'ATIVADO',off:'DESATIVADO',timerNumber:'Temporizador',startTimer:'Iniciar temporizador',pageModeStopMsg:'Página: parar — as músicas desta página param ao terminar',pageModeContinueMsg:'Página: continuar — a próxima página começa quando esta terminar',pageModeMultipleMsg:'Página: múltipla — músicas de páginas diferentes podem tocar juntas',endStop:'Parar',endRepeat:'Repetir',endContinue:'Continuar',copySuffix:'cópia',presetFlat:'Plano',presetPop:'Pop',presetRock:'Rock',presetJazz:'Jazz',presetClassical:'Clássica',presetVocal:'Vocal',presetDance:'Dança'},
- id:{on:'AKTIF',off:'NONAKTIF',timerNumber:'Timer',startTimer:'Mulai timer',pageModeStopMsg:'Halaman: berhenti — lagu di halaman ini berhenti setelah selesai',pageModeContinueMsg:'Halaman: lanjut — halaman berikutnya dimulai setelah halaman ini selesai',pageModeMultipleMsg:'Halaman: multi — lagu dari halaman berbeda dapat diputar bersama',endStop:'Berhenti',endRepeat:'Ulangi',endContinue:'Lanjutkan',copySuffix:'salinan',presetFlat:'Datar',presetPop:'Pop',presetRock:'Rock',presetJazz:'Jazz',presetClassical:'Klasik',presetVocal:'Vokal',presetDance:'Dansa'},
- ru:{on:'ВКЛ.',off:'ВЫКЛ.',timerNumber:'Таймер',startTimer:'Запустить таймер',pageModeStopMsg:'Страница: стоп — песни этой страницы остановятся после завершения',pageModeContinueMsg:'Страница: далее — следующая страница начнётся после завершения этой',pageModeMultipleMsg:'Страница: мульти — песни с разных страниц могут звучать одновременно',endStop:'Стоп',endRepeat:'Повтор',endContinue:'Продолжить',copySuffix:'копия',presetFlat:'Ровный',presetPop:'Поп',presetRock:'Рок',presetJazz:'Джаз',presetClassical:'Классика',presetVocal:'Вокал',presetDance:'Танцы'}
-};
-
-function tr(key) {
-  const lang=state?.settings?.language||'hi';
-  return (UI_STATE[lang]&&UI_STATE[lang][key]) || (UI_WORDS[lang]&&UI_WORDS[lang][key]) || (UI_EXTRA[lang]&&UI_EXTRA[lang][key]) || (UI_EXTRA.en&&UI_EXTRA.en[key]) || (UI_WORDS.en&&UI_WORDS.en[key]) || key;
+// पुराने saved state को v20 के नए fields के साथ तैयार करना
+function migrateV20() {
+  let maxSeq = 0;
+  state.settings = state.settings || {};
+  if (!state.settings.lang) state.settings.lang = 'hi';
+  for (const p of state.pages) {
+    p.playedSec = Number(p.playedSec) || 0;
+    if (!p.timer || typeof p.timer !== 'object') p.timer = null;
+    delete p.startTime; delete p.stopTime; delete p.startTimeDue; delete p.stopTimeDue;
+    for (const c of p.channels) {
+      if (!Array.isArray(c.silences)) c.silences = [];
+      if (!Array.isArray(c.clips)) c.clips = [];
+      c.autoRemove = !!c.autoRemove;
+      c.afterEnd = !!c.afterEnd;
+      c.afterEndSeq = Number(c.afterEndSeq) || 0;
+      maxSeq = Math.max(maxSeq, c.afterEndSeq);
+      if (!c.timer || typeof c.timer !== 'object') c.timer = null;
+      delete c.startTime; delete c.stopTime; delete c.startTimeDue; delete c.stopTimeDue;
+    }
+  }
+  return maxSeq;
 }
+let afterEndSeq = migrateV20();
+const LANG_ORDER = ['en','ne','hi','ur','zh','es','ar','fr','bn','pt','id','ru'];
+
+function curLang() {
+  const l = state.settings && state.settings.lang;
+  return I18N[l] ? l : 'hi';
+}
+function t(key, vars) {
+  const dict = I18N[curLang()];
+  let s = dict[key];
+  if (s === undefined) s = I18N.en[key];
+  if (s === undefined) return key;
+  if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
+  return s;
+}
+function escHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+// स्थिर HTML का text, RTL दिशा और सब कुछ नई भाषा में
 function applyLanguage() {
-  const rtl=['ur','ar'].includes(state.settings.language);
-  document.documentElement.dir=rtl?'rtl':'ltr';
-  const set=(id,key)=>{const el=document.getElementById(id);if(el)el.textContent=tr(key);};
-  set('btnSettings','settings');set('btnMultiplay','multiplay');set('btnShuffle','shuffle');set('btnEQ','eq');set('masterLabel','master');
-  const title=document.getElementById('wfTitle'); if(title && !primaryTrackId) title.textContent=tr('noSong');
-  const ready=document.getElementById('statusBadge'); if(ready) ready.textContent=tr('offlineReady');
-  const attrs=[['btnPrev','previous'],['btnPlayPauseAll','playPause'],['btnNext','next'],['btnPageTimer','resetPlayed'],['btnClearPage','clear']];
-  attrs.forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.title=tr(key);});
-  const clearBtn=document.getElementById('btnClearPage');if(clearBtn)clearBtn.textContent=tr('clear');
-  const rew=document.getElementById('btnRew');if(rew)rew.title='-10s';
-  const fwd=document.getElementById('btnFwd');if(fwd)fwd.title='+10s';
-  updateLeftControls();
-  renderPages();
-  renderChannels();
-  updateBackgroundKeepAlive();
+  const l = curLang();
+  document.documentElement.lang = l;
+  document.documentElement.dir = I18N[l].dir;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  const clr = document.getElementById('btnClearPage');
+  if (clr && !clearConfirmTimer) clr.textContent = t('clear');
+  if (typeof renderPages === 'function' && typeof renderChannels === 'function') {
+    renderPages(); renderChannels(); updateLeftControls(); updateBackgroundKeepAlive(); drawWaveform();
+  }
 }
 
 
@@ -836,12 +1113,15 @@ async function refreshChains() {
     for (let i = 0; i < MAX_CHAIN; i++) {
       // क्रम अगले पेज में पहुँचे, तो वहाँ उस पेज का mode लागू होगा
       const mode = endModeOf(current.chId);
-      if (mode === 'repeat') {
-        links.set(current.audio.pid, current.audio.pid);
-        publish();
+      const q = afterEndList(current.chId).find(c => !played.has(c.id));
+      if (!q) {
+        if (mode === 'repeat') {
+          links.set(current.audio.pid, current.audio.pid);
+          publish();
+        }
+        if (mode !== 'continue') break;
       }
-      if (mode !== 'continue') break;
-      const step = pickNext(current.chId, played, current.plannedNext);
+      const step = q ? { ch: q } : pickNext(current.chId, played, current.plannedNext);
       current.plannedNext = step?.ch.id || null;
       if (!step) break;
       const nextRt = await createOrGetPlayer(step.ch);
@@ -936,7 +1216,7 @@ function goIdleIfStillIdle() {
   idleTimer = null;
   const busy = Array.from(players.values()).some(p => p.isPlaying) ||
     (!!primaryTrackId && players.has(primaryTrackId)) ||
-    state.pages.some(p => p.startTime || p.stopTime || p.channels.some(c => c.startTime || c.stopTime));
+    state.pages.some(p => (p.timer && p.timer.armed) || p.channels.some(c => c.timer && c.timer.armed));
   if (busy) return;
   if (silentAudioEl) silentAudioEl.pause();
   if ('mediaSession' in navigator) {
@@ -953,7 +1233,7 @@ function updateBackgroundKeepAlive() {
   const anyPlaying = playingList.length > 0;
   const anyPausedWithTrack = !!primaryTrackId && players.has(primaryTrackId);
   const anyTimerPending = state.pages.some(p =>
-    p.startTime || p.stopTime || p.channels.some(c => c.startTime || c.stopTime)
+    (p.timer && p.timer.armed) || p.channels.some(c => c.timer && c.timer.armed)
   );
 
   const badge = document.getElementById('statusBadge');
@@ -978,17 +1258,17 @@ function updateBackgroundKeepAlive() {
       const firstCh = findChannel(playingList[0].chId)?.channel;
       const firstRt = players.get(playingList[0].chId);
       if (firstCh) updateMediaSession(firstCh, firstRt);
-      if (badge) badge.textContent = tr('playingStatus');
+      if (badge) badge.textContent = t('playing');
     } else if (anyPausedWithTrack) {
-      if (badge) badge.textContent = tr('paused');
+      if (badge) badge.textContent = t('paused');
       if ('mediaSession' in navigator) {
         navigator.mediaSession.playbackState = 'paused';
       }
     } else if (anyTimerPending) {
-      if (badge) badge.textContent = '⏰ '+tr('timerActive');
+      if (badge) badge.textContent = t('timerActive');
       if ('mediaSession' in navigator) {
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: tr('waitingStart'),
+          title: 'Waiting for a scheduled start',
           artist: 'Channel Soundboard - Balram Sevak',
           album: getActivePage().name
         });
@@ -996,11 +1276,11 @@ function updateBackgroundKeepAlive() {
         bindMediaSessionHandlers();
       }
       if (window.AndroidLockscreen && typeof window.AndroidLockscreen.updateCard === 'function') {
-        window.AndroidLockscreen.updateCard(tr('waitingStart'), 'Channel Soundboard - Balram Sevak', true, 0, 0);
+        window.AndroidLockscreen.updateCard('Waiting for a scheduled start', 'Channel Soundboard - Balram Sevak', true, 0, 0);
       }
     }
   } else {
-    if (badge) badge.textContent = tr('offlineReady');
+    if (badge) badge.textContent = t('offline');
     clearTimeout(idleTimer);
     idleTimer = setTimeout(goIdleIfStillIdle, 1500);
   }
@@ -1020,7 +1300,7 @@ function syncAllChannelsOutputRouting() {
       // Direct HTML5 Audio output when AudioContext is suspended in background/lockscreen
       const base = ch.muted ? 0 : (ch.volume / 100);
       const mVol = state.masterVol / 100;
-      rt.audio.volume = Math.max(0, Math.min(1, base * mVol * (rt.duckFactor ?? 1) * (rt.fadeMultiplier ?? 1)));
+      rt.audio.volume = Math.max(0, Math.min(1, base * mVol * (rt.duckFactor ?? 1) * (rt.fadeMultiplier ?? 1) * (rt.silenceFactor ?? 1)));
     }
   }
 }
@@ -1114,13 +1394,13 @@ function showToast(msg) {
   t._timer = setTimeout(() => { t.style.display = 'none'; }, 2400);
 }
 
+// हर जगह HH:MM:SS
 function formatTime(sec) {
   if (!isFinite(sec) || sec < 0) sec = 0;
-  const total = Math.floor(sec);
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  sec = Math.floor(sec);
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60;
+  const p = n => (n < 10 ? '0' : '') + n;
+  return `${p(h)}:${p(m)}:${p(x)}`;
 }
 
 function parseTimeStr(str) {
@@ -1217,7 +1497,7 @@ async function buildPlayer(ch) {
   await ensureAudioContext();
   const url = await getCachedAudioUrl(ch.fileId);
   if (!url) {
-    showToast(tr('audioMissing'));
+    showToast(t('tFileMissing'));
     return null;
   }
   const audio = await createAudio(ch.fileId, url);
@@ -1260,6 +1540,8 @@ async function buildPlayer(ch) {
     isPlaying: false,
     duckFactor: 1.0,
     fadeMultiplier: 1.0,
+    silenceFactor: 1.0,
+    silDone: new Set(),
     activeClipAudio: null,
     activeClipObj: null,
     crossfadeTriggered: false,
@@ -1293,7 +1575,7 @@ function resetWallClock(rt) {
 function updateChannelGain(ch, rt, immediate = false) {
   if (!rt || !ch) return;
   const base = ch.muted ? 0 : (ch.volume / 100);
-  const targetVal = Math.max(0, Math.min(1.5, base * rt.duckFactor * rt.fadeMultiplier));
+  const targetVal = Math.max(0, Math.min(1.5, base * rt.duckFactor * rt.fadeMultiplier * (rt.silenceFactor ?? 1)));
   const ctxRunning = audioCtx && audioCtx.state === 'running';
 
   if (rt.webAudioRouted && rt.chGain && ctxRunning) {
@@ -1314,37 +1596,51 @@ function updateChannelGain(ch, rt, immediate = false) {
 
 const activeFades = new Set();
 
-function cancelFade(rt) {
-  if (!rt.fadeStep) return;
-  clearInterval(rt.fadeTimer);
-  activeFades.delete(rt.fadeStep);
-  rt.fadeStep = null;
+// ===== CENTRAL FADE CONTROLLER =====
+// fade in/out, crossfade, clip ducking और silence timer सब इसी एक controller से चलते हैं।
+// हर factor (fadeMultiplier / duckFactor / silenceFactor) का अपना ramp है, इसलिए एक feature दूसरे का fade नहीं काटता।
+// Date.now() पर आधारित है और Android की nativeTick भी इन्हें चलाती है, इसलिए background/lockscreen में भी पूरा होता है।
+function cancelRamp(rt, prop) {
+  const r = rt._ramps && rt._ramps[prop];
+  if (!r) return;
+  clearInterval(r.timer);
+  activeFades.delete(r.step);
+  delete rt._ramps[prop];
 }
-
-function fadeChannel(rt, ch, fromMult, toMult, durationSec, onComplete) {
-  cancelFade(rt);
-  if (durationSec <= 0) {
-    rt.fadeMultiplier = toMult;
+function rampFactor(rt, ch, prop, to, sec, onStep, onDone) {
+  cancelRamp(rt, prop);
+  const from = rt[prop] ?? 1;
+  if (sec <= 0 || from === to) {
+    rt[prop] = to;
     updateChannelGain(ch, rt, true);
-    if (onComplete) onComplete();
+    if (onStep) onStep();
+    if (onDone) onDone();
     return;
   }
   const startMs = Date.now();
-  const totalMs = durationSec * 1000;
-  rt.fadeMultiplier = fromMult;
-  updateChannelGain(ch, rt, true);
+  const totalMs = sec * 1000;
   const step = () => {
     const k = Math.min(1, (Date.now() - startMs) / totalMs);
-    rt.fadeMultiplier = fromMult + ((toMult - fromMult) * k);
+    rt[prop] = from + (to - from) * k;
     updateChannelGain(ch, rt, true);
+    if (onStep) onStep();
     if (k >= 1) {
-      cancelFade(rt);
-      if (onComplete) onComplete();
+      cancelRamp(rt, prop);
+      if (onDone) onDone();
     }
   };
-  rt.fadeStep = step;
+  rt._ramps = rt._ramps || {};
+  rt._ramps[prop] = { step, timer: setInterval(step, Math.max(20, Math.min(100, totalMs / 40))) };
   activeFades.add(step);
-  rt.fadeTimer = setInterval(step, totalMs / 20);
+  step();
+}
+
+function cancelFade(rt) { cancelRamp(rt, 'fadeMultiplier'); }
+
+function fadeChannel(rt, ch, fromMult, toMult, durationSec, onComplete) {
+  cancelFade(rt);
+  rt.fadeMultiplier = fromMult;
+  rampFactor(rt, ch, 'fadeMultiplier', toMult, durationSec, null, onComplete);
 }
 
 // क्या ये दो गीत एक साथ नहीं बज सकते?
@@ -1377,20 +1673,32 @@ function prepareAndStartPlayerSync(ch, rt, chId, opts = {}) {
     } catch (e) {}
   }
 
-  // हर नई शुरुआत गीत के आरंभ से (Resume अलग रास्ते से होता है)
-  try { if (!opts.adopted && rt.audio.currentTime > 0) rt.audio.currentTime = 0; } catch (e) {}
+  // हर नई शुरुआत गीत के आरंभ से, या waveform पर चुनी गई जगह से (Resume अलग रास्ते से होता है)
+  const startAt = opts.adopted ? 0 : (seekPending.get(chId) || 0);
+  seekPending.delete(chId);
+  try {
+    if (!opts.adopted) {
+      if (startAt > 0) rt.audio.currentTime = startAt;
+      else if (rt.audio.currentTime > 0) rt.audio.currentTime = 0;
+    }
+  } catch (e) {}
   resetClipsForChannel(ch);
+  if (startAt > 0) ch.clips.forEach(c => { c.played = (Number(c.atSec) || 0) < startAt; });
   stopClip(rt);
+  cancelRamp(rt, 'silenceFactor');
+  rt.silenceFactor = 1; rt.silent = false; rt.silDone = new Set();
+  rt.removeOnStop = false;
+  if (ch.afterEnd) { ch.afterEnd = false; ch.afterEndSeq = 0; saveState(); }
+  selectedChId = chId;
 
   rt.duckFactor = 1.0;
   rt.crossfadeTriggered = false;
   rt.endedHandled = false;
-  (ch.silenceTimers || []).forEach(t => { t.stopDone = false; t.startDone = false; });
   rt._nextPrewarmed = false;
   rt.isPlaying = true;
   const nowPlayMs = Date.now();
   const estDurSec = rt.audio.duration || ch.duration || 0;
-  const curStartSec = 0;
+  const curStartSec = startAt;
   rt.lastSyncWallMs = nowPlayMs;
   rt.lastSyncAudioTime = curStartSec;
   rt.trackStartWallMs = nowPlayMs - Math.round(curStartSec * 1000);
@@ -1426,6 +1734,31 @@ function prepareAndStartPlayerSync(ch, rt, chId, opts = {}) {
       rt.audio.play().catch(() => {});
     });
   }
+}
+
+const seekPending = new Map(); // chId -> सेकंड (waveform पर चुनी गई शुरुआत)
+let selectedChId = null;
+
+// चुनी जगह पर पहुँचना: बज रहा/रुका हो तो तुरंत, नहीं तो अगली Play पर वहीं से
+function seekChannelTo(chId, sec) {
+  const found = findChannel(chId);
+  if (!found) return;
+  const ch = found.channel;
+  const rt = players.get(chId);
+  const dur = (rt && rt.audio.duration) || ch.duration || 0;
+  sec = Math.max(0, Math.min(dur > 0 ? Math.max(0, dur - 0.1) : sec, sec));
+  ch.clips.forEach(c => { c.played = (Number(c.atSec) || 0) < sec; });
+  if (rt && (rt.isPlaying || (rt.audio.currentTime || 0) > 0)) {
+    rt.audio.currentTime = sec;
+    rt.lastSyncWallMs = Date.now();
+    rt.lastSyncAudioTime = sec;
+    resetWallClock(rt);
+    seekPending.delete(chId);
+    if (rt.isPlaying) evalSilence(ch, rt, sec);
+  } else {
+    seekPending.set(chId, sec);
+  }
+  drawWaveform();
 }
 
 async function playChannel(chId, opts = {}) {
@@ -1520,6 +1853,8 @@ function stopChannel(chId, fadeSec = 0) {
     rt.stopping = false;
     rt.fadeMultiplier = 1;
     rt.duckFactor = 1.0;
+    cancelRamp(rt, 'silenceFactor');
+    rt.silenceFactor = 1; rt.silent = false; rt.silDone = new Set();
     if (found) updateChannelGain(found.channel, rt, true);
     if (primaryTrackId === chId) {
       const nextActive = Array.from(players.values()).find(p => p.isPlaying);
@@ -1535,6 +1870,7 @@ function stopChannel(chId, fadeSec = 0) {
     updateBackgroundKeepAlive();
     renderChannels();
     updateLeftControls();
+    if (rt.removeOnStop) removeChannelNow(chId);
   };
 
   if (fadeSec > 0 && rt.isPlaying) {
@@ -1586,7 +1922,52 @@ function endModeOfPage(page) {
 }
 
 function endModeOf(chId) {
-  return endModeOfPage(findChannel(chId)?.page);
+  const f = findChannel(chId);
+  // Yellow (auto-remove) गीत पूरा बजकर हटता है और अगला गीत चलता है
+  if (f && f.channel.autoRemove) return 'continue';
+  return endModeOfPage(f?.page);
+}
+
+// ===== Start Song After Playing End: कतार (FIFO, जिस क्रम में ON किया) =====
+// नियम: कोई भी गीत (किसी भी पेज का) अपने आप खत्म हो तो कतार का पहला गीत शुरू होता है, एक बार में सिर्फ़ एक।
+// कतार का गीत Continue/Repeat के अगले गीत से ऊपर प्राथमिकता रखता है। शुरू होते ही उसका ON बंद हो जाता है (one-shot)।
+function afterEndList(excludeId) {
+  const out = [];
+  for (const p of state.pages) for (const c of p.channels) {
+    if (c.afterEnd && c.id !== excludeId && !players.get(c.id)?.isPlaying) out.push(c);
+  }
+  return out.sort((a, b) => (a.afterEndSeq || 0) - (b.afterEndSeq || 0));
+}
+function takeAfterEnd(excludeId) { return afterEndList(excludeId)[0] || null; }
+function toggleAfterEnd(ch) {
+  ch.afterEnd = !ch.afterEnd;
+  ch.afterEndSeq = ch.afterEnd ? ++afterEndSeq : 0;
+  saveState();
+  scheduleChains();
+  showToast(ch.afterEnd ? t('tQueued') : t('tQueueOff'));
+}
+
+// Yellow गीत: पूरा बजने के बाद हटाना
+function removeChannelNow(chId) {
+  const found = findChannel(chId);
+  if (!found) return;
+  const rt = players.get(chId);
+  if (rt) {
+    rt.removeOnStop = false;
+    try { stopChannel(chId, 0); } catch (e) {}
+    try { rt.audio.release && rt.audio.release(); } catch (e) {}
+    players.delete(chId);
+  }
+  const { page, channel } = found;
+  page.channels = page.channels.filter(c => c.id !== chId);
+  deleteAudioBlob(channel.fileId);
+  (channel.clips || []).forEach(c => deleteAudioBlob(c.fileId));
+  if (primaryTrackId === chId) primaryTrackId = null;
+  if (typeof selectedChId !== 'undefined' && selectedChId === chId) selectedChId = null;
+  saveState();
+  renderChannels();
+  updateLeftControls();
+  scheduleChains();
 }
 
 // क्रम में अगला गीत (बिना कुछ बदले)
@@ -1594,7 +1975,7 @@ function pickNext(currentChId, played, planned = null) {
   const found = findChannel(currentChId);
   if (!found) return null;
   const { page } = found;
-  const ok = c => !c.onlyAtTime && !c.startTime && c.id !== currentChId;
+  const ok = c => !c.onlyAtTime && !(c.timer && c.timer.armed && c.timer.action === 'start') && c.id !== currentChId;
   const random = list => {
     if (!list.length) return null;
     return list.find(c => c.id === planned) || list[Math.floor(Math.random() * list.length)];
@@ -1622,10 +2003,10 @@ function pickNext(currentChId, played, planned = null) {
 }
 
 function showPageOf(fromChId, page) {
-  if (state.activePageId === page.id) return;
+  if (findChannel(fromChId)?.page.id === page.id) return;
   page.channels.forEach(c => shufflePlayedSet.delete(c.id));
   state.activePageId = page.id;
-  pagePlayedSeconds = Number(page.playedSeconds || 0);
+  pagePlayedSeconds = 0;
   saveState();
   renderPages();
   renderChannels();
@@ -1639,6 +2020,15 @@ function getNextChannelInSequence(currentChId, peekOnly = false) {
 }
 
 function handleTrackEnded(chId, adoptedChId = null) {
+  const f0 = findChannel(chId);
+  const rt0 = players.get(chId);
+  const auto = !!(f0 && f0.channel.autoRemove);
+  const viaStop = !!(rt0 && (rt0.stopping || (rt0.endedHandled && !adoptedChId)));
+  handleTrackEndedCore(chId, adoptedChId);
+  if (auto && !viaStop && adoptedChId !== chId) removeChannelNow(chId);
+}
+
+function handleTrackEndedCore(chId, adoptedChId = null) {
   const found = findChannel(chId);
   const rt = players.get(chId);
   if (adoptedChId) {
@@ -1674,28 +2064,10 @@ function handleTrackEnded(chId, adoptedChId = null) {
     found.channel.clips.forEach(c => c.played = false);
   }
 
-  // Start-after-end has priority over ordinary Continue/Repeat transitions.
-  const autoStart = state.pages.flatMap(p => p.channels.map(c => ({ page:p, ch:c })))
-    .find(x => x.ch.id !== chId && x.ch.startAfterEnd && !players.get(x.ch.id)?.isPlaying);
-
-  if (found?.channel?.removeAfterPlay) {
-    const ownerPage = found.page;
-    const oldIndex = ownerPage.channels.findIndex(c => c.id === chId);
-    const next = getNextChannelInSequence(chId) || ownerPage.channels[oldIndex + 1] || null;
-    ownerPage.channels = ownerPage.channels.filter(c => c.id !== chId);
-    deleteAudioBlob(found.channel.fileId).catch(() => {});
-    (found.channel.clips || []).forEach(c => deleteAudioBlob(c.fileId).catch(() => {}));
-    rt?.audio?.release?.();
-    players.delete(chId);
-    const target = autoStart || (next ? { page:findChannel(next.id)?.page, ch:next } : null);
-    saveState(); renderPages(); renderChannels(); updateLeftControls();
-    if (target?.ch) { if(target.page) showPageOf(chId,target.page); playChannel(target.ch.id,{manual:false}); }
-    return;
-  }
-
-  if (autoStart) {
-    showPageOf(chId, autoStart.page);
-    playChannel(autoStart.ch.id, { manual: false });
+  // कतार वाला गीत सबसे पहले
+  const queued = takeAfterEnd(chId);
+  if (queued) {
+    playChannel(queued.id, { manual: false });
     return;
   }
 
@@ -1752,35 +2124,16 @@ function duckTarget() {
   return keep * keep;
 }
 
-function cancelDuckRamp(rt) {
-  if (!rt.duckStep) return;
-  clearInterval(rt.duckTimer);
-  activeFades.delete(rt.duckStep);
-  rt.duckStep = null;
-}
+function cancelDuckRamp(rt) { cancelRamp(rt, 'duckFactor'); }
 
 // Fader को धीरे-धीरे नीचे/ऊपर ले जाना
 function rampDuck(ch, rt, target, ms = 600) {
-  cancelDuckRamp(rt);
-  const from = rt.duckFactor ?? 1;
-  const startMs = Date.now();
-  const step = () => {
-    const k = document.hidden ? 1 : Math.min(1, (Date.now() - startMs) / ms);
-    rt.duckFactor = from + (target - from) * k;
-    updateChannelGain(ch, rt, true);
-    paintStripFader(ch.id);
-    if (k >= 1) cancelDuckRamp(rt);
-  };
-  rt.duckStep = step;
-  activeFades.add(step);
-  rt.duckTimer = setInterval(step, 30);
-  step();
+  rampFactor(rt, ch, 'duckFactor', target, ms / 1000, () => paintStripFader(ch.id));
 }
 
 // Clip को तुरंत बंद करके Fader सामान्य करना
 function stopClip(rt) {
   cancelDuckRamp(rt);
-  rt.clipEndAt = 0; rt.restoreClipPlayback = null;
   if (rt.activeClipAudio) {
     rt.activeClipAudio.pause();
     rt.activeClipAudio.release?.();
@@ -1829,11 +2182,9 @@ async function triggerClipForChannel(ch, rt, clipObj) {
   rampDuck(ch, rt, duckTarget());
 
   const restoreMainSongVolume = () => {
-    rt.clipEndAt = 0; rt.restoreClipPlayback = null;
     URL.revokeObjectURL(clipUrl);
     clipAudio.release?.();
     if (rt.activeClipAudio !== clipAudio) return;
-    rt.clipEndAt = 0; rt.restoreClipPlayback = null;
     rt.activeClipAudio = null;
     rt.activeClipObj = null;
     rampDuck(ch, rt, 1);
@@ -1841,51 +2192,11 @@ async function triggerClipForChannel(ch, rt, clipObj) {
 
   clipAudio.onended = restoreMainSongVolume;
   clipAudio.onerror = restoreMainSongVolume;
-  const clipMinutes = Number(clipObj.durationMin || 0);
-  if (clipMinutes > 0) {
-    rt.clipEndAt = Date.now() + clipMinutes * 60000;
-    rt.restoreClipPlayback = restoreMainSongVolume;
-  }
 
   try {
     await clipAudio.play();
   } catch (e) {
     restoreMainSongVolume();
-  }
-}
-
-// ==================== SILENCE INTERVAL ENGINE ====================
-function checkSilenceTimers(nowMs = Date.now()) {
-  for (const page of state.pages) {
-    for (const ch of page.channels || []) {
-      const rt = players.get(ch.id);
-      if (!rt || !rt.isPlaying || !ch.silenceTimersActive || !Array.isArray(ch.silenceTimers)) continue;
-      const elapsedMin = (rt.audio.currentTime || 0) / 60;
-      ch.silenceTimers.forEach(timer => {
-        const stopAt = Number(timer.stopMin);
-        const startAt = Number(timer.startMin);
-        if (!timer.stopDone && stopAt > 0 && elapsedMin >= stopAt) {
-          timer.stopDone = true;
-          fadeChannel(rt, ch, rt.fadeMultiplier ?? 1, 0, state.settings.fadeSec);
-        }
-        if (!timer.startDone && startAt > stopAt && elapsedMin >= startAt) {
-          timer.startDone = true;
-          fadeChannel(rt, ch, rt.fadeMultiplier ?? 0, 1, state.settings.fadeSec);
-        }
-      });
-    }
-  }
-}
-
-function checkClipTimers(nowMs = Date.now()) {
-  for (const rt of players.values()) {
-    if (rt.activeClipAudio && rt.clipEndAt && nowMs >= rt.clipEndAt) {
-      const a = rt.activeClipAudio;
-      rt.clipEndAt = 0;
-      a.pause();
-      try { a.currentTime = 0; } catch(e) {}
-      if (rt.restoreClipPlayback) rt.restoreClipPlayback();
-    }
   }
 }
 
@@ -1936,6 +2247,34 @@ function syncPlayingTrackWithWallClock(rt, ch, nowMs = Date.now()) {
   return cur;
 }
 
+// Silence Timer: गीत के चलने के समय (position) पर आधारित; wall-clock पर नहीं।
+function evalSilence(ch, rt, cur) {
+  const list = ch.silences;
+  if (!list || !list.length) {
+    if (rt.silent) { rt.silent = false; rampFactor(rt, ch, 'silenceFactor', 1, state.settings.fadeSec); }
+    return;
+  }
+  let silent = false;
+  rt.silDone = rt.silDone || new Set();
+  for (const sl of list) {
+    if (cur >= sl.stopSec && cur < sl.startSec) silent = true;
+    if (cur >= sl.startSec) rt.silDone.add(sl.id); else rt.silDone.delete(sl.id);
+  }
+  if (silent !== !!rt.silent) {
+    rt.silent = silent;
+    rampFactor(rt, ch, 'silenceFactor', silent ? 0 : 1, state.settings.fadeSec);
+  }
+}
+function pendingSilences(ch) {
+  const n = (ch.silences || []).length;
+  const rt = players.get(ch.id);
+  if (!rt || !rt.silDone) return n;
+  return (ch.silences || []).filter(sl => !rt.silDone.has(sl.id)).length;
+}
+function pendingClipSongs(ch) {
+  return (ch.clips || []).filter(c => !c.played).length;
+}
+
 function checkActiveTracksCompletion(nowMs = Date.now()) {
   let count = 0;
   for (const [chId, rt] of players.entries()) {
@@ -1946,6 +2285,7 @@ function checkActiveTracksCompletion(nowMs = Date.now()) {
     const ch = found.channel;
     const cur = syncPlayingTrackWithWallClock(rt, ch, nowMs);
     const dur = rt.audio.duration || ch.duration || 0;
+    evalSilence(ch, rt, cur);
 
     if (chId === primaryTrackId && nowMs - lastLockscreenSyncMs >= 1000) {
       lastLockscreenSyncMs = nowMs;
@@ -1979,7 +2319,7 @@ function checkActiveTracksCompletion(nowMs = Date.now()) {
 
     if (rt.stopping) {
       // crossfade में पिछला गीत अपने अंत पर पहुँच गया हो तो उसे बंद करें
-      if (!rt.fadeStep && dur > 0 && (cur >= dur - 0.12 || rt.audio.ended)) stopChannel(chId, 0);
+      if (!(rt._ramps && rt._ramps.fadeMultiplier) && dur > 0 && (cur >= dur - 0.12 || rt.audio.ended)) stopChannel(chId, 0);
       continue;
     }
 
@@ -1989,14 +2329,16 @@ function checkActiveTracksCompletion(nowMs = Date.now()) {
       continue;
     }
 
-    if (endModeOf(chId) === 'continue' && !rt.crossfadeTriggered && dur > 0) {
+    if (endModeOf(chId) === 'continue' && !rt.crossfadeTriggered && dur > 0 &&
+        (!rt.audio.isNative || state.settings.crossfadeSec > 0)) {
       const cf = Math.min(state.settings.crossfadeSec, dur / 3);
       const triggerBefore = cf > 0 ? cf : 0.3;
       if (dur - cur <= triggerBefore && dur - cur > 0.15) {
-        const nextCh = getNextChannelInSequence(chId);
+        const nextCh = takeAfterEnd(chId) || getNextChannelInSequence(chId);
         if (nextCh) {
           rt.crossfadeTriggered = true;
           rt.stopping = true;
+          rt.removeOnStop = !!ch.autoRemove;
           if (rt.audio.isNative) nativeEngine.unlink(rt.audio.pid);
           stopClip(rt);
           playChannel(nextCh.id, { isCrossfade: true, fromId: chId, fadeSec: cf });
@@ -2024,50 +2366,118 @@ function checkActiveTracksCompletion(nowMs = Date.now()) {
 setInterval(() => {
   const nowMs = Date.now();
   const activeCount = checkActiveTracksCompletion(nowMs);
-  checkSilenceTimers(nowMs);
-  checkClipTimers(nowMs);
-  const activeOnVisiblePage = Array.from(players.values()).some(rt => rt.isPlaying && findChannel(rt.chId)?.page.id === getActivePage().id);
-  if (activeOnVisiblePage) {
-    pagePlayedSeconds += 0.1;
-    getActivePage().playedSeconds = pagePlayedSeconds;
-    updatePageTotalTimerDisplay();
+  if (activeCount > 0) {
   }
   drawWaveform();
 }, 100);
 
 // ==================== SCHEDULED TIMERS LOOP (Every 1.5s) ====================
-async function checkScheduledTimers() {
-  let changed = false;
-  const fire = async (obj, scope) => {
-    const cfg = obj.timerConfig;
-    if (!cfg || !cfg.dueAt || Date.now() < cfg.dueAt) return;
-    obj.timerConfig = null;
-    changed = true;
-    if (cfg.action === 'start') {
-      await ensureAudioContext();
-      if (scope === 'page') {
-        state.activePageId = obj.id;
-        pagePlayedSeconds = Number(obj.playedSeconds || 0);
-        const first = (obj.channels || []).find(c => !c.onlyAtTime);
-        renderPages(); renderChannels();
-        if (first) playChannel(first.id, { manual:false });
-      } else {
-        const owner = findChannel(obj.id)?.page;
-        if (owner) { state.activePageId = owner.id; pagePlayedSeconds = Number(owner.playedSeconds || 0); renderPages(); renderChannels(); }
-        playChannel(obj.id, { manual:false });
-      }
-    } else if (scope === 'page') {
-      (obj.channels || []).forEach(c => stopChannel(c.id, state.settings.fadeSec));
-    } else stopChannel(obj.id, state.settings.fadeSec);
-  };
-  for (const page of state.pages) {
-    await fire(page, 'page');
-    for (const ch of page.channels || []) await fire(ch, 'channel');
-  }
-  if (changed) { saveState(); renderPages(); renderChannels(); }
+// ===== Page / Song Timer: playback-elapsed =====
+// 'Stop playback' timer सिर्फ़ तब घटता है जब उस पेज/गीत में असल में आवाज़ चल रही हो (pause/stop में रुक जाता है, resume पर वहीं से)।
+// 'Start playback' timer तब तक घटता है जब तक वह लगा हुआ है (कुछ बज ही नहीं रहा होता, इसलिए app-time)।
+let lastTimerMs = 0;
+let lastTimerSave = 0;
+let lastIndMs = 0;
+
+function fmtHMS(sec) {
+  sec = Math.max(0, Math.floor(isFinite(sec) ? sec : 0));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60;
+  return `${pad2(h)}:${pad2(m)}:${pad2(x)}`;
 }
 
-setInterval(checkScheduledTimers, 500);
+function startTimerOn(obj, totalSec, action) {
+  if (!(totalSec > 0)) { obj.timer = null; return false; }
+  obj.timer = { total: totalSec, remain: totalSec, action, armed: true };
+  return true;
+}
+
+function eligibleFirst(page) {
+  return page.channels.find(c => !c.onlyAtTime && !(c.timer && c.timer.armed && c.timer.action === 'start'));
+}
+
+function checkScheduledTimers() {
+  const now = Date.now();
+  const dtRaw = lastTimerMs ? Math.max(0, (now - lastTimerMs) / 1000) : 0;
+  lastTimerMs = now;
+  const dt = Math.min(dtRaw, 5);
+  const fired = [];
+
+  for (const page of state.pages) {
+    const pagePlaying = page.channels.some(c => players.get(c.id)?.isPlaying);
+    if (pagePlaying) page.playedSec = (page.playedSec || 0) + dt;
+    const pt = page.timer;
+    if (pt && pt.armed) {
+      pt.remain -= pt.action === 'stop' ? (pagePlaying ? dt : 0) : dtRaw;
+      if (pt.remain <= 0) fired.push({ kind: 'page', page });
+    }
+    for (const ch of page.channels) {
+      const ct = ch.timer;
+      if (!ct || !ct.armed) continue;
+      const playing = !!players.get(ch.id)?.isPlaying;
+      ct.remain -= ct.action === 'stop' ? (playing ? dt : 0) : dtRaw;
+      if (ct.remain <= 0) fired.push({ kind: 'song', page, ch });
+    }
+  }
+
+  for (const f of fired) {
+    if (f.kind === 'page') {
+      const action = f.page.timer.action;
+      f.page.timer = null;
+      if (action === 'stop') {
+        f.page.channels.forEach(c => stopChannel(c.id, state.settings.fadeSec));
+      } else {
+        const first = eligibleFirst(f.page);
+        if (first) playChannel(first.id, { manual: false });
+      }
+    } else {
+      const action = f.ch.timer.action;
+      f.ch.timer = null;
+      if (action === 'stop') {
+        stopChannel(f.ch.id, state.settings.fadeSec);
+        if (endModeOf(f.ch.id) === 'continue') {
+          const nxt = getNextChannelInSequence(f.ch.id);
+          if (nxt) playChannel(nxt.id, { manual: false });
+        }
+      } else {
+        playChannel(f.ch.id, { manual: false });
+      }
+    }
+  }
+
+  if (fired.length) {
+    saveState();
+    renderPages();
+    renderChannels();
+    lastTimerSave = now;
+  } else if (now - lastTimerSave > 5000) {
+    lastTimerSave = now;
+    try { localStorage.setItem('csb_state_v12', JSON.stringify(state)); } catch (e) {}
+  }
+  if (now - lastIndMs >= 900) {
+    lastIndMs = now;
+    updateTimerIndicators();
+    updatePageIndicators();
+    updatePageTotalTimerDisplay();
+  }
+}
+
+function updateTimerIndicators() {
+  document.querySelectorAll('[data-tm]').forEach(el => {
+    const [kind, id] = el.dataset.tm.split(':');
+    const obj = kind === 'page' ? state.pages.find(p => p.id === id) : findChannel(id)?.channel;
+    if (obj && obj.timer && obj.timer.armed) el.textContent = '⏱ ' + fmtHMS(obj.timer.remain);
+  });
+}
+
+function updatePageIndicators() {
+  document.querySelectorAll('.page-tab[data-page-id]').forEach(el => {
+    const p = state.pages.find(x => x.id === el.dataset.pageId);
+    const on = !!p && p.channels.some(c => players.get(c.id)?.isPlaying);
+    el.classList.toggle('has-playing', on);
+  });
+}
+
+setInterval(checkScheduledTimers, 250);
 function upgradePlayersToWebAudioIfRunning() {
   if (!needsWebAudio() || document.hidden || !audioCtx || audioCtx.state !== 'running') return;
   for (const [chId, rt] of players.entries()) {
@@ -2078,7 +2488,7 @@ function upgradePlayersToWebAudioIfRunning() {
         const found = findChannel(chId);
         const ch = found?.channel;
         const base = ch ? (ch.muted ? 0 : (ch.volume / 100)) : 1;
-        chGain.gain.value = base * (rt.duckFactor ?? 1) * (rt.fadeMultiplier ?? 1);
+        chGain.gain.value = base * (rt.duckFactor ?? 1) * (rt.fadeMultiplier ?? 1) * (rt.silenceFactor ?? 1);
         source.connect(chGain);
         chGain.connect(bassFilter);
         rt.source = source;
@@ -2112,14 +2522,17 @@ window.nativeTick = function () {
   }
   Array.from(activeFades).forEach(step => step());
   checkActiveTracksCompletion(Date.now());
-  checkSilenceTimers(Date.now());
-  checkClipTimers(Date.now());
   checkScheduledTimers();
 };
 
 // ==================== WAVEFORM DRAWING & SEEKING ====================
 const wfCanvas = document.getElementById('waveformCanvas');
 const wfCtx = wfCanvas.getContext('2d');
+
+function waveTargetId() {
+  if (selectedChId && findChannel(selectedChId)) return selectedChId;
+  return primaryTrackId && findChannel(primaryTrackId) ? primaryTrackId : null;
+}
 
 function drawWaveform() {
   const rect = wfCanvas.getBoundingClientRect();
@@ -2131,20 +2544,22 @@ function drawWaveform() {
   const h = wfCanvas.height;
   wfCtx.clearRect(0, 0, w, h);
 
-  const rt = primaryTrackId ? players.get(primaryTrackId) : null;
-  const found = primaryTrackId ? findChannel(primaryTrackId) : null;
-
+  const id = waveTargetId();
+  const found = id ? findChannel(id) : null;
   if (!found) {
-    document.getElementById('wfElapsed').textContent = '00:00:00';
-    document.getElementById('wfRemaining').textContent = '-00:00:00';
-    document.getElementById('wfTitle').textContent = tr('noSong');
+    document.getElementById('wfElapsed').textContent = formatTime(0);
+    document.getElementById('wfRemaining').textContent = '-' + formatTime(0);
+    document.getElementById('wfTitle').textContent = t('noSong');
     return;
   }
 
   const ch = found.channel;
-  const cur = rt ? (rt.audio.currentTime || 0) : 0;
-  const dur = (rt && rt.audio.duration) || ch.duration || 1;
-  const progress = Math.min(1, Math.max(0, cur / dur));
+  const rt = players.get(id);
+  const dur = (rt && rt.audio.duration) || ch.duration || 0;
+  const pend = seekPending.get(id);
+  const playing = !!(rt && rt.isPlaying);
+  const cur = (pend !== undefined && !playing) ? pend : (rt ? (rt.audio.currentTime || 0) : 0);
+  const progress = dur > 0 ? Math.min(1, Math.max(0, cur / dur)) : 0;
 
   document.getElementById('wfElapsed').textContent = formatTime(cur);
   document.getElementById('wfRemaining').textContent = '-' + formatTime(Math.max(0, dur - cur));
@@ -2165,29 +2580,41 @@ function drawWaveform() {
     wfCtx.fillStyle = '#f5b400';
     wfCtx.fillRect(0, h / 2 - 4, w * progress, 8);
   }
+  // स्थिति-चिह्न (marker): चुनी हुई/चल रही जगह
+  const mx = Math.round(progress * w);
+  wfCtx.fillStyle = '#ffffff';
+  wfCtx.fillRect(Math.max(0, Math.min(w - 2, mx - 1)), 0, 2, h);
+  wfCtx.beginPath();
+  wfCtx.moveTo(mx - 5, 0); wfCtx.lineTo(mx + 5, 0); wfCtx.lineTo(mx, 7);
+  wfCtx.closePath();
+  wfCtx.fill();
 }
 
-document.getElementById('waveformWrap').addEventListener('click', async (e) => {
-  if (!primaryTrackId) return;
-  const found = findChannel(primaryTrackId);
-  if (!found) return;
-  const rect = e.currentTarget.getBoundingClientRect();
-  const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-  const dur = found.channel.duration || players.get(primaryTrackId)?.audio.duration || 0;
-  if (!dur) return;
-  let rt = players.get(primaryTrackId);
-  if (!rt) rt = await createOrGetPlayer(found.channel);
-  if (!rt) return;
-  const targetSec = ratio * dur;
-  if (!rt.isPlaying) {
-    await playChannel(primaryTrackId, { manual:true });
-    rt = players.get(primaryTrackId);
-  }
-  if (!rt) return;
-  rt.audio.currentTime = targetSec;
-  found.channel.clips.forEach(c => { c.played = (Number(c.atSec) || 0) < targetSec; });
-  drawWaveform();
-});
+// Waveform पर click / tap / drag से seek (mouse और touch दोनों)
+(function () {
+  const wrap = document.getElementById('waveformWrap');
+  let down = false;
+  const seekFrom = (e) => {
+    const id = waveTargetId();
+    if (!id) return;
+    const f = findChannel(id);
+    const rt = players.get(id);
+    const dur = (rt && rt.audio.duration) || f.channel.duration || 0;
+    if (!dur) return;
+    const r = wrap.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    seekChannelTo(id, ratio * dur);
+  };
+  wrap.addEventListener('pointerdown', (e) => {
+    down = true;
+    try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
+    seekFrom(e);
+  });
+  wrap.addEventListener('pointermove', (e) => { if (down) seekFrom(e); });
+  const up = () => { down = false; };
+  wrap.addEventListener('pointerup', up);
+  wrap.addEventListener('pointercancel', up);
+})();
 
 // ==================== MEDIA SESSION & LOCKSCREEN SYNC ====================
 function seekPrimaryTrackToMs(posMs) {
@@ -2274,23 +2701,23 @@ function applyTheme() {
 function updateLeftControls() {
   const playingList = Array.from(players.values()).filter(p => p.isPlaying);
   const npBox = document.getElementById('nowPlayingBox');
-  npBox.textContent = playingList.length > 0 ? tr('playing') : '';
+  npBox.textContent = playingList.length > 0 ? t('playing') : '';
 
   const playMainBtn = document.getElementById('btnPlayPauseAll');
   playMainBtn.textContent = playingList.length > 0 ? '⏸' : '▶';
 
   const btnMp = document.getElementById('btnMultiplay');
-  btnMp.textContent = state.multiplay ? tr('multiOn') : tr('multiplay');
+  btnMp.textContent = state.multiplay ? t('multiOn') : t('multiplay');
   btnMp.classList.toggle('active', state.multiplay);
 
   const btnSh = document.getElementById('btnShuffle');
-  btnSh.textContent = state.shuffle ? tr('shuffleOn') : tr('shuffle');
+  btnSh.textContent = state.shuffle ? t('shufOn') : t('shuffle');
   btnSh.classList.toggle('active', state.shuffle);
 
-  const endLabels = { stop: '⏹ '+tr('stop'), repeat: '🔁 '+tr('repeat'), continue: '⏭ '+tr('continue') };
+  const endLabels = { stop: t('endStop'), repeat: t('endRepeat'), continue: t('endContinue') };
   document.getElementById('btnEndMode').textContent = endLabels[endModeOfPage(getActivePage())];
 
-  const pageShort = { stop: tr('pageStop'), continue: tr('pageCont'), multiple: tr('pageMulti') };
+  const pageShort = { stop: t('pmStop'), continue: t('pmCont'), multiple: t('pmMulti') };
   document.getElementById('btnPageMode').textContent = pageShort[state.pageMode];
 
   const mSlider = document.getElementById('masterSlider');
@@ -2299,13 +2726,13 @@ function updateLeftControls() {
   document.getElementById('masterVal').textContent = state.masterVol + '%';
 
   updatePageTotalTimerDisplay();
+  updatePageIndicators();
 }
 
 function updatePageTotalTimerDisplay() {
   const page = getActivePage();
-  pagePlayedSeconds = Number(page.playedSeconds ?? pagePlayedSeconds ?? 0);
   const totalSec = page.channels.reduce((acc, c) => acc + (c.duration || 0), 0);
-  document.getElementById('btnPageTimer').textContent = `🕒 ${formatTime(pagePlayedSeconds)} / ${formatTime(totalSec)}`;
+  document.getElementById('btnPageTimer').textContent = `🕒 ${formatTime(page.playedSec || 0)} / ${formatTime(totalSec)}`;
 }
 
 // Drag & Drop support for Page Tabs
@@ -2320,22 +2747,17 @@ function reorderPages(fromIdx, toIdx) {
   renderPages();
 }
 
-function localizedPageName(page) {
-  const match = String(page?.name || '').match(/^Page (\d+)$/i);
-  return match ? `${tr('page')} ${match[1]}` : page.name;
-}
-
 function renderPages() {
   const bar = document.getElementById('pageBar');
   bar.innerHTML = '';
   state.pages.forEach((p, idx) => {
     const btn = document.createElement('button');
-    const pageIsPlaying = Array.from(players.values()).some(rt => rt.isPlaying && findChannel(rt.chId)?.page.id === p.id);
-    btn.className = 'page-tab' + (p.id === state.activePageId ? ' active' : '') + (pageIsPlaying ? ' page-playing' : '');
+    btn.className = 'page-tab' + (p.id === state.activePageId ? ' active' : '');
     btn.dataset.pageIdx = idx;
-    const hasTimer = (p.startTime || p.stopTime || p.timerConfig) ? ' ⏰' : '';
+    btn.dataset.pageId = p.id;
     const modeIcon = { stop: '⏹', repeat: '🔁', continue: '⏭' }[endModeOfPage(p)];
-    btn.textContent = `⠿ ${localizedPageName(p)} ${modeIcon}${hasTimer}${pageIsPlaying ? ' 🔊' : ''}`;
+    const tmHtml = (p.timer && p.timer.armed) ? ` <span class="tm-ind" data-tm="page:${p.id}">⏱ ${fmtHMS(p.timer.remain)}</span>` : '';
+    btn.innerHTML = `<span class="pg-play">▶</span> ⠿ ${escHtml(p.name)} ${modeIcon}${tmHtml}`;
 
     btn.draggable = true;
     btn.ondragstart = (e) => {
@@ -2390,7 +2812,7 @@ function renderPages() {
         openPageSettingsModal(p);
       } else {
         state.activePageId = p.id;
-        pagePlayedSeconds = Number(p.playedSeconds || 0);
+        pagePlayedSeconds = 0;
         saveState();
         renderPages();
         renderChannels();
@@ -2402,13 +2824,12 @@ function renderPages() {
 
   const addPageBtn = document.createElement('button');
   addPageBtn.className = 'page-tab';
-  addPageBtn.textContent = '+ '+tr('addPage');
+  addPageBtn.textContent = '+ ' + t('page');
   addPageBtn.onclick = () => {
     const newNum = state.pages.length + 1;
-    const newPage = { id: 'page_' + Date.now(), name: `Page ${newNum}`, startTime: '', stopTime: '', playedSeconds: 0, timerConfig: null, channels: [] };
+    const newPage = { id: 'page_' + Date.now(), name: `Page ${newNum}`, playedSec: 0, timer: null, channels: [] };
     state.pages.push(newPage);
     state.activePageId = newPage.id;
-    pagePlayedSeconds = 0;
     saveState();
     renderPages();
     renderChannels();
@@ -2416,6 +2837,7 @@ function renderPages() {
   bar.appendChild(addPageBtn);
   // पेज बदलते ही नीचे का End बटन उस पेज का mode दिखाए
   updateLeftControls();
+  updatePageIndicators();
 }
 
 
@@ -2509,6 +2931,10 @@ function startStripDrag(e, strip, handle) {
   frame = requestAnimationFrame(tick);
 }
 
+function markSelectedStrip() {
+  document.querySelectorAll('.channel-strip').forEach(el => el.classList.toggle('selected', el.dataset.chId === selectedChId));
+}
+
 function renderChannels() {
   // drag के बीच सूची दोबारा न बने
   if (dragActive) { renderPending = true; return; }
@@ -2525,35 +2951,47 @@ function renderChannels() {
     cumulativeSec += (ch.duration || 0);
 
     const strip = document.createElement('div');
-    strip.className = 'channel-strip' + (isPlaying ? ' playing' : '') + (primaryTrackId === ch.id ? ' selected-track' : '');
+    strip.className = 'channel-strip' + (isPlaying ? ' playing' : '') + (selectedChId === ch.id ? ' selected' : '');
     strip.dataset.idx = idx;
     strip.dataset.chId = ch.id;
 
-    // 1. Clips pill button (top, matching screenshot)
+    // 1. Clip बटन + बाकी बचे Songs/Silence timers की गिनती (सब पूरे होते ही गायब)
     const clipsBtn = document.createElement('button');
-    clipsBtn.className = 'ch-pill' + (ch.clipsActive ? ' active' : '');
-    clipsBtn.textContent = `🎵 ${tr('songs')} (${ch.clips ? ch.clips.length : 0})`;
+    clipsBtn.className = 'ch-pill' + ((ch.clipsActive || (ch.silences && ch.silences.length)) ? ' active' : '');
+    clipsBtn.textContent = '🎙 ' + t('clipTitle');
+    const pend = pendingClipSongs(ch) + pendingSilences(ch);
+    if (pend > 0 && ((ch.clips && ch.clips.length) || (ch.silences && ch.silences.length))) {
+      const bd = document.createElement('span');
+      bd.className = 'cnt-badge';
+      bd.textContent = pend;
+      clipsBtn.appendChild(bd);
+    }
     clipsBtn.onclick = () => openClipsModal(ch);
 
-    // Compact mute and remove-after-play round controls
-    const actionDots = document.createElement('div');
-    actionDots.className = 'ch-action-dots';
+    // 2. दो छोटे गोल बटन: Mute (सिर्फ़ icon) और Green/Yellow
+    const miniRow = document.createElement('div');
+    miniRow.className = 'mini-row';
     const muteBtn = document.createElement('button');
-    muteBtn.className = 'tiny-round' + (ch.muted ? ' mute-on' : '');
+    muteBtn.className = 'round-btn' + (ch.muted ? ' muted-btn' : '');
     muteBtn.textContent = ch.muted ? '🔇' : '🔊';
-    muteBtn.title = tr('muteToggle');
+    muteBtn.title = t('mute');
     muteBtn.onclick = () => {
       ch.muted = !ch.muted;
       const live = players.get(ch.id);
       if (live) updateChannelGain(ch, live, true);
-      saveState(); renderChannels();
+      saveState();
+      renderChannels();
     };
-    const skipBtn = document.createElement('button');
-    skipBtn.className = 'tiny-round ' + (ch.removeAfterPlay ? 'skip-on' : 'skip-off');
-    skipBtn.textContent = '↓';
-    skipBtn.title = tr('skipRemove');
-    skipBtn.onclick = () => { ch.removeAfterPlay = !ch.removeAfterPlay; saveState(); renderChannels(); };
-    actionDots.append(muteBtn, skipBtn);
+    const modeBtn = document.createElement('button');
+    modeBtn.className = 'round-btn ' + (ch.autoRemove ? 'mode-yellow' : 'mode-green');
+    modeBtn.title = ch.autoRemove ? t('autoTip') : t('keepTip');
+    modeBtn.onclick = () => {
+      ch.autoRemove = !ch.autoRemove;
+      saveState();
+      scheduleChains();
+      renderChannels();
+    };
+    miniRow.append(muteBtn, modeBtn);
 
     // 3. Play/Pause circle button
     const playBtn = document.createElement('button');
@@ -2579,14 +3017,6 @@ function renderChannels() {
     const volTxt = document.createElement('div');
     volTxt.className = 'ch-vol-txt';
     volTxt.textContent = `${fader.value}%`;
-    fader.ondblclick = (e) => {
-      e.preventDefault();
-      primaryTrackId = ch.id;
-      document.querySelectorAll('.channel-strip').forEach(el => el.classList.toggle('selected-track', el.dataset.chId === ch.id));
-      drawWaveform();
-      const live = players.get(ch.id);
-      if (live) updateMediaSession(ch, live);
-    };
     fader.oninput = (e) => {
       const live = players.get(ch.id);
       const duck = live?.duckFactor ?? 1;
@@ -2598,11 +3028,22 @@ function renderChannels() {
       saveState();
     };
     faderWrap.append(sliderBox, volTxt);
+    faderWrap.title = t('selTip');
+    // Double-click / double-tap: गीत चुनें और उसका waveform दिखाएँ
+    const selectThis = () => { selectedChId = ch.id; markSelectedStrip(); drawWaveform(); };
+    faderWrap.addEventListener('dblclick', selectThis);
+    let lastTap = 0, lx = 0, ly = 0;
+    faderWrap.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'mouse') return;
+      const now = Date.now();
+      if (now - lastTap < 350 && Math.hypot(e.clientX - lx, e.clientY - ly) < 30) { selectThis(); lastTap = 0; }
+      else { lastTap = now; lx = e.clientX; ly = e.clientY; }
+    });
 
     // 5. Track Name, Duration / Cumulative Time, Whole-Card Drag Handle
     const nameBtn = document.createElement('div');
     nameBtn.className = 'ch-name-btn';
-    nameBtn.textContent = ch.name + ((ch.startTime || ch.stopTime || ch.timerConfig) ? ' ⏰' : '');
+    nameBtn.textContent = ch.name;
     nameBtn.title = ch.name;
     nameBtn.onclick = () => openChannelModal(ch);
 
@@ -2611,15 +3052,28 @@ function renderChannels() {
     const ownStr = formatTime(ch.duration || 0);
     timeRow.textContent = idx === 0 ? ownStr : `${ownStr}/${formatTime(cumulativeSec)}`;
 
+    const flags = document.createElement('div');
+    flags.className = 'ch-flags';
+    if (ch.timer && ch.timer.armed) {
+      const sp = document.createElement('span');
+      sp.className = 'tm-ind';
+      sp.dataset.tm = 'song:' + ch.id;
+      sp.textContent = '⏱ ' + fmtHMS(ch.timer.remain);
+      flags.appendChild(sp);
+    }
+    if (ch.afterEnd) flags.appendChild(document.createTextNode(' ⏭'));
+
     const dragHandle = document.createElement('div');
     dragHandle.className = 'ch-drag-handle';
     dragHandle.textContent = '⋮⋮⋮';
-    dragHandle.title = tr('dragSong');
+    dragHandle.title = t('dragTip');
 
     dragHandle.addEventListener('pointerdown', (e) => startStripDrag(e, strip, dragHandle));
     dragHandle.addEventListener('contextmenu', (e) => e.preventDefault());
 
-    strip.append(clipsBtn, actionDots, playBtn, faderWrap, nameBtn, timeRow, dragHandle);
+    strip.append(clipsBtn, miniRow, playBtn, faderWrap, nameBtn);
+    if (flags.childNodes.length) strip.append(flags);
+    strip.append(timeRow, dragHandle);
     container.appendChild(strip);
 
     // Measure available height between Play button and % readout so the volume line spans between them
@@ -2633,27 +3087,76 @@ function renderChannels() {
 
   const addCard = document.createElement('div');
   addCard.className = 'add-channel-card';
-  addCard.innerHTML = `<span style="font-size:26px;">+</span><span>${tr('addSong')}</span>`;
-  addCard.onclick = () => document.getElementById('songFileInput').click();
+  const addSongSub = document.createElement('div');
+  addSongSub.className = 'add-sub';
+  addSongSub.innerHTML = `<span style="font-size:26px;">+</span><span>${escHtml(t('addSong'))}</span>`;
+  addSongSub.onclick = () => document.getElementById('songFileInput').click();
+  const addFolderSub = document.createElement('div');
+  addFolderSub.className = 'add-sub';
+  addFolderSub.innerHTML = `<span style="font-size:22px;">📁</span><span>${escHtml(t('addFolder'))}</span>`;
+  addFolderSub.onclick = () => {
+    if (window.AndroidLockscreen && typeof window.AndroidLockscreen.pickFolder === 'function') window.AndroidLockscreen.pickFolder();
+    else document.getElementById('folderFileInput').click();
+  };
+  addCard.append(addSongSub, addFolderSub);
   container.appendChild(addCard);
-  const folderCard = document.createElement('button');
-  folderCard.className = 'add-folder-card';
-  folderCard.innerHTML = `<span style="font-size:22px">📁</span><span>${tr('addFolder')}</span>`;
-  folderCard.onclick = () => document.getElementById('folderFileInput').click();
-  container.appendChild(folderCard);
   container.scrollLeft = keepScroll;
 
-  renderPages();
   updatePageTotalTimerDisplay();
 }
 
 // ==================== FAST ADD / REPLACE SONGS ====================
-async function addSongFilesToActivePage(files) {
-  files = Array.from(files || []).filter(f => f && ((f.type && f.type.startsWith('audio/')) || /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|aiff|wma)$/i.test(f.name)));
-  if (!files.length) return;
+document.getElementById('songFileInput').addEventListener('change', async (e) => {
+  const files = Array.from(e.target.files || []);
+  e.target.value = '';
+  await addSongFiles(files, 0, false);
+});
+
+// Add Folder (Web): फ़ोल्डर के सभी समर्थित audio जुड़ते हैं, बाकी छोड़ दिए जाते हैं
+const AUDIO_EXT = /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|weba|webm|amr|3gp|mp4|wma|mka)$/i;
+function isAudioFile(f) {
+  if (f.type) return f.type.startsWith('audio/');
+  return AUDIO_EXT.test(f.name);
+}
+document.getElementById('folderFileInput').addEventListener('change', async (e) => {
+  const all = Array.from(e.target.files || []);
+  e.target.value = '';
+  const ok = all.filter(isAudioFile).sort((a, b) => (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name, undefined, { numeric: true }));
+  await addSongFiles(ok, all.length - ok.length, true);
+});
+
+// Add Folder (Android): Java फ़ोल्डर चुनकर फ़ाइलें app की storage में कॉपी करती है और यह function बुलाती है
+window.onNativeFolder = async function (json) {
+  let info;
+  try { info = JSON.parse(json); } catch (e) { return; }
+  const files = [];
+  for (const it of info.files || []) {
+    const parts = [];
+    let off = 0;
+    while (off < it.size) {
+      const b64 = nativeEngine.readChunk(it.path, off, 393216);
+      if (!b64) break;
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      parts.push(arr);
+      off += arr.length;
+    }
+    nativeEngine.deleteFile(it.path);
+    if (parts.length) files.push(new File(parts, it.name, { type: it.mime || 'audio/mpeg' }));
+  }
+  await addSongFiles(files, info.skipped || 0, true);
+};
+
+async function addSongFiles(files, skipped, fromFolder) {
+  if (!files.length) {
+    if (fromFolder) showToast(t('tFolderNone', { s: skipped }));
+    return;
+  }
   const page = getActivePage();
   const baseNow = Date.now();
   const newItems = [];
+
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
     const uid = `${baseNow}_${i}_${Math.random().toString(36).slice(2, 6)}`;
@@ -2661,33 +3164,41 @@ async function addSongFilesToActivePage(files) {
     const chId = `ch_${uid}`;
     const dur = await getMediaDurationFast(file);
     newItems.push({
-      file, fileId,
+      file,
+      fileId,
       ch: {
-        id: chId, fileId, name: file.name.replace(/\.[^/.]+$/, ''),
-        duration: dur, peaks: null, volume: 100, muted: false,
-        startTime: '', stopTime: '', timerConfig: null,
-        onlyAtTime: false, clips: [], clipsActive: false,
-        silenceTimers: [], silenceTimersActive: false,
-        startAfterEnd: false, removeAfterPlay: false
+        id: chId,
+        fileId,
+        name: file.name.replace(/\.[^/.]+$/, ''),
+        duration: dur,
+        peaks: null,
+        volume: 100,
+        muted: false,
+        onlyAtTime: false,
+        clips: [],
+        clipsActive: false,
+        silences: [],
+        autoRemove: false,
+        afterEnd: false,
+        afterEndSeq: 0,
+        timer: null
       }
     });
   }
+
+  // Push channels and render UI immediately so adding songs feels instant
   page.channels.push(...newItems.map(x => x.ch));
-  saveState(); renderChannels(); renderPages();
-  showToast(`${newItems.length} ${tr('songsAdded')}`);
+  saveState();
+  renderChannels();
+  showToast(fromFolder ? t('tFolderAdded', { n: newItems.length, s: skipped }) : t('tAdded', { n: newItems.length }));
+
+  // Save to IndexedDB and compute waveform peaks in background
   for (const item of newItems) {
-    saveAudioBlob(item.fileId, item.file).then(() => computeWaveformPeaksBackground(item.ch.id, item.file));
+    saveAudioBlob(item.fileId, item.file).then(() => {
+      computeWaveformPeaksBackground(item.ch.id, item.file);
+    });
   }
 }
-
-document.getElementById('songFileInput').addEventListener('change', async e => {
-  const files = Array.from(e.target.files || []); e.target.value = '';
-  await addSongFilesToActivePage(files);
-});
-document.getElementById('folderFileInput').addEventListener('change', async e => {
-  const files = Array.from(e.target.files || []); e.target.value = '';
-  await addSongFilesToActivePage(files);
-});
 
 document.getElementById('replaceFileInput').addEventListener('change', async (e) => {
   const file = e.target.files?.[0];
@@ -2710,7 +3221,7 @@ document.getElementById('replaceFileInput').addEventListener('change', async (e)
 
   saveState();
   renderChannels();
-  showToast(tr('songReplaced'));
+  showToast(t('tReplaced'));
 
   await deleteAudioBlob(oldFileId);
   await saveAudioBlob(newFileId, file);
@@ -2737,12 +3248,15 @@ function openModal(title, bodyEl, footerBtns = []) {
   document.getElementById('modalBackdrop').classList.add('open');
 }
 
+let modalTimer = null;
 function closeModal() {
+  clearInterval(modalTimer);
+  modalTimer = null;
+  stopPreview();
   document.getElementById('modalBackdrop').classList.remove('open');
 }
 document.getElementById('modalCloseBtn').onclick = () => {
-  if (typeof clipDrafts !== 'undefined') clipDrafts.clear();
-  if (clipPreviewAudio) { clipPreviewAudio.pause(); clipPreviewAudio.release?.(); clipPreviewAudio = null; }
+  if (typeof discardClipDraft === 'function') discardClipDraft();
   closeModal();
 };
 
@@ -2786,235 +3300,350 @@ function setTimer(obj, key, value) {
   obj[key + 'Due'] = value ? nextOccurrence(value) : 0;
 }
 
-function openRelativeTimerModal(target, title, onSaved, showOwnTime = false) {
-  const current = target.timerConfig || {};
-  const wrap = document.createElement('div');
-  wrap.style.display = 'flex'; wrap.style.flexDirection = 'column'; wrap.style.gap = '12px';
-  const totalMinutes = Math.max(0, Math.round((current.durationMs || 0) / 60000));
-  wrap.innerHTML = `
-    <div class="form-row"><label>${tr('hours')}</label><select id="relHours">${Array.from({length:25},(_,i)=>`<option value="${i}" ${Math.floor(totalMinutes/60)===i?'selected':''}>${i}</option>`).join('')}</select></div>
-    <div class="form-row"><label>${tr('minutes')}</label><select id="relMinutes">${Array.from({length:60},(_,i)=>`<option value="${i}" ${totalMinutes%60===i?'selected':''}>${i}</option>`).join('')}</select></div>
-    <div class="form-row"><label>${tr('whenEnds')}</label><select id="relAction">
-      <option value="start" ${(current.action||'stop')==='start'?'selected':''}>${tr('startPlayback')}</option>
-      <option value="stop" ${(current.action||'stop')==='stop'?'selected':''}>${tr('stopPlayback')}</option>
-    </select></div>
-    ${showOwnTime ? `<div class="form-row"><label><input type="checkbox" id="relOnlyOwn" ${target.onlyAtTime?'checked':''}> ${tr('onlyOwn')}</label></div>` : ''}
-    <div class="caption">${tr('elapsedNote')}</div>`;
-  openModal(title, wrap, [
-    {label:tr('close'),onClick:closeModal},
-    {label:tr('startTimer'),cls:'active',onClick:()=>{
-      const mins = Number(wrap.querySelector('#relHours').value)*60 + Number(wrap.querySelector('#relMinutes').value);
-      if (mins <= 0) { showToast(tr('chooseTime')); return; }
-      target.timerConfig = { durationMs: mins*60000, action: wrap.querySelector('#relAction').value, dueAt: Date.now()+mins*60000 };
-      if (showOwnTime) target.onlyAtTime = wrap.querySelector('#relOnlyOwn').checked;
-      onSaved?.(); saveState(); closeModal(); showToast(tr('timerStarted'));
-    }}
-  ]);
-}
 
-function openChannelModal(ch) {
-  const wrap = document.createElement('div');
-  wrap.style.display='flex'; wrap.style.flexDirection='column'; wrap.style.gap='10px';
-  wrap.innerHTML = `
-    <div class="form-row"><label>${tr('songName')}:</label><input type="text" id="mChName" value="${String(ch.name).replace(/"/g,'&quot;')}"></div>
-    <button type="button" class="pill-btn" id="mAutoStart">▶ ${tr('startAfterEnd')}: ${ch.startAfterEnd?tr('on'):tr('off')}</button>
-    <button type="button" class="pill-btn" id="mSongTimer">⏱ Timer</button>
-    <div class="form-row"><label>${tr('movePage')}:</label>
-      <select id="mChPage">${state.pages.map(p=>`<option value="${p.id}" ${findChannel(ch.id)?.page.id===p.id?'selected':''}>${p.name}</option>`).join('')}</select>
-    </div>`;
-  wrap.querySelector('#mChName').addEventListener('change',e=>{ch.name=e.target.value.trim()||ch.name;saveState();renderChannels();});
-  wrap.querySelector('#mAutoStart').onclick=()=>{
-    ch.startAfterEnd=!ch.startAfterEnd;
-    wrap.querySelector('#mAutoStart').textContent=`▶ ${tr('startAfterEnd')}: ${ch.startAfterEnd?tr('on'):tr('off')}`;
-    wrap.querySelector('#mAutoStart').classList.toggle('active',ch.startAfterEnd);
-    saveState(); renderChannels();
-  };
-  wrap.querySelector('#mSongTimer').textContent='⏱ '+tr('timer');
-  wrap.querySelector('#mSongTimer').onclick=()=>openRelativeTimerModal(ch,tr('songName')+' '+tr('timer'),()=>{renderChannels();},true);
-  openModal(tr('songSettings'),wrap,[
-    {label:tr('replace'),onClick:()=>{replaceTargetChannelId=ch.id;closeModal();document.getElementById('replaceFileInput').click();}},
-    {label:tr('delete'),cls:'danger',onClick:async()=>{
-      stopChannel(ch.id,0); players.delete(ch.id); await deleteAudioBlob(ch.fileId);
-      (ch.clips||[]).forEach(c=>deleteAudioBlob(c.fileId));
-      const f=findChannel(ch.id); if(f) f.page.channels=f.page.channels.filter(c=>c.id!==ch.id);
-      saveState();closeModal();renderPages();renderChannels();
-    }},
-    {label:tr('save'),cls:'active',onClick:async()=>{
-      const f=findChannel(ch.id), targetId=wrap.querySelector('#mChPage').value;
-      if(f && targetId!==f.page.id){
-        const dst=state.pages.find(p=>p.id===targetId);
-        if(dst){
-          const blob=await getAudioBlob(ch.fileId);
-          const newFileId='file_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
-          if(blob) await saveAudioBlob(newFileId,blob);
-          const copy={...structuredClone(ch),id:'ch_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),fileId:newFileId};
-          dst.channels.push(copy);
-          f.page.channels=f.page.channels.filter(c=>c.id!==ch.id);
-          stopChannel(ch.id,0); players.delete(ch.id);
-        }
+// ==================== DIALOGS (v20) ====================
+function dlgEl(html, gap = 10) {
+  const w = document.createElement('div');
+  w.style.display = 'flex';
+  w.style.flexDirection = 'column';
+  w.style.gap = gap + 'px';
+  w.innerHTML = html;
+  return w;
+}
+function newId(p) { return p + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7); }
+
+// ---- Timer dialog (Hours / Min, When timer ends) ----
+function openTimerModal(obj, { withOnlyOwn = false, ch = null, back = null } = {}) {
+  const cur = obj.timer && obj.timer.armed ? obj.timer : null;
+  const remMin = cur ? Math.ceil(cur.remain / 60) : 0;
+  const opts = (n, sel) => Array.from({ length: n }, (_, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${i}</option>`).join('');
+  const wrap = dlgEl(`
+    <div class="wheel-row">
+      <div class="wheel-col">${escHtml(t('hours'))}<select id="tmH" size="5">${opts(24, Math.floor(remMin / 60))}</select></div>
+      <div class="wheel-col">${escHtml(t('min'))}<select id="tmM" size="5">${opts(60, remMin % 60)}</select></div>
+    </div>
+    <div class="dlg-row"><label>${escHtml(t('whenEnds'))}</label>
+      <select id="tmAct">
+        <option value="stop" ${!cur || cur.action === 'stop' ? 'selected' : ''}>${escHtml(t('stopPb'))}</option>
+        <option value="start" ${cur && cur.action === 'start' ? 'selected' : ''}>${escHtml(t('startPb'))}</option>
+      </select></div>
+    ${withOnlyOwn ? `<label class="dlg-row" style="font-size:13px"><input type="checkbox" id="tmOnly" ${ch && ch.onlyAtTime ? 'checked' : ''}> ${escHtml(t('onlyOwn'))}</label>` : ''}
+    ${cur ? `<button class="dlg-small" id="tmClear">${escHtml(t('clearTimer'))}</button>` : ''}
+  `);
+  const sel = (id) => wrap.querySelector(id);
+  // देखने में wheel जैसा: चुना हुआ item बीच में आए
+  setTimeout(() => ['#tmH', '#tmM'].forEach(id => { const e = sel(id); const o = e.options[e.selectedIndex]; if (o) e.scrollTop = Math.max(0, o.offsetTop - e.clientHeight / 2 + 12); }), 30);
+  if (withOnlyOwn) sel('#tmOnly').onchange = (e) => { ch.onlyAtTime = e.target.checked; saveState(); };
+  const done = () => { saveState(); renderPages(); renderChannels(); closeModal(); };
+  if (cur) sel('#tmClear').onclick = () => { obj.timer = null; showToast(t('tTimerCleared')); done(); };
+  openModal(t('timer'), wrap, [
+    { label: t('close'), onClick: closeModal },
+    {
+      label: t('start'), cls: 'active',
+      onClick: async () => {
+        await ensureAudioContext();
+        if (withOnlyOwn) ch.onlyAtTime = sel('#tmOnly').checked;
+        const total = Number(sel('#tmH').value) * 3600 + Number(sel('#tmM').value) * 60;
+        if (startTimerOn(obj, total, sel('#tmAct').value)) showToast(t('tTimerSet'));
+        else showToast(t('tTimerCleared'));
+        lastTimerMs = Date.now();
+        done();
       }
-      saveState();closeModal();renderPages();renderChannels();
-    }}
+    }
   ]);
 }
 
-const clipDrafts = new Map(); // Apply से पहले चुना गया समय
-
-let clipPreviewAudio = null;
-function openClipsModal(ch) {
-  clipTargetChannelId=ch.id;
-  const wrap=document.createElement('div'); wrap.style.display='flex';wrap.style.flexDirection='column';wrap.style.gap='9px';
-  const top=document.createElement('div');top.style.display='grid';top.style.gridTemplateColumns='1fr 1fr';top.style.gap='8px';
-  const songsBtn=document.createElement('button');songsBtn.textContent='+ '+tr('addSongs');songsBtn.onclick=()=>document.getElementById('clipFileInput').click();
-  const clearSongs=document.createElement('button');clearSongs.textContent=tr('clearSongs');clearSongs.onclick=async()=>{
-    for(const c of ch.clips||[]) await deleteAudioBlob(c.fileId);
-    ch.clips=[];ch.clipsActive=false;saveState();openClipsModal(ch);renderChannels();
+// ---- Song Settings ----
+function openChannelModal(ch) {
+  const home = findChannel(ch.id)?.page || getActivePage();
+  const wrap = dlgEl(`
+    <div class="dlg-row"><label>${escHtml(t('songName'))}</label><input type="text" id="mChName" value="${escHtml(ch.name)}"></div>
+    <div class="dlg-btns">
+      <button id="mChTimer">${escHtml(t('timer'))}${ch.timer && ch.timer.armed ? ' ⏱' : ''}</button>
+      <button id="mChReplace">${escHtml(t('replace'))}</button>
+      <button id="mChDel" class="danger">${escHtml(t('del'))}</button>
+    </div>
+    <div class="dlg-btns"><button id="mChAfter" class="${ch.afterEnd ? 'on' : ''}">${ch.afterEnd ? '✔ ' : ''}${escHtml(t('startAfterEnd'))}</button></div>
+    <div class="dlg-row"><label>${escHtml(t('moveToPage'))}</label>
+      <select id="mChPage">${state.pages.map(p => `<option value="${p.id}" ${p.id === home.id ? 'selected' : ''}>${escHtml(p.name)}</option>`).join('')}</select>
+    </div>
+    <button class="dlg-wide" id="mChSave">${escHtml(t('save'))}</button>
+  `);
+  const q = (id) => wrap.querySelector(id);
+  // नाम: Save से अलग, तुरंत लागू
+  q('#mChName').onchange = (e) => {
+    ch.name = e.target.value.trim() || ch.name;
+    saveState(); renderChannels(); drawWaveform();
   };
-  top.append(songsBtn,clearSongs);wrap.append(top);
-  const list=document.createElement('div');list.style.display='flex';list.style.flexDirection='column';list.style.gap='7px';
-  (ch.clips||[]).forEach((clip,idx)=>{
-    const row=document.createElement('div');row.className='clip-item';
-    const play=document.createElement('button');play.textContent='▶';
-    const name=document.createElement('span');name.className='cname';name.textContent=clip.name;
-    const duration=document.createElement('span');duration.className='song-duration';duration.textContent=formatTime(clip.durationSec||0);
-    const timer=document.createElement('select');timer.title=tr('timerMinutes');
-    timer.innerHTML='<option value="0">'+tr('noTimer')+'</option>'+Array.from({length:240},(_,i)=>`<option value="${i+1}" ${Number(clip.durationMin||0)===i+1?'selected':''}>${i+1} ${tr('minute')}</option>`).join('');
-    timer.onchange=()=>{clip.durationMin=Number(timer.value);saveState();};
-    play.onclick=async()=>{
-      if(clipPreviewAudio){clipPreviewAudio.pause();clipPreviewAudio.release?.();clipPreviewAudio=null;play.textContent='▶';return;}
-      const blob=await getAudioBlob(clip.fileId);if(!blob)return;
-      const url=URL.createObjectURL(blob);
-      clipPreviewAudio=await createAudio(clip.fileId,url);
-      clipPreviewAudio.onended=()=>{clipPreviewAudio?.release?.();URL.revokeObjectURL(url);clipPreviewAudio=null;play.textContent='▶';};
-      play.textContent='⏸';clipPreviewAudio.play().catch(()=>{play.textContent='▶';});
-    };
-    const close=document.createElement('button');close.textContent='✕';close.title=tr('removeSong');
-    close.onclick=async()=>{await deleteAudioBlob(clip.fileId);ch.clips.splice(idx,1);ch.clipsActive=ch.clips.length>0;saveState();openClipsModal(ch);renderChannels();};
-    row.append(play,name,duration,timer,close);list.append(row);
-  });
-  wrap.append(list);
-  const silenceBtn=document.createElement('button');silenceBtn.className='pill-btn';silenceBtn.textContent=tr('silenceTimer');
-  silenceBtn.onclick=()=>openSilenceTimerModal(ch);
-  wrap.append(silenceBtn);
-  openModal(`${tr('songs')} - ${ch.name}`,wrap,[{label:tr('apply'),cls:'active',onClick:()=>{
-    if(clipPreviewAudio){clipPreviewAudio.pause();clipPreviewAudio.release?.();clipPreviewAudio=null;}
-    if (!(ch.clips.length || (ch.silenceTimers||[]).length)) { showToast(tr('addSongsOrTimer')); return; }
-    ch.clipsActive=ch.clips.length>0;
-    ch.silenceTimersActive=(ch.silenceTimers||[]).length>0;
-    ch.clips.forEach(c=>c.played=false);
-    ch.clips.sort((a,b)=>(Number(a.atSec)||0)-(Number(b.atSec)||0));
-    saveState();closeModal();renderChannels();showToast(tr('songsTimerApplied'));
-  }}]);
+  q('#mChTimer').onclick = () => openTimerModal(ch, { withOnlyOwn: true, ch });
+  q('#mChReplace').onclick = () => {
+    replaceTargetChannelId = ch.id;
+    closeModal();
+    document.getElementById('replaceFileInput').click();
+  };
+  q('#mChDel').onclick = async () => {
+    stopChannel(ch.id, 0);
+    players.delete(ch.id);
+    await deleteAudioBlob(ch.fileId);
+    for (const c of ch.clips || []) await deleteAudioBlob(c.fileId);
+    home.channels = home.channels.filter(c => c.id !== ch.id);
+    if (selectedChId === ch.id) selectedChId = null;
+    saveState();
+    closeModal();
+    renderChannels();
+    scheduleChains();
+  };
+  q('#mChAfter').onclick = () => {
+    toggleAfterEnd(ch);
+    q('#mChAfter').classList.toggle('on', ch.afterEnd);
+    q('#mChAfter').textContent = (ch.afterEnd ? '✔ ' : '') + t('startAfterEnd');
+    renderChannels();
+  };
+  // Save: सिर्फ़ Move to Page (नई जगह गीत की कॉपी)
+  q('#mChSave').onclick = async () => {
+    const dstP = state.pages.find(p => p.id === q('#mChPage').value);
+    if (!dstP || dstP.id === home.id) { closeModal(); showToast(t('tSaved')); return; }
+    const origBlob = await getAudioBlob(ch.fileId);
+    const newFileId = newId('file');
+    if (origBlob) await saveAudioBlob(newFileId, origBlob);
+    const dupClips = [];
+    for (const c of (ch.clips || [])) {
+      const cBlob = await getAudioBlob(c.fileId);
+      const nf = newId('clip');
+      if (cBlob) await saveAudioBlob(nf, cBlob);
+      dupClips.push({ ...structuredClone(c), id: newId('c'), fileId: nf, played: false });
+    }
+    dstP.channels.push({
+      ...structuredClone(ch),
+      id: newId('ch'), fileId: newFileId, clips: dupClips,
+      silences: structuredClone(ch.silences || []).map(x => ({ ...x, id: newId('s') })),
+      afterEnd: false, afterEndSeq: 0, timer: null
+    });
+    showToast(t('tCopyAdded', { name: ch.name, page: dstP.name }));
+    saveState(); closeModal(); renderChannels();
+  };
+  openModal(t('songSettings'), wrap, []);
 }
 
-function openSilenceTimerModal(ch) {
-  if(!Array.isArray(ch.silenceTimers)) ch.silenceTimers=[];
-  const wrap=document.createElement('div');wrap.style.display='flex';wrap.style.flexDirection='column';wrap.style.gap='8px';
-  const list=document.createElement('div');list.style.display='flex';list.style.flexDirection='column';list.style.gap='8px';
-  const draw=()=>{
-    list.innerHTML='';
-    ch.silenceTimers.forEach((timer,i)=>{
-      const row=document.createElement('div');row.className='timer-entry';
-      const stop=document.createElement('label');stop.textContent=`${tr('timerNumber')}-${i+1} ${tr('timerStop')}`;
-      const stopSel=document.createElement('select');stopSel.innerHTML=Array.from({length:1440},(_,n)=>`<option value="${n+1}" ${Number(timer.stopMin)===n+1?'selected':''}>${n+1}</option>`).join('');
-      stop.append(stopSel);
-      const start=document.createElement('label');start.textContent=tr('timerStart');
-      const startSel=document.createElement('select');startSel.innerHTML=Array.from({length:1440},(_,n)=>`<option value="${n+1}" ${Number(timer.startMin)===n+1?'selected':''}>${n+1}</option>`).join('');
-      start.append(startSel);
-      const close=document.createElement('button');close.textContent='✕';close.title=tr('removeTimer');
-      stopSel.onchange=()=>{timer.stopMin=Number(stopSel.value);timer.stopDone=false;if(Number(timer.startMin)<=timer.stopMin){timer.startMin=timer.stopMin+1;}saveState();draw();};
-      startSel.onchange=()=>{timer.startMin=Number(startSel.value);timer.startDone=false;if(timer.startMin<=Number(timer.stopMin)){timer.startMin=Number(timer.stopMin)+1;startSel.value=String(timer.startMin);}saveState();};
-      close.onclick=()=>{ch.silenceTimers.splice(i,1);draw();saveState();};
-      row.append(stop,start,close);list.append(row);
+// ---- Clip dialog: Songs / Silence Timer / Apply ----
+let clipDraft = null; // { chId, clips:[], silences:[], newBlobs:Set }
+let previewAudio = null, previewUrl = null, previewId = null;
+
+function stopPreview() {
+  if (previewAudio) { try { previewAudio.pause(); } catch (e) {} previewAudio = null; }
+  if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+  previewId = null;
+}
+function discardClipDraft() {
+  if (!clipDraft) return;
+  const found = findChannel(clipDraft.chId);
+  const keep = new Set((found?.channel.clips || []).map(c => c.fileId));
+  clipDraft.newBlobs.forEach(fid => { if (!keep.has(fid)) deleteAudioBlob(fid); });
+  clipDraft = null;
+  stopPreview();
+}
+
+function openClipsModal(ch, keepDraft = false) {
+  clipTargetChannelId = ch.id;
+  if (!keepDraft || !clipDraft || clipDraft.chId !== ch.id) {
+    clipDraft = {
+      chId: ch.id,
+      clips: structuredClone(ch.clips || []),
+      silences: structuredClone(ch.silences || []),
+      newBlobs: new Set()
+    };
+  }
+  const d = clipDraft;
+  const wrap = dlgEl(`
+    <div style="font-weight:700">${escHtml(ch.name)}</div>
+    <div>${escHtml(t('songs'))}: <b>${d.clips.length}</b></div>
+    <div>${escHtml(t('silenceTimer'))}: <b>${d.silences.length}</b></div>
+  `, 8);
+  openModal(t('clipTitle'), wrap, [
+    { label: t('songs') + (d.clips.length ? ` (${d.clips.length})` : ''), onClick: () => openSongsModal(ch) },
+    { label: t('silenceTimer') + (d.silences.length ? ` (${d.silences.length})` : ''), onClick: () => openSilenceModal(ch) },
+    {
+      label: t('apply'), cls: 'active',
+      onClick: () => {
+        const had = (ch.clips || []).length + (ch.silences || []).length;
+        if (!d.clips.length && !d.silences.length && !had) { showToast(t('tNeedApply')); return; }
+        for (let i = 0; i < d.silences.length; i++) {
+          const sl = d.silences[i];
+          if (!(sl.startSec > sl.stopSec)) { showToast(t('tSilInvalid', { t: t('timerN', { n: i + 1 }) })); return; }
+        }
+        const keep = new Set(d.clips.map(c => c.fileId));
+        (ch.clips || []).forEach(c => { if (!keep.has(c.fileId)) deleteAudioBlob(c.fileId); });
+        ch.clips = d.clips.map(c => ({ ...c, played: false }));
+        ch.clipsActive = ch.clips.length > 0;
+        ch.silences = d.silences.map(x => ({ ...x }));
+        const rt = players.get(ch.id);
+        if (rt) { rt.silDone = new Set(); }
+        clipDraft = null;
+        stopPreview();
+        saveState();
+        closeModal();
+        renderChannels();
+        showToast(t('tApplied'));
+        if (nativeEngine) ch.clips.forEach(c => ensureNativeFile(c.fileId));
+      }
+    }
+  ]);
+}
+
+function openSongsModal(ch) {
+  const d = clipDraft;
+  const list = document.createElement('div');
+  list.style.cssText = 'display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto';
+  const render = () => {
+    list.innerHTML = '';
+    if (!d.clips.length) list.innerHTML = `<div style="color:var(--muted);font-size:13px">${escHtml(t('noSongsYet'))}</div>`;
+    d.clips.forEach((c) => {
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      row.innerHTML = `<span class="nm" title="${escHtml(c.name)}">${escHtml(c.name)}</span>
+        <span class="lbl">${formatTime(c.duration || 0)}</span>
+        <button class="pp-btn" title="${escHtml(t('play'))}">${previewId === c.id ? '⏸' : '▶'}</button>
+        <span class="lbl">${escHtml(t('atMin'))}</span>
+        <input type="number" min="0" step="0.1" value="${(Number(c.atSec) || 0) / 60}">
+        <button class="x-btn" title="${escHtml(t('remove'))}">✕</button>`;
+      row.querySelector('input').onchange = (e) => { c.atSec = Math.max(0, Math.round((Number(e.target.value) || 0) * 60)); };
+      row.querySelector('.x-btn').onclick = () => {
+        if (previewId === c.id) stopPreview();
+        d.clips = d.clips.filter(x => x.id !== c.id);
+        render();
+      };
+      row.querySelector('.pp-btn').onclick = async () => {
+        if (previewId === c.id) { stopPreview(); render(); return; }
+        stopPreview();
+        const blob = await getAudioBlob(c.fileId);
+        if (!blob) { showToast(t('tFileMissing')); return; }
+        previewUrl = URL.createObjectURL(blob);
+        previewAudio = new Audio(previewUrl);
+        previewId = c.id;
+        previewAudio.onended = () => { stopPreview(); render(); };
+        previewAudio.play().catch(() => {});
+        render();
+      };
+      list.appendChild(row);
     });
   };
-  const add=document.createElement('button');add.className='pill-btn';add.textContent='+ '+tr('addTimer');
-  add.onclick=()=>{ch.silenceTimers.push({stopMin:3,startMin:6,stopDone:false,startDone:false});draw();saveState();};
-  const clear=document.createElement('button');clear.className='pill-btn';clear.textContent=tr('clearTimer');
-  clear.onclick=()=>{ch.silenceTimers=[];ch.silenceTimersActive=false;draw();saveState();};
-  wrap.append(add,clear,list);draw();
-  openModal(tr('silenceTimer'),wrap,[{label:tr('close'),onClick:()=>{ch.silenceTimersActive=ch.silenceTimers.length>0;saveState();closeModal();}},{label:tr('apply'),cls:'active',onClick:()=>{ch.silenceTimersActive=ch.silenceTimers.length>0;ch.silenceTimers.forEach(t=>{t.stopDone=false;t.startDone=false;});saveState();closeModal();}}]);
+  render();
+  songsModalRender = render;
+  openModal(t('songs'), list, [
+    { label: t('addSongs'), onClick: () => { clipTargetChannelId = ch.id; document.getElementById('clipFileInput').click(); } },
+    { label: t('clearSongs'), cls: 'danger', onClick: () => { stopPreview(); d.clips = []; render(); } },
+    { label: t('close'), cls: 'active', onClick: () => { stopPreview(); openClipsModal(ch, true); } }
+  ]);
 }
+let songsModalRender = null;
 
 document.getElementById('clipFileInput').addEventListener('change', async (e) => {
-  const files = Array.from(e.target.files || []);
-  if (!files.length || !clipTargetChannelId) return;
-  const found = findChannel(clipTargetChannelId);
-  if (!found) return;
-
-  for (const file of files) {
-    const fileId = 'clip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-    await saveAudioBlob(fileId, file);
-    const clipDuration = await getMediaDurationFast(file);
-    found.channel.clips.push({
-      id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-      fileId,
-      name: file.name.replace(/\.[^/.]+$/, ''),
-      atSec: 10,
-      durationMin: 0,
-      durationSec: clipDuration,
-      played: false
-    });
-  }
-  found.channel.clipsActive = true;
+  const files = Array.from(e.target.files || []).filter(isAudioFile);
   e.target.value = '';
-  saveState();
-  openClipsModal(found.channel);
-  renderChannels();
+  if (!files.length || !clipDraft) return;
+  for (const f of files) {
+    const fileId = newId('clip');
+    await saveAudioBlob(fileId, f);
+    clipDraft.newBlobs.add(fileId);
+    const dur = await getMediaDurationFast(f);
+    clipDraft.clips.push({ id: newId('c'), fileId, name: f.name.replace(/\.[^/.]+$/, ''), atSec: 0, played: false, duration: dur });
+  }
+  if (songsModalRender) songsModalRender();
 });
 
-function openPageSettingsModal(page) {
-  const wrap=document.createElement('div');wrap.style.display='flex';wrap.style.flexDirection='column';wrap.style.gap='10px';
-  wrap.innerHTML=`
-    <div class="form-row"><label>${tr('pageName')}:</label><input type="text" id="pName" value="${String(localizedPageName(page)).replace(/"/g,'&quot;')}"></div>
-    <button class="pill-btn" id="pTimer">⏱ Timer</button>`;
-  wrap.querySelector('#pTimer').textContent='⏱ '+tr('timer');
-  wrap.querySelector('#pTimer').onclick=()=>openRelativeTimerModal(page,tr('pageName')+' '+tr('timer'),()=>renderPages());
-  openModal(`${tr('pageName')} - ${localizedPageName(page)}`,wrap,[
-    {label:tr('delete'),cls:'danger',onClick:()=>{
-      if(state.pages.length<=1){showToast(tr('minOnePage'));return;}
-      const target=state.pages.find(p=>p.id!==page.id);
-      target.channels.push(...page.channels);
-      state.pages=state.pages.filter(p=>p.id!==page.id);
-      state.activePageId=target.id;pagePlayedSeconds=Number(target.playedSeconds||0);
-      saveState();closeModal();renderPages();renderChannels();
-    }},
-    {label:tr('duplicate'),onClick:async()=>{
-      const copyChannels=[];
-      for(const c of page.channels){
-        const blob=await getAudioBlob(c.fileId);const newFileId='file_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
-        if(blob)await saveAudioBlob(newFileId,blob);
-        copyChannels.push({...structuredClone(c),id:'ch_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),fileId:newFileId,timerConfig:null});
-      }
-      const newPage={id:'page_'+Date.now(),name:`${localizedPageName(page)} (${tr('copySuffix')})`,endMode:endModeOfPage(page),playedSeconds:0,timerConfig:null,channels:copyChannels};
-      state.pages.push(newPage);state.activePageId=newPage.id;pagePlayedSeconds=0;
-      saveState();closeModal();renderPages();renderChannels();
-    }},
-    {label:tr('save'),cls:'active',onClick:()=>{
-      page.name=wrap.querySelector('#pName').value.trim()||page.name;
-      saveState();closeModal();renderPages();
-    }}
+function openSilenceModal(ch) {
+  const d = clipDraft;
+  const list = document.createElement('div');
+  list.style.cssText = 'display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto';
+  const render = () => {
+    list.innerHTML = '';
+    if (!d.silences.length) list.innerHTML = `<div style="color:var(--muted);font-size:13px">${escHtml(t('noTimersYet'))}</div>`;
+    d.silences.forEach((sl, i) => {
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      row.innerHTML = `<span class="nm">${escHtml(t('timerN', { n: i + 1 }))}</span>
+        <span class="lbl">${escHtml(t('stopMin'))}</span><input type="number" class="sStop" min="0" step="0.1" value="${(sl.stopSec || 0) / 60}">
+        <span class="lbl">${escHtml(t('startMin'))}</span><input type="number" class="sStart" min="0" step="0.1" value="${(sl.startSec || 0) / 60}">
+        <button class="x-btn" title="${escHtml(t('close'))}">✕</button>`;
+      row.querySelector('.sStop').onchange = (e) => { sl.stopSec = Math.max(0, Math.round((Number(e.target.value) || 0) * 60)); };
+      row.querySelector('.sStart').onchange = (e) => { sl.startSec = Math.max(0, Math.round((Number(e.target.value) || 0) * 60)); };
+      row.querySelector('.x-btn').onclick = () => { d.silences = d.silences.filter(x => x.id !== sl.id); render(); };
+      list.appendChild(row);
+    });
+  };
+  render();
+  openModal(t('silenceTimer'), list, [
+    { label: t('addTimer'), onClick: () => { d.silences.push({ id: newId('s'), stopSec: 0, startSec: 0 }); render(); } },
+    { label: t('clearTimer'), cls: 'danger', onClick: () => { d.silences = []; render(); } },
+    { label: t('close'), cls: 'active', onClick: () => openClipsModal(ch, true) }
   ]);
+}
+
+// ---- Page Settings ----
+function openPageSettingsModal(page) {
+  const wrap = dlgEl(`
+    <div class="dlg-row"><label>${escHtml(t('pageName'))}</label><input type="text" id="pName" value="${escHtml(page.name)}">
+      <button class="dlg-small" id="pSave">${escHtml(t('save'))}</button></div>
+    <div class="dlg-btns">
+      <button id="pTimer">${escHtml(t('timer'))}${page.timer && page.timer.armed ? ' ⏱' : ''}</button>
+      <button id="pDel" class="danger">${escHtml(t('del'))}</button>
+      <button id="pDup">${escHtml(t('dup'))}</button>
+    </div>
+  `);
+  const q = (id) => wrap.querySelector(id);
+  q('#pSave').onclick = () => {
+    page.name = q('#pName').value.trim() || page.name;
+    saveState(); closeModal(); renderPages(); showToast(t('tSaved'));
+  };
+  q('#pTimer').onclick = () => openTimerModal(page, {});
+  q('#pDup').onclick = async () => {
+    const copyChannels = [];
+    for (const c of page.channels) {
+      const origBlob = await getAudioBlob(c.fileId);
+      const newFileId = newId('file');
+      if (origBlob) await saveAudioBlob(newFileId, origBlob);
+      const dupClips = [];
+      for (const cl of (c.clips || [])) {
+        const cb = await getAudioBlob(cl.fileId);
+        const nf = newId('clip');
+        if (cb) await saveAudioBlob(nf, cb);
+        dupClips.push({ ...structuredClone(cl), id: newId('c'), fileId: nf, played: false });
+      }
+      copyChannels.push({
+        ...structuredClone(c), id: newId('ch'), fileId: newFileId, clips: dupClips,
+        silences: structuredClone(c.silences || []).map(x => ({ ...x, id: newId('s') })),
+        timer: null, afterEnd: false, afterEndSeq: 0
+      });
+    }
+    const newPage = { id: newId('page'), name: `${page.name} (copy)`, endMode: endModeOfPage(page), playedSec: 0, timer: null, channels: copyChannels };
+    state.pages.push(newPage);
+    state.activePageId = newPage.id;
+    saveState(); closeModal(); renderPages(); renderChannels();
+  };
+  q('#pDel').onclick = () => {
+    if (state.pages.length <= 1) { showToast(t('tMinPage')); return; }
+    const targetPage = state.pages.find(p => p.id !== page.id);
+    targetPage.channels.push(...page.channels);
+    state.pages = state.pages.filter(p => p.id !== page.id);
+    state.activePageId = targetPage.id;
+    saveState(); closeModal(); renderPages(); renderChannels();
+  };
+  openModal(t('pageSettings', { name: page.name }), wrap, []);
 }
 
 document.getElementById('btnEQ').onclick = () => {
-  const wrap = document.createElement('div');
-  wrap.style.display = 'flex';
-  wrap.style.flexDirection = 'column';
-  wrap.style.gap = '12px';
-  wrap.innerHTML = `
+  const wrap = dlgEl(`
     <div class="form-row">
-      <label>${tr('preset')}:</label>
+      <label>${escHtml(t('eqPreset'))}:</label>
       <select id="eqSelect">
-        ${Object.keys(EQ_PRESETS).map(k => `<option value="${k}" ${state.settings.eqPreset === k ? 'selected' : ''}>${tr('preset'+k)}</option>`).join('')}
+        ${Object.keys(EQ_PRESETS).map(k => `<option value="${k}" ${state.settings.eqPreset === k ? 'selected' : ''}>${k}</option>`).join('')}
       </select>
     </div>
     <div class="form-row">
-      <label>${tr('bassBoost')}: <b id="bassLbl">+${state.settings.bassDb} dB</b></label>
+      <label>${escHtml(t('bass'))} (0 → +12 dB): <b id="bassLbl">+${state.settings.bassDb} dB</b></label>
       <input type="range" id="bassRange" min="0" max="12" step="1" value="${state.settings.bassDb}">
     </div>
-  `;
-
+  `, 12);
   wrap.querySelector('#eqSelect').onchange = (e) => {
     state.settings.eqPreset = e.target.value;
     applyAudioSettings();
@@ -3026,56 +3655,69 @@ document.getElementById('btnEQ').onclick = () => {
     applyAudioSettings();
     saveState();
   };
-
-  openModal(tr('equalizerBass'), wrap, [{ label: tr('done'), cls: 'active', onClick: closeModal }]);
+  openModal(t('eqTitle'), wrap, [{ label: t('done'), cls: 'active', onClick: closeModal }]);
 };
 
 document.getElementById('btnSettings').onclick = () => {
-  const wrap = document.createElement('div');
-  wrap.style.display = 'flex';
-  wrap.style.flexDirection = 'column';
-  wrap.style.gap = '10px';
-  wrap.innerHTML = `
+  const wrap = dlgEl(`
     <div class="form-row">
-      <label>${tr('fade')} (0-6s): <b id="fadeLbl">${state.settings.fadeSec}s</b></label>
+      <label>${escHtml(t('language'))}:</label>
+      <select id="langSel">${LANG_ORDER.map(k => `<option value="${k}" ${curLang() === k ? 'selected' : ''}>${escHtml(I18N[k].name)}</option>`).join('')}</select>
+    </div>
+    <div class="form-row">
+      <label>${escHtml(t('fade'))} (0-6s): <b id="fadeLbl">${state.settings.fadeSec}s</b></label>
       <input type="range" id="fadeInp" min="0" max="6" step="0.5" value="${state.settings.fadeSec}">
     </div>
     <div class="form-row">
-      <label>${tr('crossfade')} (0-10s): <b id="cfLbl">${state.settings.crossfadeSec}s</b></label>
+      <label>${escHtml(t('crossfade'))} (0-10s): <b id="cfLbl">${state.settings.crossfadeSec}s</b></label>
       <input type="range" id="cfInp" min="0" max="10" step="0.5" value="${state.settings.crossfadeSec}">
     </div>
     <div class="form-row">
-      <label>${tr('duck')}: <b id="duckLbl">${state.settings.clipDuckPct}%</b></label>
+      <label>${escHtml(t('duck'))}: <b id="duckLbl">${state.settings.clipDuckPct}%</b></label>
       <input type="range" id="duckInp" min="0" max="100" step="5" value="${state.settings.clipDuckPct}">
     </div>
     <div class="form-row">
-      <label>${tr('boost')}: <b id="boostLbl">+${state.settings.boostDb ?? 4} dB</b></label>
+      <label>${escHtml(t('boost'))}: <b id="boostLbl">+${state.settings.boostDb ?? 4} dB</b></label>
       <input type="range" id="boostInp" min="0" max="10" step="1" value="${state.settings.boostDb ?? 4}">
     </div>
     <div class="form-row">
-      <label>${tr('language')}:</label>
-      <select id="languageSel">
-        ${LANG_OPTIONS.map(([code,name])=>`<option value="${code}" ${state.settings.language===code?'selected':''}>${name}</option>`).join('')}
+      <label>${escHtml(t('theme'))}:</label>
+      <select id="themeSel">
+        <option value="dark" ${state.settings.theme==='dark'?'selected':''}>${escHtml(t('dark'))}</option>
+        <option value="light" ${state.settings.theme==='light'?'selected':''}>${escHtml(t('light'))}</option>
+        <option value="blue" ${state.settings.theme==='blue'?'selected':''}>${escHtml(t('blue'))}</option>
+        <option value="green" ${state.settings.theme==='green'?'selected':''}>${escHtml(t('green'))}</option>
       </select>
     </div>
-    <div class="form-row">
-      <label>${tr('theme')}:</label>
-      <select id="themeSel">
-        <option value="dark" ${state.settings.theme==='dark'?'selected':''}>${tr('dark')}</option>
-        <option value="light" ${state.settings.theme==='light'?'selected':''}>${tr('light')}</option>
-        <option value="blue" ${state.settings.theme==='blue'?'selected':''}>${tr('blue')}</option>
-        <option value="green" ${state.settings.theme==='green'?'selected':''}>${tr('green')}</option>
-      </select>
+    <div>
+      <div style="font-weight:700;margin-bottom:4px">${escHtml(t('pageTable'))}</div>
+      <table class="ptable"><thead><tr><th>${escHtml(t('page'))}</th><th>${escHtml(t('total'))}</th><th>${escHtml(t('played'))}</th></tr></thead><tbody id="ptBody"></tbody></table>
+      <button class="dlg-small" id="ptReset" style="margin-top:6px">${escHtml(t('resetPlayed'))}</button>
     </div>
     <hr style="border-color:var(--border); width:100%;">
     <div style="font-size:12px; line-height:1.5; color:var(--muted);">
-      <b style="color:var(--text);">Channel Soundboard v20.1</b><br>
-      • ${tr('audio')}: <b>${nativeEngine ? tr('androidPlayer') : tr('webPlayer')}</b><br>
-      • ${tr('features')}<br>
-      • <b>${tr('creator')}: Balram Sevak</b>
+      <b style="color:var(--text);">Channel Soundboard v20</b><br>
+      • ${escHtml(t('audioEngine'))}: <b>${escHtml(nativeEngine ? t('native') : t('web'))}</b><br>
+      • ${escHtml(t('about'))}<br>
+      • <b>${escHtml(t('creator'))}: Balram Sevak</b>
     </div>
-  `;
-
+  `);
+  const fillTable = () => {
+    const body = wrap.querySelector('#ptBody');
+    if (!body) return;
+    body.innerHTML = state.pages.map(p => {
+      const total = p.channels.reduce((a, c) => a + (c.duration || 0), 0);
+      return `<tr><td>${escHtml(p.name)}</td><td>${formatTime(total)}</td><td>${formatTime(p.playedSec || 0)}</td></tr>`;
+    }).join('');
+  };
+  fillTable();
+  wrap.querySelector('#ptReset').onclick = () => { state.pages.forEach(p => { p.playedSec = 0; }); saveState(); fillTable(); updatePageTotalTimerDisplay(); };
+  wrap.querySelector('#langSel').onchange = (e) => {
+    state.settings.lang = e.target.value;
+    saveState();
+    applyLanguage();
+    document.getElementById('btnSettings').onclick();
+  };
   wrap.querySelector('#fadeInp').oninput = (e) => {
     state.settings.fadeSec = Number(e.target.value);
     wrap.querySelector('#fadeLbl').textContent = state.settings.fadeSec + 's';
@@ -3089,7 +3731,6 @@ document.getElementById('btnSettings').onclick = () => {
   wrap.querySelector('#duckInp').oninput = (e) => {
     state.settings.clipDuckPct = Number(e.target.value);
     wrap.querySelector('#duckLbl').textContent = state.settings.clipDuckPct + '%';
-    // Clip अभी बज रही हो तो नया स्तर तुरंत लागू करें
     for (const [id, rt] of players.entries()) {
       const found = findChannel(id);
       if (found && rt.activeClipAudio) rampDuck(found.channel, rt, duckTarget(), 150);
@@ -3102,18 +3743,13 @@ document.getElementById('btnSettings').onclick = () => {
     applyAudioSettings();
     saveState();
   };
-  wrap.querySelector('#languageSel').onchange = (e) => {
-    state.settings.language=e.target.value;
-    applyLanguage(); saveState(); closeModal();
-    showToast(tr('languageUpdated'));
-  };
   wrap.querySelector('#themeSel').onchange = (e) => {
     state.settings.theme = e.target.value;
     applyTheme();
     saveState();
   };
-
-  openModal(tr('settingsAbout'), wrap, [{ label: tr('close'), cls: 'active', onClick: closeModal }]);
+  openModal(t('settingsTitle'), wrap, [{ label: t('close'), cls: 'active', onClick: closeModal }]);
+  modalTimer = setInterval(fillTable, 1000);
 };
 
 // ==================== LEFT PANEL BUTTONS ====================
@@ -3134,7 +3770,7 @@ document.getElementById('btnEndMode').onclick = () => {
   const modes = ['stop', 'repeat', 'continue'];
   const page = getActivePage();
   page.endMode = modes[(modes.indexOf(endModeOfPage(page)) + 1) % modes.length];
-  showToast(`${page.name}: ${{ stop: '⏹ '+tr('endStop'), repeat: '🔁 '+tr('endRepeat'), continue: '⏭ '+tr('endContinue') }[page.endMode]}`);
+  showToast(t('tEndMode', { name: page.name, mode: { stop: t('endStop'), repeat: t('endRepeat'), continue: t('endContinue') }[page.endMode] }));
   saveState();
   renderPages();
 };
@@ -3144,34 +3780,33 @@ document.getElementById('btnPageMode').onclick = () => {
   state.pageMode = modes[(modes.indexOf(state.pageMode) + 1) % modes.length];
   // Page mode गीतों को क्रम से चलाने के लिए है, इसलिए सामने वाले पेज का End mode "Continue" कर दें
   getActivePage().endMode = 'continue';
-  showToast({ stop: tr('pageModeStopMsg'), continue: tr('pageModeContinueMsg'), multiple: tr('pageModeMultipleMsg') }[state.pageMode]);
+  showToast({ stop: t('tPageStop'), continue: t('tPageCont'), multiple: t('tPageMulti') }[state.pageMode]);
   saveState();
   renderPages();
 };
 
 document.getElementById('btnPageTimer').onclick = () => {
-  pagePlayedSeconds = 0;
-  getActivePage().playedSeconds = 0;
+  getActivePage().playedSec = 0;
   saveState();
   updatePageTotalTimerDisplay();
-  showToast(tr('pagePlayedReset'));
+  showToast(t('tPageTimerReset'));
 };
 
 document.getElementById('btnClearPage').onclick = async () => {
   const btn = document.getElementById('btnClearPage');
   if (!clearConfirmTimer) {
-    btn.textContent = tr('confirm');
+    btn.textContent = t('confirm');
     btn.classList.add('danger');
     clearConfirmTimer = setTimeout(() => {
       clearConfirmTimer = null;
-      btn.textContent = tr('clear');
+      btn.textContent = t('clear');
       btn.classList.remove('danger');
     }, 3000);
     return;
   }
   clearTimeout(clearConfirmTimer);
   clearConfirmTimer = null;
-  btn.textContent = tr('clear');
+  btn.textContent = t('clear');
   btn.classList.remove('danger');
 
   const page = getActivePage();
@@ -3184,7 +3819,7 @@ document.getElementById('btnClearPage').onclick = async () => {
   page.channels = [];
   saveState();
   renderChannels();
-  showToast(tr('pageSongsCleared'));
+  showToast(t('tCleared'));
 };
 
 document.getElementById('btnPlayPauseAll').onclick = () => {
@@ -3241,24 +3876,11 @@ document.getElementById('masterSlider').oninput = (e) => {
   saveState();
 };
 
-// One logical engine coordinates every playback path (Android NativeAudio or Web Audio).
-// Multiple managed tracks are retained for multiplay and crossfade; UI features never create unmanaged song players.
-window.AudioEngine = {
-  backend: nativeEngine ? 'android-native' : 'web-audio',
-  tracks: players,
-  play: (id, options={}) => playChannel(id, options),
-  pause: id => pauseChannel(id),
-  stop: (id, fade=0) => stopChannel(id, fade),
-  setPrimary: id => { primaryTrackId=id; drawWaveform(); },
-  getPrimary: () => primaryTrackId
-};
-
 // ==================== INIT ====================
 (async function init() {
   await initDB();
   applyTheme();
   applyLanguage();
-  pagePlayedSeconds = Number(getActivePage().playedSeconds || 0);
   renderPages();
   renderChannels();
   updateLeftControls();
