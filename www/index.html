@@ -606,7 +606,7 @@ function saveAudioBlob(id, blob) {
     tx.objectStore(STORE_NAME).put({ id, blob });
     tx.oncomplete = () => {
       resolve();
-      if (window.AndroidAudio) ensureNativeFile(id);
+      if (window.AndroidAudio) { nativeSynced.delete(id); ensureNativeFile(id); }
     };
     tx.onerror = (e) => reject(e);
   });
@@ -1006,17 +1006,20 @@ function blobToBase64(blob) {
 }
 
 // गीत की फ़ाइल को Android storage में एक बार कॉपी करना
+const nativeSynced = new Set();
 function ensureNativeFile(fileId) {
+  if (nativeSynced.has(fileId) && nativeEngine.fileSize(fileId) > 0) return Promise.resolve(true);
   if (!fileSyncs.has(fileId)) {
     const job = (async () => {
       const blob = await getAudioBlob(fileId);
       if (!blob || !blob.size) return false;
-      if (nativeEngine.fileSize(fileId) === blob.size) return true;
+      if (nativeEngine.fileSize(fileId) === blob.size) { nativeSynced.add(fileId); return true; }
       const CHUNK = 384 * 1024;
       for (let at = 0; at < blob.size; at += CHUNK) {
         const data = await blobToBase64(blob.slice(at, at + CHUNK));
         if (!nativeEngine.writeChunk(fileId, data, at === 0, at + CHUNK >= blob.size)) return false;
       }
+      nativeSynced.add(fileId);
       return true;
     })().catch(() => false).finally(() => fileSyncs.delete(fileId));
     fileSyncs.set(fileId, job);
@@ -2140,6 +2143,7 @@ function stopClip(rt) {
   }
   rt.activeClipAudio = null;
   rt.activeClipObj = null;
+  rt.activeClipCleanup = null;
   rt.clipLoading = false;
   rt.clipToken = (rt.clipToken || 0) + 1;
   rt.duckFactor = 1.0;
@@ -2147,9 +2151,15 @@ function stopClip(rt) {
 }
 
 async function triggerClipForChannel(ch, rt, clipObj) {
-  if (!ch || !rt || !clipObj || rt.clipLoading || rt.activeClipAudio || !rt.isPlaying) return;
+  if (!ch || !rt || !clipObj || rt.activeClipAudio || !rt.isPlaying) return;
+  if (rt.clipLoading) {
+    // लोडिंग 8 सेकंड से ज़्यादा अटकी हो (जैसे background में) तो उसे छोड़कर नया प्रयास
+    if (Date.now() - (rt.clipLoadStartMs || 0) < 8000) return;
+    rt.clipToken = (rt.clipToken || 0) + 1;
+  }
 
   rt.clipLoading = true;
+  rt.clipLoadStartMs = Date.now();
   const token = rt.clipToken = (rt.clipToken || 0) + 1;
 
   let clipUrl = null;
@@ -2164,6 +2174,7 @@ async function triggerClipForChannel(ch, rt, clipObj) {
     if (clipAudio && rt.activeClipAudio === clipAudio) {
       rt.activeClipAudio = null;
       rt.activeClipObj = null;
+      rt.activeClipCleanup = null;
       rampDuck(ch, rt, 1);
     }
   };
@@ -2172,12 +2183,20 @@ async function triggerClipForChannel(ch, rt, clipObj) {
     await ensureAudioContext();
     if (token !== rt.clipToken || !rt.isPlaying) return;
 
-    const blob = await getAudioBlob(clipObj.fileId);
-    if (!blob) throw new Error('Clip audio file missing');
-    if (token !== rt.clipToken || !rt.isPlaying) return;
-
-    clipUrl = URL.createObjectURL(blob);
+    const fast = !!(nativeEngine && nativeSynced.has(clipObj.fileId));
+    if (!fast) {
+      const blob = await getAudioBlob(clipObj.fileId);
+      if (!blob) throw new Error('Clip audio file missing');
+      if (token !== rt.clipToken || !rt.isPlaying) return;
+      clipUrl = URL.createObjectURL(blob);
+    }
     clipAudio = await createAudio(clipObj.fileId, clipUrl);
+    if (!clipAudio.isNative && !clipUrl) {
+      const blob2 = await getAudioBlob(clipObj.fileId);
+      if (!blob2) throw new Error('Clip audio file missing');
+      clipUrl = URL.createObjectURL(blob2);
+      clipAudio.src = clipUrl;
+    }
     if (token !== rt.clipToken || !rt.isPlaying) {
       cleanupClip();
       return;
@@ -2203,6 +2222,8 @@ async function triggerClipForChannel(ch, rt, clipObj) {
 
     rt.activeClipAudio = clipAudio;
     rt.activeClipObj = clipObj;
+    rt.activeClipCleanup = cleanupClip;
+    rt.activeClipStartMs = Date.now();
     rampDuck(ch, rt, duckTarget());
 
     clipAudio.onended = cleanupClip;
@@ -2377,7 +2398,14 @@ function checkActiveTracksCompletion(nowMs = Date.now()) {
       }
     }
 
-    if (ch.clipsActive && !rt.activeClipAudio && !rt.clipLoading && ch.clips && ch.clips.length > 0) {
+    if (rt.activeClipAudio && rt.activeClipCleanup) {
+      const ca = rt.activeClipAudio;
+      const cd = ca.duration || 0;
+      const done = ca.ended || (cd > 0 && (ca.currentTime || 0) >= cd - 0.1) ||
+        (cd > 0 && nowMs - (rt.activeClipStartMs || nowMs) > cd * 1000 + 3000);
+      if (done) rt.activeClipCleanup();
+    }
+    if (ch.clipsActive && !rt.activeClipAudio && ch.clips && ch.clips.length > 0) {
       for (const c of ch.clips) {
         const targetSec = Number(c.atSec) || 0;
         if (!c.played && cur >= targetSec && (!rt.clipRetryAfterMs || Date.now() >= rt.clipRetryAfterMs)) {
