@@ -23,19 +23,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies and prepare web assets
+      - name: Install dependencies & Add Android
         run: |
           npm install
-          npm run build
-
-      - name: Add Android platform
-        run: |
-          if [ ! -d android ]; then
-            npx cap add android
-          fi
-
-      - name: Verify Capacitor web assets
-        run: test -f www/index.html && test -f www/manifest.webmanifest && test -f www/sw.js
+          npx cap add android
 
       - name: Add Native Lockscreen Media Card, Seekbar & Safe Area to MainActivity
         run: |
@@ -54,7 +45,10 @@ jobs:
           import android.app.PendingIntent;
           import android.content.Intent;
           import android.os.Build;
+          import android.net.Uri;
           import android.os.Bundle;
+          import androidx.activity.result.ActivityResultLauncher;
+          import androidx.activity.result.contract.ActivityResultContracts;
           import android.os.Handler;
           import android.os.Looper;
           import android.webkit.WebView;
@@ -78,15 +72,22 @@ jobs:
                   @Override
                   public void run() {
                       runJs("if (window.nativeTick) window.nativeTick();");
-                      tickHandler.postDelayed(this, 500);
+                      tickHandler.postDelayed(this, 100);
                   }
               };
               private MediaSessionCompat mediaSession;
               private NativeAudio nativeAudio;
+              private ActivityResultLauncher<Uri> folderLauncher;
 
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+
+                  folderLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), uri -> {
+                      if (uri != null && nativeAudio != null) {
+                          FolderImporter.importTree(this, uri, nativeAudio, this::runJs);
+                      }
+                  });
 
                   View rootView = findViewById(android.R.id.content);
                   if (rootView != null) {
@@ -265,6 +266,13 @@ jobs:
                   public void clearCard() {
                       hideCard();
                   }
+
+                  @JavascriptInterface
+                  public void pickFolder() {
+                      runOnUiThread(() -> {
+                          if (folderLauncher != null) folderLauncher.launch(null);
+                      });
+                  }
               }
 
               @Override
@@ -378,6 +386,7 @@ jobs:
 
           import java.io.File;
           import java.io.FileOutputStream;
+          import java.io.RandomAccessFile;
           import java.util.ArrayList;
           import java.util.HashMap;
           import java.util.LinkedHashMap;
@@ -496,6 +505,26 @@ jobs:
                       return false;
                   }
                   return !last || part.renameTo(fileFor(fileId));
+              }
+
+              // Add Folder: चुनी फ़ाइल के टुकड़े (base64) JS को देना
+              @JavascriptInterface
+              public String readChunk(String fileId, double offset, double len) {
+                  try (RandomAccessFile raf = new RandomAccessFile(fileFor(fileId), "r")) {
+                      long off = (long) offset;
+                      long left = raf.length() - off;
+                      if (left <= 0) return "";
+                      byte[] buf = new byte[(int) Math.min((long) len, left)];
+                      raf.seek(off);
+                      int n = raf.read(buf);
+                      return n <= 0 ? "" : Base64.encodeToString(buf, 0, n, Base64.NO_WRAP);
+                  } catch (Exception e) {
+                      return "";
+                  }
+              }
+
+              public File importTarget(String fileId) {
+                  return fileFor(fileId);
               }
 
               @JavascriptInterface
@@ -808,6 +837,125 @@ jobs:
           }
           EOF
 
+          cat << 'EOF' > "$(dirname "$MAIN_ACT")/FolderImporter.java"
+          package com.balramsevak.channelsoundboard;
+
+          import android.content.Context;
+          import android.database.Cursor;
+          import android.net.Uri;
+          import android.provider.DocumentsContract;
+
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.io.InputStream;
+          import java.util.ArrayList;
+          import java.util.Collections;
+          import java.util.Comparator;
+          import java.util.List;
+          import java.util.Locale;
+
+          // Add Folder (Android): चुने गए फ़ोल्डर (और उसके अंदर के सब-फ़ोल्डर) से सिर्फ़ audio फ़ाइलें app की storage में कॉपी करता है,
+          // फिर JS के window.onNativeFolder(json) को बताता है। बाकी फ़ाइलें छोड़ दी जाती हैं और गिनती JS को भेजी जाती है।
+          public class FolderImporter {
+              public interface Js { void run(String js); }
+
+              private static final String[] EXT = {
+                  ".mp3", ".wav", ".ogg", ".oga", ".m4a", ".aac", ".flac", ".opus", ".weba", ".webm", ".amr", ".3gp", ".mp4", ".wma", ".mka"
+              };
+
+              private static boolean isAudio(String name, String mime) {
+                  if (mime != null && mime.startsWith("audio/")) return true;
+                  if (name == null) return false;
+                  String n = name.toLowerCase(Locale.ROOT);
+                  for (String e : EXT) if (n.endsWith(e)) return true;
+                  return false;
+              }
+
+              private static void walk(Context ctx, Uri tree, String docId, List<String[]> out, int[] skipped) {
+                  Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, docId);
+                  Cursor c = null;
+                  try {
+                      c = ctx.getContentResolver().query(children, new String[] {
+                          DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                          DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                          DocumentsContract.Document.COLUMN_MIME_TYPE
+                      }, null, null, null);
+                      if (c == null) return;
+                      while (c.moveToNext()) {
+                          String id = c.getString(0);
+                          String name = c.getString(1);
+                          String mime = c.getString(2);
+                          if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) walk(ctx, tree, id, out, skipped);
+                          else if (isAudio(name, mime)) out.add(new String[] { id, name, mime == null ? "" : mime });
+                          else skipped[0]++;
+                      }
+                  } catch (Exception e) {
+                      // पढ़ न सकने वाला हिस्सा छोड़ दें
+                  } finally {
+                      if (c != null) c.close();
+                  }
+              }
+
+              static String quote(String s) {
+                  StringBuilder b = new StringBuilder("\"");
+                  for (int i = 0; i < s.length(); i++) {
+                      char ch = s.charAt(i);
+                      if (ch == '\\') b.append("\\\\");
+                      else if (ch == '"') b.append("\\\"");
+                      else if (ch < 0x20 || ch == 0x2028 || ch == 0x2029) b.append(String.format("\\u%04x", (int) ch));
+                      else b.append(ch);
+                  }
+                  return b.append('"').toString();
+              }
+
+              public static void importTree(final Context ctx, final Uri tree, final NativeAudio audio, final Js js) {
+                  new Thread(new Runnable() {
+                      @Override
+                      public void run() {
+                          List<String[]> found = new ArrayList<String[]>();
+                          int[] skipped = new int[] { 0 };
+                          try {
+                              walk(ctx, tree, DocumentsContract.getTreeDocumentId(tree), found, skipped);
+                          } catch (Exception e) {
+                              // खाली सूची भेजी जाएगी
+                          }
+                          Collections.sort(found, new Comparator<String[]>() {
+                              @Override
+                              public int compare(String[] a, String[] b) { return a[1].compareToIgnoreCase(b[1]); }
+                          });
+                          StringBuilder json = new StringBuilder("{\"files\":[");
+                          int n = 0;
+                          long stamp = System.currentTimeMillis();
+                          for (String[] f : found) {
+                              String fileId = "imp_" + stamp + "_" + n;
+                              File dst = audio.importTarget(fileId);
+                              long size = 0;
+                              try (InputStream in = ctx.getContentResolver().openInputStream(DocumentsContract.buildDocumentUriUsingTree(tree, f[0]));
+                                   FileOutputStream out = new FileOutputStream(dst)) {
+                                  if (in == null) { skipped[0]++; continue; }
+                                  byte[] buf = new byte[65536];
+                                  int r;
+                                  while ((r = in.read(buf)) > 0) { out.write(buf, 0, r); size += r; }
+                              } catch (Exception e) {
+                                  dst.delete();
+                                  skipped[0]++;
+                                  continue;
+                              }
+                              if (n > 0) json.append(',');
+                              json.append("{\"path\":").append(quote(fileId))
+                                  .append(",\"name\":").append(quote(f[1]))
+                                  .append(",\"mime\":").append(quote(f[2]))
+                                  .append(",\"size\":").append(size).append('}');
+                              n++;
+                          }
+                          json.append("],\"skipped\":").append(skipped[0]).append('}');
+                          js.run("if (window.onNativeFolder) window.onNativeFolder(" + quote(json.toString()) + ");");
+                      }
+                  }).start();
+              }
+          }
+          EOF
+
       - name: Add WakeLock & Audio Permissions to AndroidManifest
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
@@ -840,5 +988,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ChannelSoundboard-v20.1-APK
+          name: ChannelSoundboard-v20-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
