@@ -1,7 +1,7 @@
 {
   "name": "channel-soundboard",
   "version": "20.0.0",
-  "description": "Channel Soundboard Mobile App - Balram Sevak",
+  "description": "Channel Soundboard Mobile App - Swami Anand Balram",
   "main": "www/index.html",
   "scripts": {
     "build": "echo 'Static web files ready'"
