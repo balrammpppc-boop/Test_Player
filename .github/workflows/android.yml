@@ -83,6 +83,11 @@ jobs:
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
 
+                  if (Build.VERSION.SDK_INT >= 33
+                          && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                      requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 4201);
+                  }
+
                   folderLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), uri -> {
                       if (uri != null && nativeAudio != null) {
                           FolderImporter.importTree(this, uri, nativeAudio, this::runJs);
@@ -272,6 +277,56 @@ jobs:
                       runOnUiThread(() -> {
                           if (folderLauncher != null) folderLauncher.launch(null);
                       });
+                  }
+                  @JavascriptInterface
+                  public void openSettings(String kind) {
+                      runOnUiThread(() -> openSystemSettings(kind));
+                  }
+              }
+
+              private boolean tryStart(Intent i) {
+                  try {
+                      i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                      startActivity(i);
+                      return true;
+                  } catch (Exception e) {
+                      return false;
+                  }
+              }
+
+              private Intent appInfoIntent() {
+                  Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                  i.setData(Uri.parse("package:" + getPackageName()));
+                  return i;
+              }
+
+              private void openSystemSettings(String kind) {
+                  if ("battery".equals(kind)) {
+                      Intent i = new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+                      if (tryStart(i)) return;
+                      tryStart(appInfoIntent());
+                  } else if ("notif".equals(kind)) {
+                      Intent i = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                      i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
+                      if (tryStart(i)) return;
+                      tryStart(appInfoIntent());
+                  } else if ("autostart".equals(kind)) {
+                      String[][] targets = {
+                          {"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+                          {"com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+                          {"com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"},
+                          {"com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+                          {"com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"},
+                          {"com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"}
+                      };
+                      for (String[] t : targets) {
+                          Intent i = new Intent();
+                          i.setComponent(new android.content.ComponentName(t[0], t[1]));
+                          if (tryStart(i)) return;
+                      }
+                      tryStart(appInfoIntent());
+                  } else {
+                      tryStart(appInfoIntent());
                   }
               }
 
@@ -959,7 +1014,7 @@ jobs:
       - name: Add WakeLock & Audio Permissions to AndroidManifest
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.WAKE_LOCK" \/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" \/>\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" \/>/' "$MANIFEST"
+          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.WAKE_LOCK" \/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" \/>\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" \/>/' "$MANIFEST"
           sed -i 's/<\/application>/    <service android:name=".PlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback" \/>\n    <\/application>/' "$MANIFEST"
           grep -q "PlaybackService" "$MANIFEST"
           grep -q "FOREGROUND_SERVICE_MEDIA_PLAYBACK" "$MANIFEST"
