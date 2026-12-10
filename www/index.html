@@ -3605,6 +3605,1406 @@ const HELP_TEXT = {
       <p>Note: if battery/background limits are strict and the app gets fully closed, the in-app "Start playback" timers cannot run — so please apply the settings above.</p>`
   }
 };
+HELP_TEXT.ne = {
+    install: () => `
+      <h4>APK इन्स्टल गर्ने</h4>
+      <ol>
+        <li>APK फाइल (<b>ChannelSoundboard…apk</b>) आफ्नो फोनमा डाउनलोड गर्नुहोस्।</li>
+        <li>फाइल म्यानेजर वा Downloads मा त्यो फाइललाई ट्याप गर्नुहोस्।</li>
+        <li><b>Install</b> ट्याप गर्नुहोस्, सकिएपछि <b>Open</b> ट्याप गर्नुहोस्।</li>
+      </ol>
+      <h4>अज्ञात एप इन्स्टल गर्ने अनुमति दिने</h4>
+      <p>Play Store बाहिरका APK का लागि यो अनुमति चाहिन्छ। तपाईंले APK खोल्ने एपलाई (Chrome, Files, WhatsApp आदि) यो अनुमति दिनुपर्छ।</p>
+      <ul>
+        <li><b>Android 8 र माथि:</b> "not allowed to install unknown apps from this source" सन्देश आउँदा <b>Settings</b> ट्याप गर्नुहोस् → <b>Allow from this source</b> अन गर्नुहोस् → फर्केर Install ट्याप गर्नुहोस्।</li>
+        <li><b>Samsung:</b> Settings → Apps → तीन थोप्ला → Special access → Install unknown apps।</li>
+        <li><b>Xiaomi/Redmi/POCO:</b> Settings → Privacy protection (वा Apps) → Special permissions → Install unknown apps।</li>
+        <li><b>Vivo/iQOO, Oppo/Realme:</b> Settings → Apps/Security → Install unknown apps (वा "External sources")।</li>
+        <li><b>Android 7 र तल:</b> Settings → Security → Unknown sources अन गर्नुहोस्।</li>
+      </ul>
+      <h4>इन्स्टल गर्दा आउने सामान्य समस्याहरू</h4>
+      <ul>
+        <li><b>"App not installed":</b> नयाँ APK ले कहिलेकाहीँ इन्स्टल भइसकेको एपलाई अपडेट गर्न सक्दैन (साइनिङ की फरक भएमा)। पुरानो एप अनइन्स्टल गरेर नयाँ इन्स्टल गर्नुहोस्। ध्यान दिनुहोस्: अनइन्स्टल गर्दा एपभित्र राखिएका गीत र सेटिङ मेटिन्छन्।</li>
+        <li><b>"Parse error" / "Package appears to be invalid":</b> डाउनलोड अधुरो छ। फेरि डाउनलोड गर्नुहोस्।</li>
+        <li><b>पर्याप्त ठाउँ छैन:</b> स्टोरेज खाली गर्नुहोस् (एपले तपाईंका गीतको आफ्नै प्रति राख्छ)।</li>
+        <li><b>Play Protect चेतावनी:</b> <b>More details → Install anyway</b> ट्याप गर्नुहोस्।</li>
+        <li><b>Install बटन खैरो भएको / केही नभएको:</b> माथिको अज्ञात एपको अनुमति फेरि जाँच गर्नुहोस्।</li>
+      </ul>
+      <h4>एप पहिलो पटक खोल्ने</h4>
+      <ol>
+        <li>एप खोल्नुहोस्। Android 13+ मा यसले <b>Notifications</b> को अनुमति माग्छ — <b>Allow</b> ट्याप गर्नुहोस् (लकस्क्रिन कार्ड यसैमा भर पर्छ)।</li>
+        <li><b>+ गीत थप्नुहोस्</b> ट्याप गर्नुहोस्, आफ्ना गीत छान्नुहोस्, अनि कुनै गीतमा ▶ थिच्नुहोस्।</li>
+        <li>लकस्क्रिन/ब्याकग्राउन्डमा अवरोध नभई बजाउन "आवश्यक मोबाइल सेटिङ" पनि पूरा गर्नुहोस्।</li>
+      </ol>
+      <h4>अपडेट इन्स्टल गर्ने</h4>
+      <ol>
+        <li>नयाँ APK डाउनलोड गरेर उसरी नै Install ट्याप गर्नुहोस् — सामान्यतया यो पुरानो संस्करणमाथि इन्स्टल हुन्छ र तपाईंका गीत/सेटिङ जोगिन्छन्।</li>
+        <li>"App not installed" आएमा पहिले पुरानो एप अनइन्स्टल गर्नुहोस् (डेटा मेटिनेछ)।</li>
+      </ol>`,
+    use: () => `
+      <h4>१. लेआउट</h4>
+      <ul>
+        <li><b>माथि:</b> छानिएको/बजिरहेको गीतको वेभफर्म, बितेको र बाँकी समय (HH:MM:SS), र त्यसमुनि गीतको नाम।</li>
+        <li><b>बायाँ प्यानल:</b> ट्रान्सपोर्ट बटन, मोड बटन र मास्टर भोल्युम।</li>
+        <li><b>बीचमा — पेज ट्याब:</b> प्रत्येक पेज छुट्टै प्लेलिस्ट हो।</li>
+        <li><b>तल — च्यानल स्ट्रिप:</b> प्रत्येक गीतका लागि एउटा स्ट्रिप (फेडरसहित)।</li>
+      </ul>
+      <h4>२. गीत थप्ने</h4>
+      <ul>
+        <li><b>+ गीत थप्नुहोस्:</b> एउटा वा धेरै अडियो फाइल छान्नुहोस्।</li>
+        <li><b>फोल्डर थप्नुहोस्:</b> फोल्डर (र त्यसका सब-फोल्डर) भित्रका सबै समर्थित अडियो फाइल थपिन्छन्; अन्य फाइल छोडिन्छन् र सन्देशले कतिवटा छोडियो भन्ने बताउँछ।</li>
+        <li>गीतहरू एपभित्र कपी हुन्छन्, त्यसैले अफलाइन बज्छन्।</li>
+      </ul>
+      <h4>३. स्ट्रिपका बटन</h4>
+      <ul>
+        <li><b>🎙 क्लिप:</b> यो गीतमाथि बजाइने छोटा गीत र मौन टाइमरका लागि डायलग। ब्याजले कतिवटा गीत/टाइमर बाँकी छन् देखाउँछ।</li>
+        <li><b>🔊 / 🔇 गोलो बटन:</b> यो गीत म्युट / अनम्युट गर्ने।</li>
+        <li><b>हरियो/पहेँलो गोलो बटन:</b> हरियो = गीत प्लेलिस्टमै रहन्छ; पहेँलो = पूरै बजेपछि हटाइन्छ र अर्को गीत बज्छ।</li>
+        <li><b>▶ / ⏸:</b> गीत बजाउने / रोक्ने।</li>
+        <li><b>फेडर:</b> भोल्युमका लागि तान्नुहोस्। फेडरमा <b>डबल-क्लिक / डबल-ट्याप</b> गर्दा गीत छानिन्छ र माथि यसको वेभफर्म देखिन्छ।</li>
+        <li><b>गीतको नाम ट्याप गर्नुहोस्:</b> "गीत सेटिङ" खुल्छ।</li>
+        <li><b>⠿ थिचेर तान्नुहोस्:</b> गीतको क्रम फेर्न। पेजको क्रम फेर्न पेज ट्याबलाई त्यसरी नै तान्नुहोस्।</li>
+        <li><b>⏱ र ⏭ चिह्न:</b> ⏱ = गीतमा टाइमर सेट छ; ⏭ = "बजिरहेको गीत सकिएपछि यो गीत सुरु गर्नुहोस्" अन छ।</li>
+      </ul>
+      <h4>४. वेभफर्मबाट सिक गर्ने</h4>
+      <p>माथिको वेभफर्ममा ट्याप गर्नुहोस् वा तान्नुहोस् — गीत त्यही बिन्दुमा जान्छ। गीत रोकिएको भए ▶ ले त्यहींबाट सुरु गर्छ। सेतो रेखाले हालको स्थान जनाउँछ।</p>
+      <h4>५. बायाँ प्यानल</h4>
+      <ul>
+        <li><b>⏮ / ⏭:</b> अघिल्लो / अर्को गीत। <b>⏪ / ⏩:</b> १० सेकेन्ड पछाडि / अगाडि। बीचको बटन: बजिरहेका सबै गीत रोक्ने/फेरि सुरु गर्ने।</li>
+        <li><b>मल्टिप्ले:</b> अन हुँदा धेरै गीत सँगै बज्न सक्छन्। <b>सफल:</b> जारी ले अर्को गीत जथाभावी छान्छ।</li>
+        <li><b>EQ:</b> इक्वलाइजर प्रिसेट र बास बुस्ट।</li>
+        <li><b>पेज:रोक / पेज:जारी / पेज:मल्टि:</b> रोक = पेजका गीत एक पटक बजेर रोकिन्छन्; जारी = यो पेज सकिएपछि अर्को पेज बज्छ; मल्टि = फरक पेजका गीत सँगै बज्न सक्छन्।</li>
+        <li><b>अन्त्य बटन (⏹ रोक्नुहोस् / 🔁 दोहोर्‍याउनुहोस् / ⏭ जारी):</b> खुला पेजको गीत सकिएपछि के हुने — रोकिने, दोहोरिने वा अर्को बज्ने। प्रत्येक पेजको आफ्नै सेटिङ हुन्छ।</li>
+        <li><b>⚙ सेटिङ:</b> तल हेर्नुहोस्।</li>
+        <li><b>🕒 बजेको / जम्मा समय:</b> खुला पेजको। बजेको समय शून्य गर्न यसमा ट्याप गर्नुहोस्। <b>खाली:</b> पेजका सबै गीत हटाउँछ (पक्का गर्न दुई पटक थिच्नुहोस्)।</li>
+        <li><b>मास्टर स्लाइडर:</b> सबै गीतको समग्र भोल्युम।</li>
+      </ul>
+      <h4>६. पेज</h4>
+      <ul>
+        <li><b>+ पेज:</b> नयाँ पेज। खोल्न ट्याब ट्याप गर्नुहोस्; <b>पहिले नै खुला ट्याबमा फेरि ट्याप गर्दा</b> "पेज सेटिङ" खुल्छ।</li>
+        <li>बजिरहेको गीत भएको कुनै पनि पेजको ट्याबमा ▶ देखिन्छ।</li>
+        <li><b>पेज सेटिङ:</b> नाम फेरेर सुरक्षित गर्नुहोस्; टाइमर; मेटाउनुहोस् (यसका गीत अर्को पेजमा सरिन्छन्); नक्कल (गीतसहित प्रति)।</li>
+      </ul>
+      <h4>७. गीत सेटिङ</h4>
+      <ul>
+        <li><b>गीतको नाम:</b> फेर्ने बित्तिकै लागू हुन्छ।</li>
+        <li><b>टाइमर, बदल्नुहोस् (अडियो फाइल साट्ने), मेटाउनुहोस्।</b></li>
+        <li><b>बजिरहेको गीत सकिएपछि यो गीत सुरु गर्नुहोस्:</b> अन हुँदा कुनै पनि पेजको कुनै बजिरहेको गीत आफैं सकिएपछि यो गीत सुरु हुन्छ। सुरु भएपछि यो आफैं अफ हुन्छ। पर्खाइमा रहेको गीत जारी को अर्को गीतभन्दा अघि बज्छ।</li>
+        <li><b>पेजमा सार्नुहोस् + सुरक्षित गर्नुहोस्:</b> छानिएको पेजमा गीतको प्रति बनाइन्छ।</li>
+      </ul>
+      <h4>८. टाइमर (पेज र गीत)</h4>
+      <ul>
+        <li>घण्टा र मिनेट छान्नुहोस्, "टाइमर सकिएपछि" मा <b>बजाउन रोक्नुहोस्</b> वा <b>बजाउन सुरु गर्नुहोस्</b> छान्नुहोस्, अनि <b>सुरु</b> थिच्नुहोस्।</li>
+        <li><b>बजाउन रोक्नुहोस्:</b> काउन्टडाउन त्यो पेज/गीत साँच्चै बज्दा मात्र चल्छ। रोक्दा यो ठप्प हुन्छ र फेरि सुरु गर्दा जारी रहन्छ। सकिएपछि पेज/गीत रोकिन्छ (फेडसहित)।</li>
+        <li><b>बजाउन सुरु गर्नुहोस्:</b> तोकिएको समय बितेपछि पेजको पहिलो गीत / त्यो गीत आफैं सुरु हुन्छ।</li>
+        <li>गीतको टाइमरमा <b>"आफ्नै समयमा मात्र"</b> बक्सले गीतलाई जारी/सफलबाट बाहिर राख्छ; यो आफ्नै टाइमरमा मात्र बज्छ।</li>
+        <li>टाइमर चल्दा ⏱ र बाँकी समय पेज ट्याब / गीतमा देखिन्छ र सकिएपछि हट्छ। रद्द गर्न टाइमर खोल्नुहोस् र <b>टाइमर हटाउनुहोस्</b> थिच्नुहोस् (वा ० घण्टा ० मिनेटमा सुरु थिच्नुहोस्)।</li>
+      </ul>
+      <h4>९. क्लिप: गीत र मौन टाइमर</h4>
+      <ul>
+        <li><b>गीतहरू → गीत थप्नुहोस्:</b> एउटा वा धेरै छोटा गीत थप्नुहोस्। प्रत्येकका लागि "बज्ने समय (मिनेट)" ले मुख्य गीतको कति मिनेटमा त्यो बज्ने भन्ने बताउँछ (जस्तै २, ५ वा १.५)। ▶ ले पूर्वावलोकन गर्छ, ✕ ले हटाउँछ, <b>गीत हटाउनुहोस्</b> ले सबै हटाउँछ। क्लिप बज्दा मुख्य गीत सेटिङको "क्लिप बज्दा गीत घटाउने" स्तरमा घटाइन्छ।</li>
+        <li><b>मौन टाइमर → टाइमर थप्नुहोस्:</b> जतिवटा पनि (टाइमर-१, टाइमर-२ …)। प्रत्येकमा रोक्ने (मिनेट) र सुरु (मिनेट) हुन्छ: रोक्ने समयमा गीत फेड भएर मौन हुन्छ र सुरु समयमा फेरि फेड इन हुन्छ। गीत रोकिँदैन — अघि बढिरहन्छ। सुरु समय रोक्ने समयभन्दा पछि हुनुपर्छ।</li>
+        <li><b>लागू गर्नुहोस्:</b> दुवै गीतमा लागू गर्छ। (केही थपिएको छैन भने सन्देश आउँछ।)</li>
+        <li>यी सबै गीतको बजिरहेको स्थान अनुसार चल्छन्, घडी अनुसार होइन, त्यसैले रोक्दा/फेरि सुरु गर्दा पनि ठीक रहन्छन्।</li>
+      </ul>
+      <h4>१०. सेटिङ</h4>
+      <ul>
+        <li><b>भाषा:</b> १२ भाषामध्ये एउटा; तुरुन्तै बदलिन्छ र सम्झिन्छ (उर्दू र अरबीमा दायाँ-देखि-बायाँ लेआउट)।</li>
+        <li><b>अडियो:</b> फेड इन / आउट (०–६ सेकेन्ड), क्रसफेड (०–१० सेकेन्ड), क्लिप बज्दा गीत घटाउने %, आवाज बढाउनुहोस् (dB)।</li>
+        <li><b>डिस्प्ले:</b> थिम — अँध्यारो, उज्यालो, निलो, हरियो।</li>
+        <li><b>पेज बज्ने समय:</b> प्रत्येक पेजको जम्मा लम्बाइ र बजेको समय; "बजेको समय शून्य गर्नुहोस्" ले बजेको समय शून्य गर्छ।</li>
+        <li><b>सहायता:</b> यही गाइड।</li>
+      </ul>
+      <h4>११. सामान्य समस्या र समाधान</h4>
+      <ul>
+        <li><b>लकस्क्रिन/ब्याकग्राउन्डमा बजाइ रोकिन्छ:</b> "आवश्यक मोबाइल सेटिङ" का ब्याट्री र ब्याकग्राउन्ड सेटिङ गर्नुहोस्।</li>
+        <li><b>लकस्क्रिन कार्ड छैन:</b> Notifications को अनुमति दिनुहोस्।</li>
+        <li><b>गीत थपिँदैन:</b> यो अडियो फाइल हो र फोनमा खाली ठाउँ छ भन्ने निश्चित गर्नुहोस्।</li>
+        <li><b>आवाज कम छ:</b> फेडर, मास्टर, र सेटिङ → अडियो → आवाज बढाउनुहोस् बढाउनुहोस्।</li>
+        <li><b>अर्को गीत बज्दैन:</b> त्यो पेजको अन्त्य बटन ⏭ जारी मा राख्नुहोस्, र गीतमा "आफ्नै समयमा मात्र" टिक नलागेको निश्चित गर्नुहोस्।</li>
+        <li><b>क्लिप/मौन चलेन:</b> क्लिप डायलगमा <b>लागू गर्नुहोस्</b> थिचेको जाँच गर्नुहोस्।</li>
+      </ul>`,
+    mobile: () => `
+      <p>तलका सेटिङले एपलाई लकस्क्रिन र ब्याकग्राउन्डमा बजिरहन मद्दत गर्छन्। प्रत्येक बटनले सम्बन्धित Android सेटिङ स्क्रिन खोल्छ (केही फोनमा यसको सट्टा एप-जानकारी स्क्रिन खुल्छ)। मेनुको नाम Android संस्करण अनुसार अलि फरक हुन्छ।</p>
+      ${mobItem(1, 'ब्याट्री अप्टिमाइजेसन अफ / Unrestricted', 'ब्याट्री जोगाउन Android ले ब्याकग्राउन्ड एप रोक्न सक्छ, जसले बजाइ अन्त्य गर्न सक्छ।',
+        ['ब्याट्री सूचीमा <b>Channel Soundboard</b> खोज्नुहोस्।', '<b>Don\'t optimize / Unrestricted / No restrictions</b> छान्नुहोस्।'],
+        ['<b>Samsung:</b> Settings → Apps → Channel Soundboard → Battery → <b>Unrestricted</b>।', '<b>Xiaomi/Redmi/POCO:</b> Settings → Apps → Manage apps → Channel Soundboard → Battery saver → <b>No restrictions</b>।', '<b>Vivo/iQOO:</b> Settings → Battery → Background power consumption → Channel Soundboard → <b>Allow</b>।', '<b>Oppo/Realme/OnePlus:</b> Settings → Battery → (App battery management) → Channel Soundboard → <b>Allow background activity</b>।', '<b>Pixel/Stock:</b> Settings → Apps → Channel Soundboard → App battery usage → <b>Unrestricted</b>।'], 'battery')}
+      ${mobItem(2, 'ब्याकग्राउन्ड गतिविधिको अनुमति', 'स्क्रिन अफ हुँदा वा अर्को एपमा जाँदा एपलाई चलिरहन दिन्छ।',
+        ['App info → Battery (वा Power) खोल्नुहोस्।', '<b>Allow background activity / Allow background usage</b> अन गर्नुहोस्।'],
+        ['<b>Samsung:</b> App info → Battery → Allow background activity।', '<b>Xiaomi/Redmi:</b> App info → Battery saver → No restrictions।', '<b>Vivo:</b> App info → Battery → High background power consumption → Allow।', '<b>Oppo/Realme:</b> App info → Battery usage → Allow background activity।'], 'appinfo')}
+      ${mobItem(3, 'अटो स्टार्टको अनुमति (उपलब्ध भएमा)', 'केही ब्रान्डले Auto start अनुमति नदिएसम्म एपलाई ब्याकग्राउन्डमा चल्न दिँदैनन्।',
+        ['Auto start / Startup manager को सूची खोल्नुहोस्।', 'Channel Soundboard <b>अन</b> गर्नुहोस्।'],
+        ['<b>Xiaomi/Redmi/POCO:</b> Settings → Apps → Permissions → Autostart।', '<b>Oppo/Realme:</b> Settings → Apps → Auto launch (वा Startup manager)।', '<b>Vivo/iQOO:</b> Settings → Apps → Autostart (वा i Manager → App manager → Autostart)।', '<b>Samsung / Pixel:</b> यस्तो सेटिङ छैन — Samsung मा एपलाई Battery → Background usage limits → "Never sleeping apps" मा थप्दा मद्दत मिल्छ।'], 'autostart')}
+      ${mobItem(4, 'सूचनाको अनुमति (Notifications)', 'बजाइको सूचना / लकस्क्रिन कार्ड र यसका प्ले-पज बटन यसैमा भर पर्छन्। (Android 13 र माथि अनिवार्य।)',
+        ['Notifications खोल्नुहोस्।', '<b>Allow notifications</b> अन गर्नुहोस्।'],
+        ['<b>सबै ब्रान्ड:</b> Settings → Apps → Channel Soundboard → Notifications → अन।', 'एप पहिलो पटक खोल्दा अनुमति प्रम्प्टमा <b>Allow</b> ट्याप गर्दा पनि यही हुन्छ।'], 'notif')}
+      ${mobItem(5, 'Recent Apps मा एप लक गर्ने', 'केही ब्रान्डले Recent apps खाली गर्दा एप पूरै बन्द गर्छन्। लक गर्दा यो जीवित रहन्छ।',
+        ['Recent apps खोल्नुहोस्।', 'Channel Soundboard को कार्ड <b>Lock / Pin</b> गर्नुहोस्।'],
+        ['<b>Samsung:</b> आइकन ट्याप गर्नुहोस् → Keep open।', '<b>Xiaomi/Redmi:</b> कार्डमा थिचिराख्नुहोस् → लक आइकन।', '<b>Vivo/Oppo/Realme:</b> कार्ड तल तान्नुहोस् वा ⋮ → Lock।'], null)}
+      <h4>Alarms &amp; reminders / Exact alarm अनुमति</h4>
+      <p><b>यो एपलाई यसको आवश्यकता छैन।</b> एपका सबै टाइमर एपभित्रै (बजिरहेको अडियोसँगै, foreground service मार्फत) चल्छन्, फोनको अलार्म मार्फत होइन। त्यसैले तपाईंले "Alarms &amp; reminders" वा Exact alarm अनुमति दिनु पर्दैन, र एपले यो माग्दैन।</p>
+      <p>नोट: ब्याट्री/ब्याकग्राउन्ड सीमा कडा भई एप पूरै बन्द भयो भने एपभित्रका "बजाउन सुरु गर्नुहोस्" टाइमर चल्न सक्दैनन् — त्यसैले माथिका सेटिङ अवश्य लागू गर्नुहोस्।</p>`
+};
+HELP_TEXT.ur = {
+    install: () => `
+      <h4>APK انسٹال کرنا</h4>
+      <ol>
+        <li>APK فائل (<b>ChannelSoundboard…apk</b>) اپنے فون میں ڈاؤن لوڈ کریں۔</li>
+        <li>فائل مینیجر یا ڈاؤن لوڈز میں فائل پر ٹیپ کریں۔</li>
+        <li><b>Install</b> پر ٹیپ کریں، اور مکمل ہونے پر <b>Open</b> دبائیں۔</li>
+      </ol>
+      <h4>نامعلوم ایپس انسٹال کرنے کی اجازت دینا</h4>
+      <p>یہ اجازت Play Store کے باہر سے آنے والی APK فائلوں کے لیے درکار ہے۔ آپ یہ اجازت اسی ایپ کو دیتے ہیں جس سے APK کھولتے ہیں (Chrome، Files، WhatsApp وغیرہ)۔</p>
+      <ul>
+        <li><b>Android 8 اور اس سے اوپر:</b> جب "not allowed to install unknown apps from this source" کا پیغام آئے تو <b>Settings</b> پر ٹیپ کریں ← <b>Allow from this source</b> آن کریں ← واپس جا کر Install دبائیں۔</li>
+        <li><b>Samsung:</b> Settings ← Apps ← تین نقطے ← Special access ← Install unknown apps۔</li>
+        <li><b>Xiaomi/Redmi/POCO:</b> Settings ← Privacy protection (یا Apps) ← Special permissions ← Install unknown apps۔</li>
+        <li><b>Vivo/iQOO، Oppo/Realme:</b> Settings ← Apps/Security ← Install unknown apps (یا "External sources")۔</li>
+        <li><b>Android 7 اور اس سے نیچے:</b> Settings ← Security ← Unknown sources آن کریں۔</li>
+      </ul>
+      <h4>انسٹالیشن کے عام مسائل</h4>
+      <ul>
+        <li><b>"App not installed":</b> کبھی کبھی نئی APK پہلے سے انسٹال شدہ کاپی کو اپ ڈیٹ نہیں کر پاتی (جب سائننگ کی مختلف ہو)۔ پرانی ایپ ان انسٹال کریں، پھر نئی انسٹال کریں۔ نوٹ: ان انسٹال کرنے سے ایپ کے اندر محفوظ گانے اور ترتیبات مٹ جاتی ہیں۔</li>
+        <li><b>"Parse error" / "Package appears to be invalid":</b> ڈاؤن لوڈ ادھورا ہے۔ دوبارہ ڈاؤن لوڈ کریں۔</li>
+        <li><b>جگہ کم ہے:</b> اسٹوریج خالی کریں (ایپ آپ کے گانوں کی اپنی کاپی رکھتی ہے)۔</li>
+        <li><b>Play Protect کی وارننگ:</b> <b>More details → Install anyway</b> پر ٹیپ کریں۔</li>
+        <li><b>Install بٹن دھندلا ہے / کچھ نہیں ہوتا:</b> اوپر دی گئی نامعلوم ایپس کی اجازت دوبارہ چیک کریں۔</li>
+      </ul>
+      <h4>ایپ پہلی بار کھولنا</h4>
+      <ol>
+        <li>ایپ کھولیں۔ Android 13+ پر یہ <b>Notifications</b> کی اجازت مانگتی ہے — <b>Allow</b> پر ٹیپ کریں (لاک اسکرین کارڈ اسی پر منحصر ہے)۔</li>
+        <li><b>+ گانا شامل کریں</b> پر ٹیپ کریں، اپنے گانے منتخب کریں، پھر کسی بھی گانے پر ▶ دبائیں۔</li>
+        <li>لاک اسکرین/بیک گراؤنڈ میں بلا رکاوٹ پلے بیک کے لیے "موبائل کی ضروری ترتیبات" بھی مکمل کریں۔</li>
+      </ol>
+      <h4>اپ ڈیٹ انسٹال کرنا</h4>
+      <ol>
+        <li>نئی APK ڈاؤن لوڈ کریں اور اسی طرح Install پر ٹیپ کریں — عام طور پر یہ پرانے ورژن کے اوپر انسٹال ہو جاتی ہے اور آپ کے گانے/ترتیبات محفوظ رہتی ہیں۔</li>
+        <li>اگر "App not installed" آئے تو پہلے پرانی ایپ ان انسٹال کریں (ڈیٹا مٹ جائے گا)۔</li>
+      </ol>`,
+    use: () => `
+      <h4>1. ترتیب (لے آؤٹ)</h4>
+      <ul>
+        <li><b>اوپر:</b> منتخب/چلتے گانے کی ویوفارم، گزرا ہوا اور باقی وقت (HH:MM:SS)، اور اس کے نیچے گانے کا نام۔</li>
+        <li><b>بایاں پینل:</b> ٹرانسپورٹ بٹن، موڈ بٹن اور ماسٹر والیوم۔</li>
+        <li><b>درمیان — صفحہ ٹیبز:</b> ہر صفحہ ایک الگ پلے لسٹ ہے۔</li>
+        <li><b>نیچے — چینل اسٹرپس:</b> ہر گانے کے لیے ایک اسٹرپ (فیڈر کے ساتھ)۔</li>
+      </ul>
+      <h4>2. گانے شامل کرنا</h4>
+      <ul>
+        <li><b>+ گانا شامل کریں:</b> ایک یا کئی آڈیو فائلیں منتخب کریں۔</li>
+        <li><b>فولڈر شامل کریں:</b> فولڈر (اور اس کے سب فولڈرز) کی ہر تعاون یافتہ آڈیو فائل شامل کرتا ہے؛ باقی فائلیں چھوڑ دی جاتی ہیں اور پیغام بتاتا ہے کہ کتنی چھوڑی گئیں۔</li>
+        <li>گانے ایپ کے اندر کاپی ہو جاتے ہیں، اس لیے آف لائن بھی چلتے ہیں۔</li>
+      </ul>
+      <h4>3. اسٹرپ کے بٹن</h4>
+      <ul>
+        <li><b>🎙 کلپ:</b> اس گانے کے اوپر چلنے والے مختصر گانوں اور خاموشی ٹائمرز کا ڈائیلاگ۔ بیج دکھاتا ہے کہ کتنے گانے/ٹائمر ابھی باقی ہیں۔</li>
+        <li><b>🔊 / 🔇 گول بٹن:</b> اس گانے کو خاموش / آواز کے ساتھ کریں۔</li>
+        <li><b>سبز/پیلا گول بٹن:</b> سبز = گانا پلے لسٹ میں رہتا ہے؛ پیلا = مکمل چلنے کے بعد ہٹ جاتا ہے، اور اگلا گانا چلتا ہے۔</li>
+        <li><b>▶ / ⏸:</b> گانا چلائیں / روکیں۔</li>
+        <li><b>فیڈر:</b> آواز کے لیے گھسیٹیں۔ فیڈر پر <b>ڈبل کلک / ڈبل ٹیپ</b> کرنے سے گانا منتخب ہوتا ہے اور اوپر اس کی ویوفارم دکھائی دیتی ہے۔</li>
+        <li><b>گانے کے نام پر ٹیپ:</b> "گانے کی ترتیبات" کھلتی ہیں۔</li>
+        <li><b>⠿ کو دبائے رکھیں اور گھسیٹیں:</b> گانوں کی ترتیب بدلیں۔ صفحات کی ترتیب بدلنے کے لیے صفحہ ٹیب کو اسی طرح گھسیٹیں۔</li>
+        <li><b>⏱ اور ⏭ کے نشان:</b> ⏱ = گانے پر ٹائمر لگا ہے؛ ⏭ = "چلتا گانا ختم ہونے پر یہ گانا شروع کریں" آن ہے۔</li>
+      </ul>
+      <h4>4. ویوفارم سے آگے پیچھے جانا</h4>
+      <p>اوپر کی ویوفارم پر ٹیپ کریں یا گھسیٹیں — گانا اسی مقام پر پہنچ جاتا ہے۔ اگر گانا رکا ہوا ہو تو ▶ وہیں سے شروع کرتا ہے۔ سفید لکیر موجودہ مقام ظاہر کرتی ہے۔</p>
+      <h4>5. بایاں پینل</h4>
+      <ul>
+        <li><b>⏮ / ⏭:</b> پچھلا / اگلا گانا۔ <b>⏪ / ⏩:</b> 10 سیکنڈ پیچھے / آگے۔ درمیانی بٹن: چلتے ہوئے تمام گانے روکیں/دوبارہ چلائیں۔</li>
+        <li><b>ملٹی پلے:</b> آن ہو تو کئی گانے ایک ساتھ چل سکتے ہیں۔ <b>شفل:</b> جاری موڈ میں اگلا گانا بے ترتیب چنتا ہے۔</li>
+        <li><b>EQ:</b> ایکولائزر پری سیٹ اور بیس بوسٹ۔</li>
+        <li><b>صفحہ:رکیں / صفحہ:جاری / صفحہ:ملٹی:</b> رکیں = صفحے کے گانے ایک بار چل کر رک جاتے ہیں؛ جاری = یہ صفحہ ختم ہونے پر اگلا صفحہ چلتا ہے؛ ملٹی = مختلف صفحات کے گانے ایک ساتھ چل سکتے ہیں۔</li>
+        <li><b>اختتامی بٹن (⏹ رکیں / 🔁 دہرائیں / ⏭ جاری):</b> کھلے صفحے کا گانا ختم ہونے پر کیا ہو — رک جائے، دہرایا جائے، یا اگلا چلے۔ ہر صفحے کی اپنی ترتیب ہوتی ہے۔</li>
+        <li><b>⚙ ترتیبات:</b> نیچے دیکھیں۔</li>
+        <li><b>🕒 چلا / کل وقت:</b> کھلے صفحے کا۔ چلا ہوا وقت صفر کرنے کے لیے اس پر ٹیپ کریں۔ <b>صاف:</b> صفحے کے تمام گانے ہٹا دیتا ہے (تصدیق کے لیے دو بار دبائیں)۔</li>
+        <li><b>ماسٹر سلائیڈر:</b> تمام گانوں کی مجموعی آواز۔</li>
+      </ul>
+      <h4>6. صفحات</h4>
+      <ul>
+        <li><b>+ صفحہ:</b> نیا صفحہ۔ کھولنے کے لیے ٹیب پر ٹیپ کریں؛ "صفحہ کی ترتیبات" کھولنے کے لیے <b>پہلے سے کھلے ٹیب پر دوبارہ ٹیپ کریں</b>۔</li>
+        <li>جس صفحے میں کوئی گانا چل رہا ہو اس کے ٹیب پر ▶ نظر آتا ہے۔</li>
+        <li><b>صفحہ کی ترتیبات:</b> نام بدلیں + محفوظ کریں؛ ٹائمر؛ حذف کریں (اس کے گانے دوسرے صفحے میں چلے جاتے ہیں)؛ نقل (گانوں سمیت کاپی)۔</li>
+      </ul>
+      <h4>7. گانے کی ترتیبات</h4>
+      <ul>
+        <li><b>گانے کا نام:</b> بدلتے ہی لاگو ہو جاتا ہے۔</li>
+        <li><b>ٹائمر، تبدیل کریں (آڈیو فائل بدلیں)، حذف کریں۔</b></li>
+        <li><b>چلتا گانا ختم ہونے پر یہ گانا شروع کریں:</b> آن ہو تو جب کوئی بھی چلتا گانا (کسی بھی صفحے کا) خود ختم ہوگا، یہ گانا شروع ہو جائے گا۔ شروع ہونے کے بعد یہ خود بخود آف ہو جاتا ہے۔ قطار میں لگا گانا "جاری" کے اگلے گانے سے پہلے چلتا ہے۔</li>
+        <li><b>صفحے میں منتقل کریں + محفوظ کریں:</b> منتخب صفحے میں گانے کی کاپی بن جاتی ہے۔</li>
+      </ul>
+      <h4>8. ٹائمرز (صفحہ اور گانا)</h4>
+      <ul>
+        <li>گھنٹے اور منٹ چنیں، "ٹائمر ختم ہونے پر" میں <b>پلے بیک روکیں</b> یا <b>پلے بیک شروع کریں</b> چنیں، پھر <b>شروع</b> دبائیں۔</li>
+        <li><b>پلے بیک روکیں:</b> الٹی گنتی صرف تب چلتی ہے جب وہ صفحہ/گانا واقعی چل رہا ہو۔ رکنے پر رک جاتی ہے اور دوبارہ چلانے پر جاری رہتی ہے۔ ختم ہونے پر صفحہ/گانا (فیڈ کے ساتھ) رک جاتا ہے۔</li>
+        <li><b>پلے بیک شروع کریں:</b> مقررہ وقت گزرنے کے بعد صفحے کا پہلا گانا / وہ گانا خود شروع ہو جاتا ہے۔</li>
+        <li>گانے کے ٹائمر میں <b>"صرف اپنے وقت پر"</b> کا خانہ گانے کو جاری/شفل سے باہر رکھتا ہے؛ وہ صرف اپنے ٹائمر پر چلتا ہے۔</li>
+        <li>ٹائمر چلنے کے دوران ⏱ اور باقی وقت صفحہ ٹیب / گانے پر نظر آتے ہیں اور ختم ہونے پر غائب ہو جاتے ہیں۔ منسوخ کرنے کے لیے ٹائمر کھولیں اور <b>ٹائمر ہٹائیں</b> دبائیں (یا 0 گھنٹے 0 منٹ کے ساتھ شروع دبائیں)۔</li>
+      </ul>
+      <h4>9. کلپ: گانے اور خاموشی ٹائمر</h4>
+      <ul>
+        <li><b>گانے ← گانے شامل کریں:</b> ایک یا کئی مختصر گانے شامل کریں۔ ہر ایک کے لیے "چلنے کا وقت (منٹ)" بتاتا ہے کہ مرکزی گانے کے کتنے منٹ بعد وہ چلے گا (مثلاً 2، 5 یا 1.5)۔ ▶ سے پیش نظارہ ہوتا ہے، ✕ سے ہٹتا ہے، <b>گانے ہٹائیں</b> سب ہٹا دیتا ہے۔ کلپ چلتے وقت مرکزی گانا ترتیبات میں "کلپ کے وقت گانا کم کریں" کی سطح تک کم ہو جاتا ہے۔</li>
+        <li><b>خاموشی ٹائمر ← ٹائمر شامل کریں:</b> جتنے چاہیں (ٹائمر-1، ٹائمر-2 …)۔ ہر ایک میں رکنے کا وقت (منٹ) اور شروع کا وقت (منٹ) ہوتا ہے: رکنے کے وقت پر گانا مدھم ہو کر خاموش ہو جاتا ہے اور شروع کے وقت پر دوبارہ ابھرتا ہے۔ گانا رکتا نہیں — آگے بڑھتا رہتا ہے۔ شروع کا وقت رکنے کے وقت کے بعد ہونا چاہیے۔</li>
+        <li><b>لاگو کریں:</b> دونوں کو گانے پر لاگو کرتا ہے۔ (اگر کچھ شامل نہ کیا ہو تو پیغام آتا ہے۔)</li>
+        <li>یہ سب گانے کے چلنے کے مقام کے مطابق چلتا ہے، گھڑی کے مطابق نہیں، اس لیے رکنے/دوبارہ چلانے کے بعد بھی درست رہتا ہے۔</li>
+      </ul>
+      <h4>10. ترتیبات</h4>
+      <ul>
+        <li><b>زبان:</b> 12 زبانوں میں سے ایک؛ فوراً بدل جاتی ہے اور یاد رکھی جاتی ہے (اردو اور عربی کے لیے دائیں سے بائیں لے آؤٹ)۔</li>
+        <li><b>آڈیو:</b> فیڈ اِن / آؤٹ (0–6 سیکنڈ)، کراس فیڈ (0–10 سیکنڈ)، کلپ کے وقت گانا کم کرنے کی فیصد، آواز بڑھائیں (dB)۔</li>
+        <li><b>ڈسپلے:</b> تھیم — گہرا، ہلکا، نیلا، سبز۔</li>
+        <li><b>صفحہ چلنے کا وقت:</b> ہر صفحے کی کل لمبائی اور چلا ہوا وقت؛ "چلا ہوا وقت صفر کریں" چلا ہوا وقت صفر کر دیتا ہے۔</li>
+        <li><b>مدد:</b> یہ گائیڈ۔</li>
+      </ul>
+      <h4>11. عام مسائل اور حل</h4>
+      <ul>
+        <li><b>لاک اسکرین/بیک گراؤنڈ میں پلے بیک رک جاتا ہے:</b> "موبائل کی ضروری ترتیبات" میں بیٹری اور بیک گراؤنڈ کی ترتیبات کریں۔</li>
+        <li><b>لاک اسکرین کارڈ نہیں آتا:</b> Notifications کی اجازت دیں۔</li>
+        <li><b>گانا شامل نہیں ہوتا:</b> یقینی بنائیں کہ وہ آڈیو فائل ہے اور فون میں جگہ خالی ہے۔</li>
+        <li><b>آواز کم ہے:</b> فیڈر، ماسٹر، اور ترتیبات ← آڈیو ← آواز بڑھائیں کو بڑھائیں۔</li>
+        <li><b>اگلا گانا نہیں چلتا:</b> اس صفحے کا اختتامی بٹن ⏭ جاری پر رکھیں، اور یقینی بنائیں کہ گانے پر "صرف اپنے وقت پر" کا نشان نہیں لگا۔</li>
+        <li><b>کلپ/خاموشی نہیں چلی:</b> دیکھیں کہ کلپ ڈائیلاگ میں <b>لاگو کریں</b> دبایا تھا یا نہیں۔</li>
+      </ul>`,
+    mobile: () => `
+      <p>نیچے دی گئی ترتیبات ایپ کو لاک اسکرین اور بیک گراؤنڈ میں چلتے رہنے میں مدد دیتی ہیں۔ ہر بٹن متعلقہ Android ترتیبات کی اسکرین کھولتا ہے (کچھ فونز پر اس کی جگہ ایپ کی معلومات کی اسکرین کھلتی ہے)۔ مینو کے نام Android ورژنز کے لحاظ سے تھوڑے مختلف ہو سکتے ہیں۔</p>
+      ${mobItem(1, 'بیٹری آپٹیمائزیشن بند / Unrestricted', 'Android بیٹری بچانے کے لیے بیک گراؤنڈ ایپس بند کر سکتا ہے، جس سے پلے بیک ختم ہو سکتا ہے۔',
+        ['بیٹری کی فہرست میں <b>Channel Soundboard</b> تلاش کریں۔', '<b>Don\'t optimize / Unrestricted / No restrictions</b> منتخب کریں۔'],
+        ['<b>Samsung:</b> Settings → Apps → Channel Soundboard → Battery → <b>Unrestricted</b>۔', '<b>Xiaomi/Redmi/POCO:</b> Settings → Apps → Manage apps → Channel Soundboard → Battery saver → <b>No restrictions</b>۔', '<b>Vivo/iQOO:</b> Settings → Battery → Background power consumption → Channel Soundboard → <b>Allow</b>۔', '<b>Oppo/Realme/OnePlus:</b> Settings → Battery → (App battery management) → Channel Soundboard → <b>Allow background activity</b>۔', '<b>Pixel/Stock:</b> Settings → Apps → Channel Soundboard → App battery usage → <b>Unrestricted</b>۔'], 'battery')}
+      ${mobItem(2, 'بیک گراؤنڈ سرگرمی کی اجازت', 'اسکرین بند ہونے یا دوسری ایپ پر جانے کے بعد بھی ایپ کو چلتے رہنے دیتی ہے۔',
+        ['App info → Battery (یا Power) کھولیں۔', '<b>Allow background activity / Allow background usage</b> آن کریں۔'],
+        ['<b>Samsung:</b> App info → Battery → Allow background activity۔', '<b>Xiaomi/Redmi:</b> App info → Battery saver → No restrictions۔', '<b>Vivo:</b> App info → Battery → High background power consumption → Allow۔', '<b>Oppo/Realme:</b> App info → Battery usage → Allow background activity۔'], 'appinfo')}
+      ${mobItem(3, 'آٹو اسٹارٹ کی اجازت (جہاں دستیاب ہو)', 'کچھ برانڈز آٹو اسٹارٹ کی اجازت دیے بغیر ایپس کو بیک گراؤنڈ میں چلنے نہیں دیتے۔',
+        ['Auto start / Startup manager کی فہرست کھولیں۔', 'Channel Soundboard کو <b>آن</b> کریں۔'],
+        ['<b>Xiaomi/Redmi/POCO:</b> Settings → Apps → Permissions → Autostart۔', '<b>Oppo/Realme:</b> Settings → Apps → Auto launch (یا Startup manager)۔', '<b>Vivo/iQOO:</b> Settings → Apps → Autostart (یا i Manager → App manager → Autostart)۔', '<b>Samsung / Pixel:</b> ایسی کوئی ترتیب نہیں — Samsung پر ایپ کو Battery → Background usage limits → "Never sleeping apps" میں شامل کرنا مفید ہے۔'], 'autostart')}
+      ${mobItem(4, 'نوٹیفکیشن کی اجازت', 'پلے بیک نوٹیفکیشن / لاک اسکرین کارڈ اور اس کے پلے-پاز بٹن اسی پر منحصر ہیں۔ (Android 13 اور اس سے اوپر پر ضروری ہے۔)',
+        ['Notifications کھولیں۔', '<b>Allow notifications</b> آن کریں۔'],
+        ['<b>تمام برانڈز:</b> Settings → Apps → Channel Soundboard → Notifications → آن۔', 'ایپ پہلی بار کھلنے پر اجازت کے پرامپٹ میں <b>Allow</b> پر ٹیپ کرنے سے بھی یہی ہو جاتا ہے۔'], 'notif')}
+      ${mobItem(5, 'ریسنٹ ایپس میں ایپ کو لاک کریں', 'کچھ برانڈز ریسنٹ ایپس صاف کرنے پر ایپس کو مکمل بند کر دیتے ہیں۔ لاک کرنے سے ایپ زندہ رہتی ہے۔',
+        ['Recent apps کھولیں۔', 'Channel Soundboard کارڈ کو <b>Lock / Pin</b> کریں۔'],
+        ['<b>Samsung:</b> آئیکن پر ٹیپ کریں ← Keep open۔', '<b>Xiaomi/Redmi:</b> کارڈ کو دبائے رکھیں ← لاک آئیکن۔', '<b>Vivo/Oppo/Realme:</b> کارڈ کو نیچے کھینچیں یا ⋮ ← Lock۔'], null)}
+      <h4>Alarms &amp; reminders / Exact alarm کی اجازت</h4>
+      <p><b>اس ایپ کو اس کی ضرورت نہیں۔</b> ایپ کے تمام ٹائمرز ایپ کے اندر چلتے ہیں (چلتی آڈیو کے ساتھ، foreground service کے ذریعے)، فون کے الارم کے ذریعے نہیں۔ اس لیے آپ کو "Alarms &amp; reminders" یا Exact alarm کی اجازت دینے کی ضرورت نہیں، اور ایپ اسے مانگتی بھی نہیں۔</p>
+      <p>نوٹ: اگر بیٹری/بیک گراؤنڈ کی پابندیاں سخت ہوں اور ایپ مکمل بند ہو جائے تو ایپ کے اندر "پلے بیک شروع کریں" ٹائمرز نہیں چل سکتے — اس لیے براہ کرم اوپر کی ترتیبات لاگو کریں۔</p>`
+};
+HELP_TEXT.zh = {
+    install: () => `
+      <h4>安装 APK</h4>
+      <ol>
+        <li>将 APK 文件（<b>ChannelSoundboard…apk</b>）下载到手机。</li>
+        <li>在文件管理器或“下载”中点击该文件。</li>
+        <li>点击<b>安装</b>，完成后点击<b>打开</b>。</li>
+      </ol>
+      <h4>允许安装未知应用</h4>
+      <p>安装来自 Play 商店以外的 APK 需要此权限。您需要为打开 APK 的应用授予该权限（Chrome、文件管理、WhatsApp 等）。</p>
+      <ul>
+        <li><b>Android 8 及以上：</b>出现“不允许此来源安装未知应用”提示时，点击<b>设置</b> → 开启<b>允许来自此来源</b> → 返回并点击安装。</li>
+        <li><b>Samsung：</b>Settings → Apps → 三个点 → Special access → Install unknown apps。</li>
+        <li><b>Xiaomi/Redmi/POCO：</b>Settings → Privacy protection（或 Apps）→ Special permissions → Install unknown apps。</li>
+        <li><b>Vivo/iQOO、Oppo/Realme：</b>Settings → Apps/Security → Install unknown apps（或 “External sources”）。</li>
+        <li><b>Android 7 及以下：</b>Settings → Security → 开启 Unknown sources。</li>
+      </ul>
+      <h4>常见安装问题</h4>
+      <ul>
+        <li><b>“应用未安装”：</b>新的 APK 有时无法覆盖更新已安装的版本（签名密钥不同时）。请先卸载旧应用，再安装新应用。注意：卸载会清除应用内保存的歌曲和设置。</li>
+        <li><b>“解析错误” / “软件包似乎无效”：</b>下载不完整，请重新下载。</li>
+        <li><b>空间不足：</b>请释放存储空间（应用会保存一份您歌曲的副本）。</li>
+        <li><b>Play Protect 警告：</b>点击<b>更多详情 → 仍然安装</b>。</li>
+        <li><b>安装按钮变灰 / 没有反应：</b>请重新检查上面的“未知应用”权限。</li>
+      </ul>
+      <h4>首次打开应用</h4>
+      <ol>
+        <li>打开应用。在 Android 13 及以上系统会请求<b>通知</b>权限，请点击<b>允许</b>（锁屏卡片依赖该权限）。</li>
+        <li>点击<b>+ 添加歌曲</b>，选择您的歌曲，然后在任意歌曲上按 ▶。</li>
+        <li>若要在锁屏/后台不间断播放，请同时完成“必要的手机设置”。</li>
+      </ol>
+      <h4>安装更新</h4>
+      <ol>
+        <li>下载新的 APK 并按同样方式点击安装，通常会直接覆盖旧版本并保留您的歌曲和设置。</li>
+        <li>如果提示“应用未安装”，请先卸载旧应用（数据将被清除）。</li>
+      </ol>`,
+    use: () => `
+      <h4>1. 界面布局</h4>
+      <ul>
+        <li><b>顶部：</b>所选/正在播放歌曲的波形、已播放和剩余时间（时:分:秒），下方是歌曲名称。</li>
+        <li><b>左侧面板：</b>播放控制按钮、模式按钮和主音量。</li>
+        <li><b>中间 — 页面标签：</b>每个页面是一个独立的播放列表。</li>
+        <li><b>下方 — 通道条：</b>每首歌曲一个通道条（带推子）。</li>
+      </ul>
+      <h4>2. 添加歌曲</h4>
+      <ul>
+        <li><b>+ 添加歌曲：</b>选择一个或多个音频文件。</li>
+        <li><b>添加文件夹：</b>添加文件夹（及其子文件夹）中所有支持的音频文件；其他文件会被跳过，提示信息会告诉您跳过了多少个。</li>
+        <li>歌曲会被复制到应用内部，因此可以离线播放。</li>
+      </ul>
+      <h4>3. 通道条按钮</h4>
+      <ul>
+        <li><b>🎙 片段：</b>用于设置叠加在本歌曲上播放的短歌曲以及静音定时器的对话框。角标显示仍待执行的歌曲/定时器数量。</li>
+        <li><b>🔊 / 🔇 圆形按钮：</b>静音 / 取消静音此歌曲。</li>
+        <li><b>绿色/黄色圆形按钮：</b>绿色 = 歌曲保留在播放列表中；黄色 = 完整播放后被移除，并播放下一首歌曲。</li>
+        <li><b>▶ / ⏸：</b>播放 / 暂停歌曲。</li>
+        <li><b>推子：</b>拖动调节音量。<b>双击</b>推子可选中该歌曲并在顶部显示其波形。</li>
+        <li><b>点击歌曲名称：</b>打开“歌曲设置”。</li>
+        <li><b>按住并拖动 ⠿：</b>调整歌曲顺序。以同样方式拖动页面标签可调整页面顺序。</li>
+        <li><b>⏱ 和 ⏭ 标记：</b>⏱ = 歌曲已设置定时器；⏭ = 已开启“当前歌曲播放结束后开始此歌曲”。</li>
+      </ul>
+      <h4>4. 用波形跳转进度</h4>
+      <p>点击或拖动顶部波形，歌曲会跳到该位置。如果歌曲已停止，按 ▶ 将从该位置开始播放。白线表示当前位置。</p>
+      <h4>5. 左侧面板</h4>
+      <ul>
+        <li><b>⏮ / ⏭：</b>上一首 / 下一首。<b>⏪ / ⏩：</b>后退 / 前进 10 秒。中间按钮：暂停/恢复所有正在播放的歌曲。</li>
+        <li><b>多轨播放：</b>开启后可同时播放多首歌曲。<b>随机：</b>“连续”模式下随机选择下一首歌曲。</li>
+        <li><b>均衡器：</b>均衡器预设和低音增强。</li>
+        <li><b>页面:停止 / 页面:连续 / 页面:多页：</b>停止 = 页面中的歌曲只播放一次后停止；连续 = 本页面播放结束后播放下一页面；多页 = 不同页面的歌曲可以同时播放。</li>
+        <li><b>结束按钮（⏹ 停止 / 🔁 重复 / ⏭ 连续）：</b>当前打开页面的歌曲播放结束时的行为：停止、重复播放或播放下一首。每个页面有各自的设置。</li>
+        <li><b>⚙ 设置：</b>见下文。</li>
+        <li><b>🕒 已播放 / 总时间：</b>针对当前打开的页面。点击可重置已播放时间。<b>清空：</b>移除该页面的所有歌曲（需按两次确认）。</li>
+        <li><b>主音量滑块：</b>所有歌曲的总音量。</li>
+      </ul>
+      <h4>6. 页面</h4>
+      <ul>
+        <li><b>+ 页面：</b>新建页面。点击标签即可打开；<b>再次点击已打开的标签</b>可打开“页面设置”。</li>
+        <li>任何有歌曲正在播放的页面，其标签上会出现 ▶。</li>
+        <li><b>页面设置：</b>重命名并保存；定时器；删除（其中的歌曲会移到另一个页面）；复制（连同歌曲一起复制）。</li>
+      </ul>
+      <h4>7. 歌曲设置</h4>
+      <ul>
+        <li><b>歌曲名称：</b>修改后立即生效。</li>
+        <li><b>定时器、替换（更换音频文件）、删除。</b></li>
+        <li><b>当前歌曲播放结束后开始此歌曲：</b>开启后，任意正在播放的歌曲（在任何页面）自然播放结束时，本歌曲就会开始播放。开始后它会自动关闭此选项。排队的歌曲会排在“连续”模式的下一首歌曲之前。</li>
+        <li><b>移动到页面 + 保存：</b>会在所选页面中创建该歌曲的副本。</li>
+      </ul>
+      <h4>8. 定时器（页面和歌曲）</h4>
+      <ul>
+        <li>选择小时和分钟，在“定时结束时”中选择<b>停止播放</b>或<b>开始播放</b>，然后点击<b>开始</b>。</li>
+        <li><b>停止播放：</b>倒计时只在该页面/歌曲真正播放时才会运行。暂停时冻结，恢复时继续。结束时页面/歌曲会停止（带淡出）。</li>
+        <li><b>开始播放：</b>设定的时间过去后，页面的第一首歌曲 / 该歌曲会自动开始播放。</li>
+        <li>在歌曲的定时器中，<b>“仅在自己的时间播放”</b>选项会使该歌曲不参与连续/随机播放，只在它自己的定时时间播放。</li>
+        <li>定时器运行期间，页面标签/歌曲上会显示 ⏱ 和剩余时间，结束后消失。要取消，请打开定时器并按<b>清除定时器</b>（或在 0 小时 0 分钟时点击开始）。</li>
+      </ul>
+      <h4>9. 片段：歌曲和静音定时器</h4>
+      <ul>
+        <li><b>歌曲 → 添加歌曲：</b>添加一首或多首短歌曲。对每一首，“播放时间（分钟）”表示在主歌曲播放到第几分钟时播放它（例如 2、5 或 1.5）。▶ 可试听，✕ 可移除，<b>清除歌曲</b>可全部移除。片段播放期间，主歌曲会降低到设置中“片段播放时降低歌曲音量”的音量。</li>
+        <li><b>静音定时器 → 添加定时器：</b>可以添加任意多个（定时器-1、定时器-2 …）。每个定时器有“停止（分钟）”和“开始（分钟）”：到“停止”时歌曲淡出至静音，到“开始”时淡入恢复。歌曲不会暂停，而是继续前进。开始时间必须晚于停止时间。</li>
+        <li><b>应用：</b>将两者应用到该歌曲。（如果什么都没添加，会出现提示。）</li>
+        <li>这一切都依据歌曲的播放位置，而不是时钟，因此在暂停/恢复后依然准确。</li>
+      </ul>
+      <h4>10. 设置</h4>
+      <ul>
+        <li><b>语言：</b>12 种语言之一；立即切换并被记住（乌尔都语和阿拉伯语使用从右到左的布局）。</li>
+        <li><b>音频：</b>淡入/淡出（0–6 秒）、交叉淡化（0–10 秒）、片段播放时降低歌曲音量的百分比、音量增强（dB）。</li>
+        <li><b>显示：</b>主题 — 深色、浅色、蓝色、绿色。</li>
+        <li><b>页面播放时间：</b>每个页面的总时长和已播放时间；“重置”会将已播放时间清零。</li>
+        <li><b>帮助：</b>本指南。</li>
+      </ul>
+      <h4>11. 常见问题与解决方法</h4>
+      <ul>
+        <li><b>锁屏/后台时播放停止：</b>请完成“必要的手机设置”中的电池和后台设置。</li>
+        <li><b>没有锁屏卡片：</b>请允许通知。</li>
+        <li><b>歌曲无法添加：</b>请确认它是音频文件，并且手机有可用空间。</li>
+        <li><b>音量偏小：</b>调高推子、主音量，以及 设置 → 音频 → 音量增强。</li>
+        <li><b>下一首歌曲不播放：</b>将该页面的结束按钮设为 ⏭ 连续，并确认该歌曲没有勾选“仅在自己的时间播放”。</li>
+        <li><b>片段/静音没有执行：</b>请检查是否在片段对话框中按了<b>应用</b>。</li>
+      </ul>`,
+    mobile: () => `
+      <p>以下设置可帮助应用在锁屏和后台持续播放。每个按钮会打开对应的 Android 设置页面（部分手机会改为打开应用信息页面）。不同 Android 版本的菜单名称略有差异。</p>
+      ${mobItem(1, '关闭电池优化 / 无限制 (Battery optimization off / Unrestricted)', 'Android 可能会为省电而停止后台应用，这会导致播放中断。',
+        ['在电池列表中找到 <b>Channel Soundboard</b>。', '选择<b>不优化 / 无限制 / 无限制 (Don\'t optimize / Unrestricted / No restrictions)</b>。'],
+        ['<b>Samsung：</b>Settings → Apps → Channel Soundboard → Battery → <b>Unrestricted</b>。', '<b>Xiaomi/Redmi/POCO：</b>Settings → Apps → Manage apps → Channel Soundboard → Battery saver → <b>No restrictions</b>。', '<b>Vivo/iQOO：</b>Settings → Battery → Background power consumption → Channel Soundboard → <b>Allow</b>。', '<b>Oppo/Realme/OnePlus：</b>Settings → Battery → (App battery management) → Channel Soundboard → <b>Allow background activity</b>。', '<b>Pixel/原生系统 (Stock)：</b>Settings → Apps → Channel Soundboard → App battery usage → <b>Unrestricted</b>。'], 'battery')}
+      ${mobItem(2, '后台活动权限 (Background activity permission)', '让应用在屏幕关闭或切换到其他应用时仍能继续运行。',
+        ['打开应用信息 (App info) → 电池 (Battery)（或 Power）。', '开启<b>允许后台活动 / 允许后台使用 (Allow background activity / Allow background usage)</b>。'],
+        ['<b>Samsung：</b>App info → Battery → Allow background activity。', '<b>Xiaomi/Redmi：</b>App info → Battery saver → No restrictions。', '<b>Vivo：</b>App info → Battery → High background power consumption → Allow。', '<b>Oppo/Realme：</b>App info → Battery usage → Allow background activity。'], 'appinfo')}
+      ${mobItem(3, '自启动权限（如有）(Auto start permission)', '部分品牌在允许自启动之前会阻止应用在后台运行。',
+        ['打开自启动 (Auto start) / 启动管理 (Startup manager) 列表。', '将 Channel Soundboard <b>开启</b>。'],
+        ['<b>Xiaomi/Redmi/POCO：</b>Settings → Apps → Permissions → Autostart。', '<b>Oppo/Realme：</b>Settings → Apps → Auto launch（或 Startup manager）。', '<b>Vivo/iQOO：</b>Settings → Apps → Autostart（或 i Manager → App manager → Autostart）。', '<b>Samsung / Pixel：</b>没有此设置 — 在 Samsung 上，将应用添加到 Battery → Background usage limits → “Never sleeping apps”会有帮助。'], 'autostart')}
+      ${mobItem(4, '通知权限 (Notifications permission)', '播放通知 / 锁屏卡片及其播放-暂停按钮依赖于此权限。（Android 13 及以上必需。）',
+        ['打开通知 (Notifications)。', '开启<b>允许通知 (Allow notifications)</b>。'],
+        ['<b>所有品牌：</b>Settings → Apps → Channel Soundboard → Notifications → 开启。', '首次打开应用时在权限提示上点击<b>允许</b>也有同样效果。'], 'notif')}
+      ${mobItem(5, '在最近任务中锁定应用 (Lock the app in Recent Apps)', '部分品牌在您清除最近任务时会彻底关闭应用。锁定可让它保持运行。',
+        ['打开最近任务 (Recent apps)。', '<b>锁定 / 固定 (Lock / Pin)</b> Channel Soundboard 卡片。'],
+        ['<b>Samsung：</b>点击图标 → Keep open。', '<b>Xiaomi/Redmi：</b>长按卡片 → 锁定图标。', '<b>Vivo/Oppo/Realme：</b>下拉卡片或 ⋮ → Lock。'], null)}
+      <h4>闹钟和提醒 / 精确闹钟权限 (Alarms &amp; reminders / Exact alarm)</h4>
+      <p><b>本应用不需要此权限。</b>应用的所有定时器都在应用内部运行（通过前台服务与正在播放的音频一起运行），而不是通过手机的闹钟。因此您无需授予“闹钟和提醒 (Alarms &amp; reminders)”或精确闹钟 (Exact alarm) 权限，应用也不会请求该权限。</p>
+      <p>注意：如果电池/后台限制很严格，导致应用被彻底关闭，应用内的“开始播放”定时器将无法运行，因此请应用上述设置。</p>`
+};
+HELP_TEXT.es = {
+    install: () => `
+      <h4>Instalar el APK</h4>
+      <ol>
+        <li>Descarga el archivo APK (<b>ChannelSoundboard…apk</b>) en tu teléfono.</li>
+        <li>Toca el archivo en tu administrador de archivos o en Descargas.</li>
+        <li>Toca <b>Instalar</b> y, al terminar, <b>Abrir</b>.</li>
+      </ol>
+      <h4>Permitir la instalación de apps desconocidas</h4>
+      <p>Este permiso es necesario para los APK que no vienen de Play Store. Se concede a la aplicación desde la que abres el APK (Chrome, Archivos, WhatsApp, etc.).</p>
+      <ul>
+        <li><b>Android 8 y superior:</b> cuando aparezca el mensaje "no se permite instalar apps desconocidas desde esta fuente", toca <b>Ajustes</b> (<b>Settings</b>) → activa <b>Permitir desde esta fuente</b> (<b>Allow from this source</b>) → vuelve atrás y toca Instalar.</li>
+        <li><b>Samsung:</b> Settings → Apps → tres puntos → Special access → Install unknown apps.</li>
+        <li><b>Xiaomi/Redmi/POCO:</b> Settings → Privacy protection (o Apps) → Special permissions → Install unknown apps.</li>
+        <li><b>Vivo/iQOO, Oppo/Realme:</b> Settings → Apps/Security → Install unknown apps (o "External sources").</li>
+        <li><b>Android 7 y anterior:</b> Settings → Security → activa Unknown sources.</li>
+      </ul>
+      <h4>Problemas comunes de instalación</h4>
+      <ul>
+        <li><b>"App not installed" (App no instalada):</b> a veces un APK nuevo no puede actualizar una copia instalada (cuando la clave de firma es distinta). Desinstala la app anterior e instala la nueva. Nota: al desinstalar se borran las canciones y los ajustes guardados dentro de la app.</li>
+        <li><b>"Parse error" / "Package appears to be invalid" (Error de análisis / El paquete parece no válido):</b> la descarga está incompleta. Descárgala de nuevo.</li>
+        <li><b>Espacio insuficiente:</b> libera almacenamiento (la app guarda su propia copia de tus canciones).</li>
+        <li><b>Aviso de Play Protect:</b> toca <b>More details → Install anyway</b> (Más detalles → Instalar de todos modos).</li>
+        <li><b>El botón Instalar está atenuado / no pasa nada:</b> vuelve a revisar el permiso de apps desconocidas indicado arriba.</li>
+      </ul>
+      <h4>Abrir la app por primera vez</h4>
+      <ol>
+        <li>Abre la app. En Android 13+ te pide el permiso de <b>Notificaciones</b>: toca <b>Allow</b> (Permitir); la tarjeta de la pantalla de bloqueo depende de él.</li>
+        <li>Toca <b>+ Añadir canción</b>, elige tus canciones y pulsa ▶ en cualquiera de ellas.</li>
+        <li>Para una reproducción ininterrumpida con la pantalla bloqueada o en segundo plano, completa también los "Ajustes necesarios del móvil".</li>
+      </ol>
+      <h4>Instalar una actualización</h4>
+      <ol>
+        <li>Descarga el nuevo APK y toca Instalar de la misma forma: normalmente se instala sobre la versión anterior y conserva tus canciones y ajustes.</li>
+        <li>Si aparece "App not installed", desinstala primero la app anterior (se borrarán los datos).</li>
+      </ol>`,
+    use: () => `
+      <h4>1. Diseño de la pantalla</h4>
+      <ul>
+        <li><b>Arriba:</b> forma de onda de la canción seleccionada o en reproducción, tiempo transcurrido y restante (HH:MM:SS) y, debajo, el nombre de la canción.</li>
+        <li><b>Panel izquierdo:</b> botones de transporte, botones de modo y el volumen Maestro.</li>
+        <li><b>En medio — Pestañas de página:</b> cada Página es una lista de reproducción independiente.</li>
+        <li><b>Abajo — Canales:</b> un canal (con su fader) por canción.</li>
+      </ul>
+      <h4>2. Añadir canciones</h4>
+      <ul>
+        <li><b>+ Añadir canción:</b> elige uno o varios archivos de audio.</li>
+        <li><b>Añadir carpeta:</b> añade todos los archivos de audio compatibles de una carpeta (y sus subcarpetas); los demás archivos se omiten y el mensaje te indica cuántos.</li>
+        <li>Las canciones se copian dentro de la app, por lo que suenan sin conexión.</li>
+      </ul>
+      <h4>3. Botones del canal</h4>
+      <ul>
+        <li><b>🎙 Clip:</b> diálogo para canciones cortas que suenan sobre esta canción y para los Temporizadores de silencio. Una insignia muestra cuántas canciones/temporizadores siguen pendientes.</li>
+        <li><b>Botón redondo 🔊 / 🔇:</b> silenciar / activar el sonido de esta canción.</li>
+        <li><b>Botón redondo verde/amarillo:</b> verde = la canción se queda en la lista; amarillo = se quita después de reproducirse por completo y suena la siguiente.</li>
+        <li><b>▶ / ⏸:</b> reproducir / pausar la canción.</li>
+        <li><b>Fader:</b> arrástralo para el volumen. <b>Doble clic / doble toque</b> en el fader para seleccionar la canción y mostrar su forma de onda arriba.</li>
+        <li><b>Toca el nombre de la canción:</b> abre "Ajustes de canción".</li>
+        <li><b>Mantén pulsado y arrastra ⠿:</b> reordena las canciones. Arrastra una pestaña de página del mismo modo para reordenar las páginas.</li>
+        <li><b>Marcas ⏱ y ⏭:</b> ⏱ = la canción tiene un temporizador; ⏭ = "Iniciar canción al terminar la actual" está activado.</li>
+      </ul>
+      <h4>4. Buscar con la forma de onda</h4>
+      <p>Toca o arrastra sobre la forma de onda superior: la canción salta a ese punto. Si la canción está detenida, ▶ empieza desde ahí. La línea blanca marca la posición actual.</p>
+      <h4>5. Panel izquierdo</h4>
+      <ul>
+        <li><b>⏮ / ⏭:</b> canción anterior / siguiente. <b>⏪ / ⏩:</b> retroceder / avanzar 10 s. Botón central: pausar/reanudar todas las canciones en reproducción.</li>
+        <li><b>Multirreproducción:</b> si está activada, varias canciones pueden sonar a la vez. <b>Aleatorio:</b> Continuar elige la siguiente canción al azar.</li>
+        <li><b>EQ:</b> preajuste del ecualizador y Refuerzo de graves.</li>
+        <li><b>Pág:Detener / Pág:Contin. / Pág:Multi:</b> Detener = las canciones de la página suenan una vez y se detienen; Contin. = al terminar esta página suena la siguiente; Multi = pueden sonar a la vez canciones de distintas páginas.</li>
+        <li><b>Botón de fin (⏹ Detener / 🔁 Repetir / ⏭ Continuar):</b> qué ocurre cuando termina una canción de la página abierta: detenerse, repetirla o reproducir la siguiente. Cada página tiene su propio ajuste.</li>
+        <li><b>⚙ Ajustes:</b> ver más abajo.</li>
+        <li><b>🕒 tiempo reproducido / total:</b> de la página abierta. Tócalo para reiniciar el tiempo reproducido. <b>Borrar:</b> quita todas las canciones de la página (pulsa dos veces para confirmar).</li>
+        <li><b>Control Maestro:</b> volumen general de todas las canciones.</li>
+      </ul>
+      <h4>6. Páginas</h4>
+      <ul>
+        <li><b>+ Página:</b> nueva página. Toca una pestaña para abrirla; <b>vuelve a tocar la pestaña ya abierta</b> para abrir "Ajustes de página".</li>
+        <li>Aparece un ▶ en la pestaña de cualquier página que tenga una canción en reproducción.</li>
+        <li><b>Ajustes de página:</b> renombrar + Guardar; Temporizador; Eliminar (sus canciones pasan a otra página); Duplicar (copia con canciones).</li>
+      </ul>
+      <h4>7. Ajustes de canción</h4>
+      <ul>
+        <li><b>Nombre de la canción:</b> se aplica en cuanto lo cambias.</li>
+        <li><b>Temporizador, Reemplazar (cambiar el archivo de audio), Eliminar.</b></li>
+        <li><b>Iniciar canción al terminar la actual:</b> si está activado, esta canción empieza cuando termina por sí sola cualquier canción en reproducción (de cualquier página). Se desactiva sola una vez iniciada. Una canción en cola va antes de la siguiente canción de Continuar.</li>
+        <li><b>Mover a la página + Guardar:</b> se crea una copia de la canción en la página elegida.</li>
+      </ul>
+      <h4>8. Temporizadores (de página y de canción)</h4>
+      <ul>
+        <li>Elige Horas y Min, selecciona <b>Detener reproducción</b> o <b>Iniciar reproducción</b> en "Al terminar el temporizador" y pulsa <b>Iniciar</b>.</li>
+        <li><b>Detener reproducción:</b> la cuenta atrás solo avanza mientras esa página/canción realmente suena. Se congela con Pausa y continúa al reanudar. Al terminar, la página/canción se detiene (con fundido).</li>
+        <li><b>Iniciar reproducción:</b> una vez transcurrido el tiempo fijado, la primera canción de la página / esa canción empieza por sí sola.</li>
+        <li>En el Temporizador de una canción, la casilla <b>"Solo a su propia hora"</b> deja la canción fuera de Continuar/Aleatorio; solo suena con su propio temporizador.</li>
+        <li>Mientras un temporizador está activo, ⏱ y el tiempo restante se muestran en la pestaña de la página / en la canción y desaparecen al terminar. Para cancelarlo, abre el Temporizador y pulsa <b>Borrar temporizador</b> (o Iniciar con 0 h 0 min).</li>
+      </ul>
+      <h4>9. Clip: canciones y Temporizador de silencio</h4>
+      <ul>
+        <li><b>Canciones → Añadir canciones:</b> añade una o varias canciones cortas. Para cada una, "Reproducir en (min)" indica en qué minuto de la canción principal suena (p. ej., 2, 5 o 1.5). ▶ la escucha previamente, ✕ la quita y <b>Borrar canciones</b> quita todas. Mientras suena un clip, la canción principal baja al nivel "Bajar canción durante el clip" de Ajustes.</li>
+        <li><b>Temporizador de silencio → Añadir temporizador:</b> todos los que quieras (Temporizador-1, Temporizador-2 …). Cada uno tiene Parar (min) e Iniciar (min): en Parar la canción se desvanece hasta el silencio y en Iniciar vuelve a subir. La canción no se pausa: sigue avanzando. Iniciar debe ser posterior a Parar.</li>
+        <li><b>Aplicar:</b> aplica ambos a la canción. (Si no se añadió nada, aparece un mensaje.)</li>
+        <li>Todo esto sigue la posición de reproducción de la canción, no el reloj, así que se mantiene correcto con Pausa/Reanudar.</li>
+      </ul>
+      <h4>10. Ajustes</h4>
+      <ul>
+        <li><b>Idioma:</b> uno de 12 idiomas; cambia al instante y se recuerda (diseño de derecha a izquierda para urdu y árabe).</li>
+        <li><b>Audio:</b> Fundido de entrada / salida (0–6 s), Fundido cruzado (0–10 s), % para bajar una canción durante los clips, Aumento de volumen (dB).</li>
+        <li><b>Pantalla:</b> tema — Oscuro, Claro, Azul, Verde.</li>
+        <li><b>Tiempo de reproducción por página:</b> duración total y tiempo reproducido de cada página; "Reiniciar" pone a cero el tiempo reproducido.</li>
+        <li><b>Ayuda:</b> esta guía.</li>
+      </ul>
+      <h4>11. Problemas comunes y soluciones</h4>
+      <ul>
+        <li><b>La reproducción se detiene con la pantalla bloqueada o en segundo plano:</b> aplica los ajustes de Batería y Segundo plano de los "Ajustes necesarios del móvil".</li>
+        <li><b>No aparece la tarjeta en la pantalla de bloqueo:</b> permite las Notificaciones.</li>
+        <li><b>Una canción no se añade:</b> comprueba que sea un archivo de audio y que el teléfono tenga espacio libre.</li>
+        <li><b>El volumen es bajo:</b> sube el fader, el Maestro y Ajustes → Audio → Aumento de volumen.</li>
+        <li><b>La siguiente canción no suena:</b> pon el botón de fin de esa página en ⏭ Continuar y asegúrate de que la canción no tenga marcado "Solo a su propia hora".</li>
+        <li><b>El clip/silencio no se ejecutó:</b> comprueba que pulsaste <b>Aplicar</b> en el diálogo Clip.</li>
+      </ul>`,
+    mobile: () => `
+      <p>Los ajustes siguientes ayudan a que la app siga sonando con la pantalla bloqueada y en segundo plano. Cada botón abre la pantalla de ajustes de Android correspondiente (en algunos teléfonos abre en su lugar la pantalla de información de la app). Los nombres de los menús varían un poco entre versiones de Android.</p>
+      ${mobItem(1, 'Optimización de batería desactivada / Unrestricted', 'Android puede detener las apps en segundo plano para ahorrar batería, lo que puede interrumpir la reproducción.',
+        ['Busca <b>Channel Soundboard</b> en la lista de batería.', 'Elige <b>Don\'t optimize / Unrestricted / No restrictions</b>.'],
+        ['<b>Samsung:</b> Settings → Apps → Channel Soundboard → Battery → <b>Unrestricted</b>.', '<b>Xiaomi/Redmi/POCO:</b> Settings → Apps → Manage apps → Channel Soundboard → Battery saver → <b>No restrictions</b>.', '<b>Vivo/iQOO:</b> Settings → Battery → Background power consumption → Channel Soundboard → <b>Allow</b>.', '<b>Oppo/Realme/OnePlus:</b> Settings → Battery → (App battery management) → Channel Soundboard → <b>Allow background activity</b>.', '<b>Pixel/Stock:</b> Settings → Apps → Channel Soundboard → App battery usage → <b>Unrestricted</b>.'], 'battery')}
+      ${mobItem(2, 'Permiso de actividad en segundo plano', 'Permite que la app siga funcionando con la pantalla apagada o al cambiar a otra app.',
+        ['Abre App info → Battery (o Power).', 'Activa <b>Allow background activity / Allow background usage</b>.'],
+        ['<b>Samsung:</b> App info → Battery → Allow background activity.', '<b>Xiaomi/Redmi:</b> App info → Battery saver → No restrictions.', '<b>Vivo:</b> App info → Battery → High background power consumption → Allow.', '<b>Oppo/Realme:</b> App info → Battery usage → Allow background activity.'], 'appinfo')}
+      ${mobItem(3, 'Permiso de inicio automático (donde exista)', 'Algunas marcas impiden que las apps se ejecuten en segundo plano hasta que se permite el inicio automático (Auto start).',
+        ['Abre la lista de Auto start / Startup manager.', '<b>Activa</b> Channel Soundboard.'],
+        ['<b>Xiaomi/Redmi/POCO:</b> Settings → Apps → Permissions → Autostart.', '<b>Oppo/Realme:</b> Settings → Apps → Auto launch (o Startup manager).', '<b>Vivo/iQOO:</b> Settings → Apps → Autostart (o i Manager → App manager → Autostart).', '<b>Samsung / Pixel:</b> no existe este ajuste; en Samsung ayuda añadir la app a Battery → Background usage limits → "Never sleeping apps".'], 'autostart')}
+      ${mobItem(4, 'Permiso de notificaciones', 'La notificación de reproducción / tarjeta de la pantalla de bloqueo y sus botones de reproducir-pausar dependen de él. (Obligatorio en Android 13 y superior.)',
+        ['Abre Notifications.', 'Activa <b>Allow notifications</b>.'],
+        ['<b>Todas las marcas:</b> Settings → Apps → Channel Soundboard → Notifications → activado.', 'Tocar <b>Allow</b> (Permitir) en el aviso de permiso al abrir la app por primera vez hace lo mismo.'], 'notif')}
+      ${mobItem(5, 'Bloquear la app en Apps recientes', 'Algunas marcas cierran por completo las apps al borrar las Apps recientes. Bloquearla la mantiene activa.',
+        ['Abre Recent apps.', '<b>Lock / Pin</b> en la tarjeta de Channel Soundboard.'],
+        ['<b>Samsung:</b> toca el icono → Keep open.', '<b>Xiaomi/Redmi:</b> mantén pulsada la tarjeta → icono de candado.', '<b>Vivo/Oppo/Realme:</b> desliza la tarjeta hacia abajo o ⋮ → Lock.'], null)}
+      <h4>Alarmas y recordatorios / Permiso de alarma exacta</h4>
+      <p><b>Esta app no lo necesita.</b> Todos los temporizadores de la app se ejecutan dentro de ella (junto con el audio en reproducción, mediante un servicio en primer plano), no a través de la alarma del teléfono. Por eso no tienes que conceder "Alarms &amp; reminders" ni Exact alarm, y la app no lo solicita.</p>
+      <p>Nota: si los límites de batería/segundo plano son estrictos y la app se cierra por completo, los temporizadores "Iniciar reproducción" de la app no pueden ejecutarse, así que aplica los ajustes anteriores.</p>`
+};
+HELP_TEXT.ar = {
+    install: () => `
+      <h4>تثبيت ملف APK</h4>
+      <ol>
+        <li>نزّل ملف APK (<b>ChannelSoundboard…apk</b>) على هاتفك.</li>
+        <li>اضغط على الملف من مدير الملفات أو من التنزيلات.</li>
+        <li>اضغط <b>تثبيت</b> (Install)، ثم <b>فتح</b> (Open) عند الانتهاء.</li>
+      </ol>
+      <h4>السماح بتثبيت التطبيقات غير المعروفة</h4>
+      <p>هذا الإذن مطلوب لملفات APK القادمة من خارج متجر Play. تمنحه للتطبيق الذي تفتح منه ملف APK (Chrome أو الملفات أو WhatsApp وغيرها).</p>
+      <ul>
+        <li><b>Android 8 فما فوق:</b> عندما تظهر رسالة "غير مسموح بتثبيت التطبيقات غير المعروفة من هذا المصدر"، اضغط <b>الإعدادات</b> (Settings) ← فعّل <b>السماح من هذا المصدر</b> (Allow from this source) ← ارجع واضغط تثبيت.</li>
+        <li><b>Samsung:</b> Settings → Apps → النقاط الثلاث → Special access → Install unknown apps.</li>
+        <li><b>Xiaomi/Redmi/POCO:</b> Settings → Privacy protection (أو Apps) → Special permissions → Install unknown apps.</li>
+        <li><b>Vivo/iQOO وOppo/Realme:</b> Settings → Apps/Security → Install unknown apps (أو "External sources").</li>
+        <li><b>Android 7 فما دون:</b> Settings → Security → فعّل Unknown sources.</li>
+      </ul>
+      <h4>مشكلات التثبيت الشائعة</h4>
+      <ul>
+        <li><b>"App not installed":</b> أحيانًا لا يستطيع ملف APK جديد تحديث النسخة المثبّتة (عندما يختلف مفتاح التوقيع). احذف التطبيق القديم ثم ثبّت الجديد. ملاحظة: الحذف يمسح الأغاني والإعدادات المخزّنة داخل التطبيق.</li>
+        <li><b>"Parse error" / "Package appears to be invalid":</b> التنزيل غير مكتمل. نزّل الملف مرة أخرى.</li>
+        <li><b>مساحة غير كافية:</b> حرّر مساحة في التخزين (يحتفظ التطبيق بنسخته الخاصة من أغانيك).</li>
+        <li><b>تحذير Play Protect:</b> اضغط <b>More details → Install anyway</b>.</li>
+        <li><b>زر التثبيت باهت / لا يحدث شيء:</b> أعد التحقق من إذن التطبيقات غير المعروفة أعلاه.</li>
+      </ul>
+      <h4>فتح التطبيق لأول مرة</h4>
+      <ol>
+        <li>افتح التطبيق. على Android 13 فما فوق سيطلب إذن <b>الإشعارات</b> — اضغط <b>سماح</b> (Allow) (فبطاقة شاشة القفل تعتمد عليه).</li>
+        <li>اضغط <b>+ إضافة أغنية</b>، واختر أغانيك، ثم اضغط ▶ على أي أغنية.</li>
+        <li>لتشغيل متواصل على شاشة القفل وفي الخلفية، أكمل أيضًا "إعدادات الهاتف المطلوبة".</li>
+      </ol>
+      <h4>تثبيت تحديث</h4>
+      <ol>
+        <li>نزّل ملف APK الجديد واضغط تثبيت بالطريقة نفسها — عادةً يُثبَّت فوق النسخة القديمة ويحتفظ بأغانيك وإعداداتك.</li>
+        <li>إذا ظهرت رسالة "App not installed"، فاحذف التطبيق القديم أولًا (ستُمسح البيانات).</li>
+      </ol>`,
+    use: () => `
+      <h4>1. التخطيط</h4>
+      <ul>
+        <li><b>الأعلى:</b> الموجة الصوتية للأغنية المحددة/قيد التشغيل، والوقت المنقضي والمتبقي (HH:MM:SS)، واسم الأغنية أسفلها.</li>
+        <li><b>اللوحة اليسرى:</b> أزرار التحكم وأزرار الأوضاع ومستوى الصوت الرئيسي.</li>
+        <li><b>الوسط — تبويبات الصفحات:</b> كل صفحة هي قائمة تشغيل مستقلة.</li>
+        <li><b>الأسفل — شرائط القنوات:</b> شريط واحد (مع منزلق) لكل أغنية.</li>
+      </ul>
+      <h4>2. إضافة الأغاني</h4>
+      <ul>
+        <li><b>+ إضافة أغنية:</b> اختر ملفًا صوتيًا واحدًا أو أكثر.</li>
+        <li><b>إضافة مجلد:</b> يضيف كل ملف صوتي مدعوم في المجلد (ومجلداته الفرعية)؛ تُتخطى الملفات الأخرى وتخبرك الرسالة بعددها.</li>
+        <li>تُنسخ الأغاني داخل التطبيق، فتعمل دون اتصال بالإنترنت.</li>
+      </ul>
+      <h4>3. أزرار الشريط</h4>
+      <ul>
+        <li><b>🎙 مقطع:</b> نافذة للأغاني القصيرة التي تُشغَّل فوق هذه الأغنية ولمؤقتات الصمت. تُظهر شارة عدد الأغاني/المؤقتات التي لم تُنفَّذ بعد.</li>
+        <li><b>الزر الدائري 🔊 / 🔇:</b> كتم / إلغاء كتم هذه الأغنية.</li>
+        <li><b>الزر الدائري الأخضر/الأصفر:</b> الأخضر = تبقى الأغنية في قائمة التشغيل؛ الأصفر = تُزال بعد تشغيلها بالكامل وتُشغَّل الأغنية التالية.</li>
+        <li><b>▶ / ⏸:</b> تشغيل / إيقاف مؤقت للأغنية.</li>
+        <li><b>المنزلق:</b> اسحبه لضبط مستوى الصوت. <b>انقر مرتين</b> على المنزلق لتحديد الأغنية وعرض موجتها في الأعلى.</li>
+        <li><b>اضغط على اسم الأغنية:</b> لفتح "إعدادات الأغنية".</li>
+        <li><b>اضغط مطولًا واسحب ⠿:</b> لإعادة ترتيب الأغاني. اسحب تبويب الصفحة بالطريقة نفسها لإعادة ترتيب الصفحات.</li>
+        <li><b>علامتا ⏱ و⏭:</b> ⏱ = يوجد مؤقت مضبوط على الأغنية؛ ⏭ = خيار "ابدأ هذه الأغنية بعد انتهاء الأغنية الحالية" مفعّل.</li>
+      </ul>
+      <h4>4. التنقل داخل الأغنية بالموجة الصوتية</h4>
+      <p>اضغط أو اسحب على الموجة الصوتية العلوية — فتنتقل الأغنية إلى تلك النقطة. إذا كانت الأغنية متوقفة، يبدأ ▶ التشغيل من هناك. الخط الأبيض يدل على الموضع الحالي.</p>
+      <h4>5. اللوحة اليسرى</h4>
+      <ul>
+        <li><b>⏮ / ⏭:</b> الأغنية السابقة / التالية. <b>⏪ / ⏩:</b> رجوع / تقدّم 10 ثوانٍ. الزر الأوسط: إيقاف مؤقت/استئناف كل الأغاني قيد التشغيل.</li>
+        <li><b>تشغيل متعدد:</b> عند تفعيله يمكن تشغيل عدة أغانٍ معًا. <b>عشوائي:</b> تختار المتابعة الأغنية التالية عشوائيًا.</li>
+        <li><b>المعادل (EQ):</b> إعداد المعادل وتعزيز الباس.</li>
+        <li><b>صفحة:إيقاف / صفحة:متابعة / صفحة:متعدد:</b> إيقاف = تُشغَّل أغاني الصفحة مرة واحدة ثم تتوقف؛ متابعة = تُشغَّل الصفحة التالية عند انتهاء هذه الصفحة؛ متعدد = يمكن تشغيل أغانٍ من صفحات مختلفة معًا.</li>
+        <li><b>زر النهاية (⏹ إيقاف / 🔁 تكرار / ⏭ متابعة):</b> ما يحدث عند انتهاء أغنية من الصفحة المفتوحة — إيقاف، أو تكرارها، أو تشغيل التالية. لكل صفحة إعدادها الخاص.</li>
+        <li><b>⚙ الإعدادات:</b> انظر أدناه.</li>
+        <li><b>🕒 الوقت المُشغَّل / الإجمالي:</b> للصفحة المفتوحة. اضغط عليه لإعادة ضبط الوقت المُشغَّل. <b>مسح:</b> يزيل كل أغاني الصفحة (اضغط مرتين للتأكيد).</li>
+        <li><b>منزلق الرئيسي:</b> مستوى الصوت العام لكل الأغاني.</li>
+      </ul>
+      <h4>6. الصفحات</h4>
+      <ul>
+        <li><b>+ صفحة:</b> صفحة جديدة. اضغط تبويبًا لفتحه؛ و<b>اضغط التبويب المفتوح مرة أخرى</b> لفتح "إعدادات الصفحة".</li>
+        <li>تظهر علامة ▶ على تبويب أي صفحة فيها أغنية قيد التشغيل.</li>
+        <li><b>إعدادات الصفحة:</b> إعادة التسمية + حفظ؛ مؤقت؛ حذف (تنتقل أغانيها إلى صفحة أخرى)؛ نسخ (نسخة مع الأغاني).</li>
+      </ul>
+      <h4>7. إعدادات الأغنية</h4>
+      <ul>
+        <li><b>اسم الأغنية:</b> يُطبَّق فور تغييره.</li>
+        <li><b>مؤقت، استبدال (تغيير الملف الصوتي)، حذف.</b></li>
+        <li><b>ابدأ هذه الأغنية بعد انتهاء الأغنية الحالية:</b> عند تفعيله تبدأ هذه الأغنية عندما تنتهي من تلقاء نفسها أي أغنية قيد التشغيل (في أي صفحة). ويتعطل تلقائيًا بعد أن تبدأ. الأغنية المنتظرة تسبق الأغنية التالية في المتابعة.</li>
+        <li><b>نقل إلى صفحة + حفظ:</b> تُنشأ نسخة من الأغنية في الصفحة المختارة.</li>
+      </ul>
+      <h4>8. المؤقتات (للصفحة وللأغنية)</h4>
+      <ul>
+        <li>اختر ساعات ودقائق، ثم اختر <b>إيقاف التشغيل</b> أو <b>بدء التشغيل</b> في "عند انتهاء المؤقت"، ثم اضغط <b>ابدأ</b>.</li>
+        <li><b>إيقاف التشغيل:</b> يعمل العد التنازلي فقط أثناء تشغيل تلك الصفحة/الأغنية فعليًا. يتجمد عند الإيقاف المؤقت ويستمر عند الاستئناف. وعند انتهائه تتوقف الصفحة/الأغنية (مع تلاشي).</li>
+        <li><b>بدء التشغيل:</b> بعد مرور الوقت المحدد تبدأ أول أغنية في الصفحة / تلك الأغنية تلقائيًا.</li>
+        <li>في مؤقت الأغنية، يُبقي مربع <b>"في وقتها الخاص فقط"</b> الأغنية خارج المتابعة/العشوائي؛ فلا تُشغَّل إلا عند مؤقتها الخاص.</li>
+        <li>أثناء عمل المؤقت يظهر ⏱ والوقت المتبقي على تبويب الصفحة / الأغنية ويختفيان عند انتهائه. للإلغاء افتح المؤقت واضغط <b>مسح المؤقت</b> (أو ابدأ مع 0 ساعة 0 دقيقة).</li>
+      </ul>
+      <h4>9. المقطع: الأغاني ومؤقت الصمت</h4>
+      <ul>
+        <li><b>الأغاني ← إضافة أغاني:</b> أضف أغنية قصيرة واحدة أو أكثر. لكل منها يحدد "التشغيل عند (دقيقة)" في أي دقيقة من الأغنية الرئيسية تُشغَّل (مثل 2 أو 5 أو 1.5). ▶ للمعاينة، ✕ للإزالة، و<b>مسح الأغاني</b> يزيل الكل. أثناء تشغيل المقطع يُخفض صوت الأغنية الرئيسية إلى مستوى "خفض الأغنية أثناء المقطع" في الإعدادات.</li>
+        <li><b>مؤقت الصمت ← إضافة مؤقت:</b> يمكنك إضافة ما تشاء (المؤقت-1، المؤقت-2 …). لكل منها إيقاف (دقيقة) وبدء (دقيقة): عند الإيقاف يتلاشى صوت الأغنية حتى الصمت وعند البدء يعود تدريجيًا. لا تتوقف الأغنية — بل تواصل التقدّم. يجب أن يكون البدء بعد الإيقاف.</li>
+        <li><b>تطبيق:</b> يطبّق الاثنين على الأغنية. (إذا لم يُضَف شيء تظهر رسالة.)</li>
+        <li>كل ذلك يتبع موضع تشغيل الأغنية لا الساعة، فيبقى صحيحًا مع الإيقاف المؤقت/الاستئناف.</li>
+      </ul>
+      <h4>10. الإعدادات</h4>
+      <ul>
+        <li><b>اللغة:</b> واحدة من 12 لغة؛ تتغير فورًا وتُحفظ (تخطيط من اليمين إلى اليسار للأردية والعربية).</li>
+        <li><b>الصوت:</b> تلاشي دخول / خروج (0–6 ث)، تلاشي متقاطع (0–10 ث)، نسبة % لخفض الأغنية أثناء المقاطع، تعزيز الصوت (ديسيبل).</li>
+        <li><b>العرض:</b> السمة — داكن، فاتح، أزرق، أخضر.</li>
+        <li><b>وقت تشغيل الصفحات:</b> الطول الإجمالي والوقت المُشغَّل لكل صفحة؛ "إعادة ضبط" تصفّر الوقت المُشغَّل.</li>
+        <li><b>المساعدة:</b> هذا الدليل.</li>
+      </ul>
+      <h4>11. المشكلات الشائعة وحلولها</h4>
+      <ul>
+        <li><b>يتوقف التشغيل على شاشة القفل/في الخلفية:</b> نفّذ إعدادات البطارية والخلفية في "إعدادات الهاتف المطلوبة".</li>
+        <li><b>لا توجد بطاقة على شاشة القفل:</b> اسمح بالإشعارات.</li>
+        <li><b>لا تُضاف أغنية:</b> تأكد أنها ملف صوتي وأن في الهاتف مساحة فارغة.</li>
+        <li><b>الصوت منخفض:</b> ارفع المنزلق والرئيسي، ومن الإعدادات ← الصوت ← تعزيز الصوت.</li>
+        <li><b>لا تُشغَّل الأغنية التالية:</b> اضبط زر النهاية لتلك الصفحة على ⏭ متابعة، وتأكد أن الأغنية غير محددة بخيار "في وقتها الخاص فقط".</li>
+        <li><b>لم يعمل المقطع/الصمت:</b> تحقق أنك ضغطت <b>تطبيق</b> في نافذة المقطع.</li>
+      </ul>`,
+    mobile: () => `
+      <p>تساعد الإعدادات أدناه التطبيق على مواصلة التشغيل على شاشة القفل وفي الخلفية. يفتح كل زر شاشة إعدادات Android المطابقة (وفي بعض الهواتف يفتح شاشة معلومات التطبيق بدلًا منها). تختلف أسماء القوائم قليلًا بين إصدارات Android.</p>
+      ${mobItem(1, 'إيقاف تحسين البطارية / بلا قيود (Battery optimization off / Unrestricted)', 'قد يوقف Android تطبيقات الخلفية لتوفير البطارية، مما قد ينهي التشغيل.',
+        ['ابحث عن <b>Channel Soundboard</b> في قائمة البطارية.', 'اختر <b>Don\'t optimize / Unrestricted / No restrictions</b> (عدم التحسين / بلا قيود).'],
+        ['<b>Samsung:</b> Settings → Apps → Channel Soundboard → Battery → <b>Unrestricted</b>.', '<b>Xiaomi/Redmi/POCO:</b> Settings → Apps → Manage apps → Channel Soundboard → Battery saver → <b>No restrictions</b>.', '<b>Vivo/iQOO:</b> Settings → Battery → Background power consumption → Channel Soundboard → <b>Allow</b>.', '<b>Oppo/Realme/OnePlus:</b> Settings → Battery → (App battery management) → Channel Soundboard → <b>Allow background activity</b>.', '<b>Pixel/Stock:</b> Settings → Apps → Channel Soundboard → App battery usage → <b>Unrestricted</b>.'], 'battery')}
+      ${mobItem(2, 'إذن النشاط في الخلفية (Background activity)', 'يتيح للتطبيق مواصلة العمل عندما تكون الشاشة مطفأة أو تنتقل إلى تطبيق آخر.',
+        ['افتح معلومات التطبيق (App info) ← البطارية (Battery أو Power).', 'فعّل <b>Allow background activity / Allow background usage</b> (السماح بالنشاط في الخلفية).'],
+        ['<b>Samsung:</b> App info → Battery → Allow background activity.', '<b>Xiaomi/Redmi:</b> App info → Battery saver → No restrictions.', '<b>Vivo:</b> App info → Battery → High background power consumption → Allow.', '<b>Oppo/Realme:</b> App info → Battery usage → Allow background activity.'], 'appinfo')}
+      ${mobItem(3, 'إذن التشغيل التلقائي (Auto start) — حيثما توفر', 'بعض الشركات تمنع التطبيقات من العمل في الخلفية حتى يُسمح لها بالتشغيل التلقائي.',
+        ['افتح قائمة Auto start / Startup manager.', '<b>فعّل</b> Channel Soundboard.'],
+        ['<b>Xiaomi/Redmi/POCO:</b> Settings → Apps → Permissions → Autostart.', '<b>Oppo/Realme:</b> Settings → Apps → Auto launch (أو Startup manager).', '<b>Vivo/iQOO:</b> Settings → Apps → Autostart (أو i Manager → App manager → Autostart).', '<b>Samsung / Pixel:</b> لا يوجد هذا الإعداد — وفي Samsung يفيد إضافة التطبيق إلى Battery → Background usage limits → "Never sleeping apps".'], 'autostart')}
+      ${mobItem(4, 'إذن الإشعارات (Notifications)', 'يعتمد عليه إشعار التشغيل / بطاقة شاشة القفل وأزرار التشغيل والإيقاف المؤقت فيها. (مطلوب على Android 13 فما فوق.)',
+        ['افتح Notifications (الإشعارات).', 'فعّل <b>Allow notifications</b> (السماح بالإشعارات).'],
+        ['<b>جميع الشركات:</b> Settings → Apps → Channel Soundboard → Notifications → تشغيل.', 'الضغط على <b>سماح</b> (Allow) في نافذة طلب الإذن عند فتح التطبيق لأول مرة يؤدي الغرض نفسه.'], 'notif')}
+      ${mobItem(5, 'قفل التطبيق في التطبيقات الأخيرة (Recent Apps)', 'بعض الشركات تغلق التطبيقات تمامًا عند مسح التطبيقات الأخيرة. القفل يبقيه حيًا.',
+        ['افتح التطبيقات الأخيرة (Recent apps).', '<b>اقفل / ثبّت (Lock / Pin)</b> بطاقة Channel Soundboard.'],
+        ['<b>Samsung:</b> اضغط الأيقونة → Keep open.', '<b>Xiaomi/Redmi:</b> اضغط مطولًا على البطاقة → أيقونة القفل.', '<b>Vivo/Oppo/Realme:</b> اسحب البطاقة للأسفل أو ⋮ → Lock.'], null)}
+      <h4>المنبهات والتذكيرات / إذن المنبه الدقيق (Alarms &amp; reminders / Exact alarm)</h4>
+      <p><b>لا يحتاج هذا التطبيق إليه.</b> جميع مؤقتات التطبيق تعمل داخله (بجانب الصوت قيد التشغيل، عبر خدمة أمامية) وليس عبر منبه الهاتف. لذا لا يلزمك منح "Alarms &amp; reminders" أو Exact alarm، ولا يطلبه التطبيق.</p>
+      <p>ملاحظة: إذا كانت قيود البطارية/الخلفية صارمة وأُغلق التطبيق تمامًا، فلن تعمل مؤقتات "بدء التشغيل" داخل التطبيق — لذا يرجى تطبيق الإعدادات أعلاه.</p>`
+};
+HELP_TEXT.fr = {
+    install: () => `
+      <h4>Installer l’APK</h4>
+      <ol>
+        <li>Téléchargez le fichier APK (<b>ChannelSoundboard…apk</b>) sur votre téléphone.</li>
+        <li>Touchez le fichier dans votre gestionnaire de fichiers ou dans Téléchargements.</li>
+        <li>Touchez <b>Installer</b>, puis <b>Ouvrir</b> une fois l’installation terminée.</li>
+      </ol>
+      <h4>Autoriser l’installation d’applications inconnues</h4>
+      <p>Cette autorisation est nécessaire pour les APK provenant d’ailleurs que du Play Store. Vous l’accordez à l’application depuis laquelle vous ouvrez l’APK (Chrome, Fichiers, WhatsApp, etc.).</p>
+      <ul>
+        <li><b>Android 8 et supérieur :</b> lorsque le message « non autorisé à installer des applications inconnues depuis cette source » apparaît, touchez <b>Paramètres</b> → activez <b>Autoriser depuis cette source</b> → revenez en arrière et touchez Installer.</li>
+        <li><b>Samsung :</b> Settings → Apps → trois points → Special access → Install unknown apps.</li>
+        <li><b>Xiaomi/Redmi/POCO :</b> Settings → Privacy protection (ou Apps) → Special permissions → Install unknown apps.</li>
+        <li><b>Vivo/iQOO, Oppo/Realme :</b> Settings → Apps/Security → Install unknown apps (ou « External sources »).</li>
+        <li><b>Android 7 et inférieur :</b> Settings → Security → activez Unknown sources.</li>
+      </ul>
+      <h4>Problèmes d’installation courants</h4>
+      <ul>
+        <li><b>« Application non installée » :</b> un nouvel APK ne peut parfois pas mettre à jour une copie déjà installée (lorsque la clé de signature diffère). Désinstallez l’ancienne application, puis installez la nouvelle. Attention : la désinstallation efface les morceaux et les réglages stockés dans l’application.</li>
+        <li><b>« Erreur d’analyse » / « Le package semble non valide » :</b> le téléchargement est incomplet. Téléchargez à nouveau.</li>
+        <li><b>Espace insuffisant :</b> libérez de l’espace de stockage (l’application garde sa propre copie de vos morceaux).</li>
+        <li><b>Avertissement Play Protect :</b> touchez <b>Plus de détails → Installer quand même</b>.</li>
+        <li><b>Bouton Installer grisé / rien ne se passe :</b> vérifiez de nouveau l’autorisation des applications inconnues ci-dessus.</li>
+      </ul>
+      <h4>Ouvrir l’application pour la première fois</h4>
+      <ol>
+        <li>Ouvrez l’application. Sur Android 13+, elle demande l’autorisation <b>Notifications</b> — touchez <b>Autoriser</b> (la carte de l’écran de verrouillage en dépend).</li>
+        <li>Touchez <b>+ Ajouter un morceau</b>, choisissez vos morceaux, puis appuyez sur ▶ sur n’importe quel morceau.</li>
+        <li>Pour une lecture ininterrompue sur l’écran de verrouillage ou en arrière-plan, effectuez aussi les « Réglages mobiles requis ».</li>
+      </ol>
+      <h4>Installer une mise à jour</h4>
+      <ol>
+        <li>Téléchargez le nouvel APK et touchez Installer de la même façon — normalement il s’installe par-dessus l’ancienne version et conserve vos morceaux et réglages.</li>
+        <li>Si vous obtenez « Application non installée », désinstallez d’abord l’ancienne application (les données seront effacées).</li>
+      </ol>`,
+    use: () => `
+      <h4>1. Disposition</h4>
+      <ul>
+        <li><b>En haut :</b> la forme d’onde du morceau sélectionné ou en lecture, le temps écoulé et restant (HH:MM:SS), et le nom du morceau en dessous.</li>
+        <li><b>Panneau de gauche :</b> boutons de transport, boutons de mode et volume Général.</li>
+        <li><b>Au milieu — Onglets de pages :</b> chaque Page est une liste de lecture distincte.</li>
+        <li><b>En dessous — Tranches de canal :</b> une tranche (avec un fader) par morceau.</li>
+      </ul>
+      <h4>2. Ajouter des morceaux</h4>
+      <ul>
+        <li><b>+ Ajouter un morceau :</b> choisissez un ou plusieurs fichiers audio.</li>
+        <li><b>Ajouter un dossier :</b> ajoute tous les fichiers audio pris en charge d’un dossier (et de ses sous-dossiers) ; les autres fichiers sont ignorés et le message indique combien.</li>
+        <li>Les morceaux sont copiés dans l’application, ils se lisent donc hors ligne.</li>
+      </ul>
+      <h4>3. Boutons de la tranche</h4>
+      <ul>
+        <li><b>🎙 Clip :</b> boîte de dialogue pour les courts morceaux joués par-dessus ce morceau et pour les Minuteurs de silence. Un badge indique combien de Morceaux/Minuteurs sont encore en attente.</li>
+        <li><b>Bouton rond 🔊 / 🔇 :</b> couper / rétablir le son de ce morceau.</li>
+        <li><b>Bouton rond vert/jaune :</b> vert = le morceau reste dans la liste ; jaune = retiré après avoir été entièrement joué, puis le morceau suivant est lu.</li>
+        <li><b>▶ / ⏸ :</b> lecture / pause du morceau.</li>
+        <li><b>Fader :</b> faites glisser pour régler le volume. <b>Double-clic / double-tapotement</b> sur le fader pour sélectionner le morceau et afficher sa forme d’onde en haut.</li>
+        <li><b>Touchez le nom du morceau :</b> ouvre « Réglages du morceau ».</li>
+        <li><b>Maintenez et faites glisser ⠿ :</b> réorganiser les morceaux. Faites glisser un onglet de Page de la même façon pour réorganiser les pages.</li>
+        <li><b>Repères ⏱ et ⏭ :</b> ⏱ = un minuteur est réglé sur le morceau ; ⏭ = « Lancer ce morceau à la fin du morceau en cours » est activé.</li>
+      </ul>
+      <h4>4. Se déplacer avec la forme d’onde</h4>
+      <p>Touchez ou faites glisser sur la forme d’onde du haut — le morceau saute à ce point. Si le morceau est arrêté, ▶ démarre à partir de là. La ligne blanche indique la position actuelle.</p>
+      <h4>5. Panneau de gauche</h4>
+      <ul>
+        <li><b>⏮ / ⏭ :</b> morceau précédent / suivant. <b>⏪ / ⏩ :</b> reculer / avancer de 10 s. Bouton du milieu : pause/reprise de tous les morceaux en lecture.</li>
+        <li><b>Multi-lecture :</b> activée, plusieurs morceaux peuvent jouer ensemble. <b>Aléatoire :</b> Continuer choisit le morceau suivant au hasard.</li>
+        <li><b>EQ :</b> préréglage de l’égaliseur et renfort des basses.</li>
+        <li><b>Page:Arrêt / Page:Suite / Page:Multi :</b> Arrêt = les morceaux de la page se jouent une fois puis s’arrêtent ; Suite = la page suivante démarre à la fin de celle-ci ; Multi = des morceaux de pages différentes peuvent jouer ensemble.</li>
+        <li><b>Bouton de fin (⏹ Arrêt / 🔁 Répéter / ⏭ Continuer) :</b> ce qui se passe à la fin d’un morceau de la page ouverte — s’arrêter, le répéter ou lire le suivant. Chaque page a son propre réglage.</li>
+        <li><b>⚙ Réglages :</b> voir ci-dessous.</li>
+        <li><b>🕒 temps lu / total :</b> de la page ouverte. Touchez-le pour réinitialiser le temps lu. <b>Vider :</b> retire tous les morceaux de la page (appuyez deux fois pour confirmer).</li>
+        <li><b>Curseur Général :</b> volume global de tous les morceaux.</li>
+      </ul>
+      <h4>6. Pages</h4>
+      <ul>
+        <li><b>+ Page :</b> nouvelle page. Touchez un onglet pour l’ouvrir ; <b>touchez de nouveau l’onglet déjà ouvert</b> pour ouvrir « Réglages de la page ».</li>
+        <li>Un ▶ apparaît sur l’onglet de toute page contenant un morceau en lecture.</li>
+        <li><b>Réglages de la page :</b> renommer + Enregistrer ; Minuteur ; Supprimer (ses morceaux passent dans une autre page) ; Dupliquer (copie avec les morceaux).</li>
+      </ul>
+      <h4>7. Réglages du morceau</h4>
+      <ul>
+        <li><b>Nom du morceau :</b> s’applique dès que vous le modifiez.</li>
+        <li><b>Minuteur, Remplacer (échanger le fichier audio), Supprimer.</b></li>
+        <li><b>Lancer ce morceau à la fin du morceau en cours :</b> activé, ce morceau démarre quand un morceau en lecture (sur n’importe quelle page) se termine de lui-même. Il se désactive tout seul une fois démarré. Un morceau en file passe avant le morceau suivant de Continuer.</li>
+        <li><b>Déplacer vers la page + Enregistrer :</b> une copie du morceau est créée dans la page choisie.</li>
+      </ul>
+      <h4>8. Minuteurs (Page et Morceau)</h4>
+      <ul>
+        <li>Choisissez Heures et Min, sélectionnez <b>Arrêter la lecture</b> ou <b>Démarrer la lecture</b> dans « À la fin du minuteur », puis <b>Démarrer</b>.</li>
+        <li><b>Arrêter la lecture :</b> le compte à rebours ne tourne que pendant que cette page/ce morceau est réellement en lecture. Il se fige en Pause et reprend à la reprise. À la fin, la page/le morceau s’arrête (avec fondu).</li>
+        <li><b>Démarrer la lecture :</b> une fois le temps réglé écoulé, le premier morceau de la page / ce morceau démarre tout seul.</li>
+        <li>Dans le Minuteur d’un morceau, la case <b>« Uniquement à son heure »</b> exclut le morceau de Continuer/Aléatoire ; il ne se joue qu’à son propre minuteur.</li>
+        <li>Tant qu’un minuteur tourne, ⏱ et le temps restant s’affichent sur l’onglet de la page / le morceau et disparaissent à la fin. Pour annuler, ouvrez le Minuteur et appuyez sur <b>Effacer le minuteur</b> (ou Démarrer avec 0 h 0 min).</li>
+      </ul>
+      <h4>9. Clip : Morceaux et Minuteur de silence</h4>
+      <ul>
+        <li><b>Morceaux → Ajouter des morceaux :</b> ajoutez un ou plusieurs courts morceaux. Pour chacun, « Jouer à (min) » indique à combien de minutes du morceau principal il se joue (par ex. 2, 5 ou 1,5). ▶ l’écoute en aperçu, ✕ le retire, <b>Effacer les morceaux</b> les retire tous. Pendant la lecture d’un clip, le morceau principal est baissé au niveau « Baisser le morceau pendant le clip » des Réglages.</li>
+        <li><b>Minuteur de silence → Ajouter un minuteur :</b> autant que vous voulez (Minuteur-1, Minuteur-2 …). Chacun a Arrêt (min) et Début (min) : à l’Arrêt le morceau s’estompe jusqu’au silence et au Début il revient en fondu. Le morceau ne se met pas en pause — il continue d’avancer. Début doit être après Arrêt.</li>
+        <li><b>Appliquer :</b> applique les deux au morceau. (Si rien n’a été ajouté, un message s’affiche.)</li>
+        <li>Tout cela suit la position de lecture du morceau, pas l’horloge, ce qui reste correct malgré Pause/Reprise.</li>
+      </ul>
+      <h4>10. Réglages</h4>
+      <ul>
+        <li><b>Langue :</b> l’une des 12 langues ; change instantanément et est mémorisée (disposition de droite à gauche pour l’ourdou et l’arabe).</li>
+        <li><b>Audio :</b> Fondu entrant / sortant (0–6 s), Fondu enchaîné (0–10 s), % pour baisser un morceau pendant les clips, Amplification du volume (dB).</li>
+        <li><b>Affichage :</b> thème — Sombre, Clair, Bleu, Vert.</li>
+        <li><b>Durée de lecture par page :</b> durée totale et temps lu pour chaque page ; « Réinitialiser » remet à zéro le temps lu.</li>
+        <li><b>Aide :</b> ce guide.</li>
+      </ul>
+      <h4>11. Problèmes courants et solutions</h4>
+      <ul>
+        <li><b>La lecture s’arrête sur l’écran de verrouillage/en arrière-plan :</b> effectuez les réglages Batterie et Arrière-plan dans « Réglages mobiles requis ».</li>
+        <li><b>Pas de carte sur l’écran de verrouillage :</b> autorisez les Notifications.</li>
+        <li><b>Un morceau ne s’ajoute pas :</b> vérifiez que c’est un fichier audio et que le téléphone a de l’espace libre.</li>
+        <li><b>Le volume est faible :</b> montez le fader, Général, et Réglages → Audio → Amplification du volume.</li>
+        <li><b>Le morceau suivant ne se joue pas :</b> réglez le bouton de fin de cette page sur ⏭ Continuer, et vérifiez que « Uniquement à son heure » n’est pas coché pour ce morceau.</li>
+        <li><b>Le clip/silence ne s’est pas exécuté :</b> vérifiez que vous avez appuyé sur <b>Appliquer</b> dans la boîte de dialogue Clip.</li>
+      </ul>`,
+    mobile: () => `
+      <p>Les réglages ci-dessous aident l’application à continuer la lecture sur l’écran de verrouillage et en arrière-plan. Chaque bouton ouvre l’écran de réglages Android correspondant (sur certains téléphones, il ouvre à la place l’écran d’infos de l’application). Les noms de menus diffèrent un peu selon les versions d’Android.</p>
+      ${mobItem(1, 'Optimisation de la batterie désactivée / Sans restriction', 'Android peut arrêter les applications en arrière-plan pour économiser la batterie, ce qui peut interrompre la lecture.',
+        ['Trouvez <b>Channel Soundboard</b> dans la liste de la batterie.', 'Choisissez <b>Don\’t optimize / Unrestricted / No restrictions</b>.'],
+        ['<b>Samsung :</b> Settings → Apps → Channel Soundboard → Battery → <b>Unrestricted</b>.', '<b>Xiaomi/Redmi/POCO :</b> Settings → Apps → Manage apps → Channel Soundboard → Battery saver → <b>No restrictions</b>.', '<b>Vivo/iQOO :</b> Settings → Battery → Background power consumption → Channel Soundboard → <b>Allow</b>.', '<b>Oppo/Realme/OnePlus :</b> Settings → Battery → (App battery management) → Channel Soundboard → <b>Allow background activity</b>.', '<b>Pixel/Stock :</b> Settings → Apps → Channel Soundboard → App battery usage → <b>Unrestricted</b>.'], 'battery')}
+      ${mobItem(2, 'Autorisation d’activité en arrière-plan', 'Permet à l’application de continuer à tourner quand l’écran est éteint ou que vous passez à une autre application.',
+        ['Ouvrez App info → Battery (ou Power).', 'Activez <b>Allow background activity / Allow background usage</b>.'],
+        ['<b>Samsung :</b> App info → Battery → Allow background activity.', '<b>Xiaomi/Redmi :</b> App info → Battery saver → No restrictions.', '<b>Vivo :</b> App info → Battery → High background power consumption → Allow.', '<b>Oppo/Realme :</b> App info → Battery usage → Allow background activity.'], 'appinfo')}
+      ${mobItem(3, 'Autorisation de démarrage automatique (si disponible)', 'Certaines marques empêchent les applications de tourner en arrière-plan tant que le démarrage automatique n’est pas autorisé.',
+        ['Ouvrez la liste Auto start / Startup manager.', '<b>Activez</b> Channel Soundboard.'],
+        ['<b>Xiaomi/Redmi/POCO :</b> Settings → Apps → Permissions → Autostart.', '<b>Oppo/Realme :</b> Settings → Apps → Auto launch (ou Startup manager).', '<b>Vivo/iQOO :</b> Settings → Apps → Autostart (ou i Manager → App manager → Autostart).', '<b>Samsung / Pixel :</b> ce réglage n’existe pas — sur Samsung, il est utile d’ajouter l’application à Battery → Background usage limits → « Never sleeping apps ».'], 'autostart')}
+      ${mobItem(4, 'Autorisation des notifications', 'La notification de lecture / carte de l’écran de verrouillage et ses boutons lecture-pause en dépendent. (Obligatoire sur Android 13 et supérieur.)',
+        ['Ouvrez Notifications.', 'Activez <b>Allow notifications</b>.'],
+        ['<b>Toutes marques :</b> Settings → Apps → Channel Soundboard → Notifications → activé.', 'Toucher <b>Autoriser</b> dans la demande d’autorisation à la première ouverture de l’application revient au même.'], 'notif')}
+      ${mobItem(5, 'Verrouiller l’application dans les applications récentes', 'Certaines marques ferment complètement les applications quand vous videz les applications récentes. Le verrouillage la garde active.',
+        ['Ouvrez les applications récentes (Recent apps).', '<b>Lock / Pin</b> la carte Channel Soundboard.'],
+        ['<b>Samsung :</b> touchez l’icône → Keep open.', '<b>Xiaomi/Redmi :</b> appuyez longuement sur la carte → icône de cadenas.', '<b>Vivo/Oppo/Realme :</b> tirez la carte vers le bas ou ⋮ → Lock.'], null)}
+      <h4>Alarms &amp; reminders / Autorisation d’alarme exacte</h4>
+      <p><b>Cette application n’en a pas besoin.</b> Tous les minuteurs de l’application tournent à l’intérieur de l’application (en parallèle de l’audio en lecture, via un service de premier plan), pas par l’alarme du téléphone. Vous n’avez donc pas à accorder « Alarms &amp; reminders » ni Exact alarm, et l’application ne le demande pas.</p>
+      <p>Remarque : si les limites de batterie/arrière-plan sont strictes et que l’application est complètement fermée, les minuteurs « Démarrer la lecture » de l’application ne peuvent pas s’exécuter — appliquez donc les réglages ci-dessus.</p>`
+};
+HELP_TEXT.bn = {
+    install: () => `
+      <h4>APK ইনস্টল করা</h4>
+      <ol>
+        <li>APK ফাইলটি (<b>ChannelSoundboard…apk</b>) আপনার ফোনে ডাউনলোড করুন।</li>
+        <li>ফাইল ম্যানেজার বা ডাউনলোডস থেকে ফাইলটিতে ট্যাপ করুন।</li>
+        <li><b>Install</b>-এ ট্যাপ করুন, শেষ হলে <b>Open</b>-এ ট্যাপ করুন।</li>
+      </ol>
+      <h4>Unknown Apps ইনস্টলের অনুমতি দেওয়া</h4>
+      <p>Play Store-এর বাইরের APK-র জন্য এই অনুমতি লাগে। যে অ্যাপ থেকে APK খুলছেন (Chrome, Files, WhatsApp ইত্যাদি) সেটিকে অনুমতি দিতে হয়।</p>
+      <ul>
+        <li><b>Android 8 ও তার উপরে:</b> "not allowed to install unknown apps from this source" বার্তা এলে <b>Settings</b>-এ ট্যাপ করুন → <b>Allow from this source</b> চালু করুন → ফিরে গিয়ে Install-এ ট্যাপ করুন।</li>
+        <li><b>Samsung:</b> Settings → Apps → তিন ডট → Special access → Install unknown apps।</li>
+        <li><b>Xiaomi/Redmi/POCO:</b> Settings → Privacy protection (বা Apps) → Special permissions → Install unknown apps।</li>
+        <li><b>Vivo/iQOO, Oppo/Realme:</b> Settings → Apps/Security → Install unknown apps (বা "External sources")।</li>
+        <li><b>Android 7 ও তার নিচে:</b> Settings → Security → Unknown sources চালু করুন।</li>
+      </ul>
+      <h4>ইনস্টলের সাধারণ সমস্যা</h4>
+      <ul>
+        <li><b>"App not installed":</b> নতুন APK কখনও কখনও ইনস্টল করা কপির উপর আপডেট হয় না (সাইনিং কী আলাদা হলে)। পুরনো অ্যাপ আনইনস্টল করে নতুনটি ইনস্টল করুন। মনে রাখবেন: আনইনস্টল করলে অ্যাপের ভেতরের গান ও সেটিংস মুছে যায়।</li>
+        <li><b>"Parse error" / "Package appears to be invalid":</b> ডাউনলোড অসম্পূর্ণ। আবার ডাউনলোড করুন।</li>
+        <li><b>জায়গা কম:</b> স্টোরেজ খালি করুন (অ্যাপ আপনার গানের নিজস্ব কপি রাখে)।</li>
+        <li><b>Play Protect সতর্কবার্তা:</b> <b>More details → Install anyway</b>-এ ট্যাপ করুন।</li>
+        <li><b>Install বোতাম ধূসর / কিছুই হচ্ছে না:</b> উপরের Unknown Apps অনুমতি আবার দেখুন।</li>
+      </ul>
+      <h4>প্রথমবার অ্যাপ খোলা</h4>
+      <ol>
+        <li>অ্যাপ খুলুন। Android 13+ হলে এটি <b>Notifications</b> অনুমতি চাইবে — <b>Allow</b>-এ ট্যাপ করুন (লকস্ক্রিন কার্ড এর উপর নির্ভর করে)।</li>
+        <li><b>+ গান যোগ করুন</b>-এ ট্যাপ করুন, গান বেছে নিন, তারপর যেকোনো গানে ▶ চাপুন।</li>
+        <li>লকস্ক্রিন/ব্যাকগ্রাউন্ডে নিরবচ্ছিন্ন প্লেব্যাকের জন্য "প্রয়োজনীয় মোবাইল সেটিংস"-ও সম্পন্ন করুন।</li>
+      </ol>
+      <h4>আপডেট ইনস্টল করা</h4>
+      <ol>
+        <li>নতুন APK ডাউনলোড করে একইভাবে Install-এ ট্যাপ করুন — সাধারণত এটি পুরনো সংস্করণের উপরেই ইনস্টল হয় এবং আপনার গান/সেটিংস থেকে যায়।</li>
+        <li>"App not installed" এলে আগে পুরনো অ্যাপ আনইনস্টল করুন (ডেটা মুছে যাবে)।</li>
+      </ol>`,
+    use: () => `
+      <h4>১. লেআউট</h4>
+      <ul>
+        <li><b>উপরে:</b> নির্বাচিত/বাজছে এমন গানের ওয়েভফর্ম, অতিবাহিত ও বাকি সময় (HH:MM:SS), এবং তার নিচে গানের নাম।</li>
+        <li><b>বাঁ পাশের প্যানেল:</b> ট্রান্সপোর্ট বোতাম, মোড বোতাম এবং মাস্টার ভলিউম।</li>
+        <li><b>মাঝখানে — পেজ ট্যাব:</b> প্রতিটি পেজ আলাদা প্লেলিস্ট।</li>
+        <li><b>নিচে — চ্যানেল স্ট্রিপ:</b> প্রতিটি গানের জন্য একটি স্ট্রিপ (ফেডারসহ)।</li>
+      </ul>
+      <h4>২. গান যোগ করা</h4>
+      <ul>
+        <li><b>+ গান যোগ করুন:</b> এক বা একাধিক অডিও ফাইল বেছে নিন।</li>
+        <li><b>ফোল্ডার যোগ করুন:</b> ফোল্ডার (ও তার সাব-ফোল্ডার) থেকে সব সমর্থিত অডিও ফাইল যোগ করে; অন্য ফাইল বাদ যায় এবং বার্তায় কতটি বাদ গেল তা জানানো হয়।</li>
+        <li>গানগুলো অ্যাপের ভেতরে কপি হয়, তাই অফলাইনেও বাজে।</li>
+      </ul>
+      <h4>৩. স্ট্রিপের বোতাম</h4>
+      <ul>
+        <li><b>🎙 ক্লিপ:</b> এই গানের উপর বাজানোর ছোট গান ও নীরবতা টাইমারের ডায়ালগ। ব্যাজে দেখা যায় কতটি গান/টাইমার এখনও বাকি।</li>
+        <li><b>🔊 / 🔇 গোল বোতাম:</b> এই গান মিউট / আনমিউট।</li>
+        <li><b>সবুজ/হলুদ গোল বোতাম:</b> সবুজ = গান প্লেলিস্টে থাকবে; হলুদ = পুরো বাজার পর সরে যাবে এবং পরের গান বাজবে।</li>
+        <li><b>▶ / ⏸:</b> গান চালান / বিরতি।</li>
+        <li><b>ফেডার:</b> ভলিউমের জন্য টানুন। গান নির্বাচন করে উপরে তার ওয়েভফর্ম দেখতে ফেডারে <b>ডাবল-ক্লিক / ডাবল-ট্যাপ</b> করুন।</li>
+        <li><b>গানের নামে ট্যাপ:</b> "গানের সেটিংস" খোলে।</li>
+        <li><b>⠿ চেপে ধরে টানুন:</b> গানের ক্রম বদলান। পেজের ক্রম বদলাতে পেজ ট্যাবও একইভাবে টানুন।</li>
+        <li><b>⏱ ও ⏭ চিহ্ন:</b> ⏱ = গানে টাইমার সেট আছে; ⏭ = "চলমান গান শেষ হলে এই গান শুরু করুন" চালু আছে।</li>
+      </ul>
+      <h4>৪. ওয়েভফর্ম দিয়ে সিক করা</h4>
+      <p>উপরের ওয়েভফর্মে ট্যাপ করুন বা টানুন — গান সেই জায়গায় চলে যাবে। গান থামানো থাকলে ▶ সেখান থেকেই শুরু করবে। সাদা রেখা বর্তমান অবস্থান দেখায়।</p>
+      <h4>৫. বাঁ পাশের প্যানেল</h4>
+      <ul>
+        <li><b>⏮ / ⏭:</b> আগের / পরের গান। <b>⏪ / ⏩:</b> ১০ সেকেন্ড পিছনে / সামনে। মাঝের বোতাম: বাজতে থাকা সব গান বিরতি/পুনরায় চালু।</li>
+        <li><b>মাল্টিপ্লে:</b> চালু থাকলে একসাথে কয়েকটি গান বাজতে পারে। <b>শাফল:</b> চালিয়ে যান মোডে পরের গান এলোমেলোভাবে বাছা হয়।</li>
+        <li><b>EQ:</b> ইকুয়ালাইজার প্রিসেট ও বেস বুস্ট।</li>
+        <li><b>পেজ:থামা / পেজ:চলা / পেজ:মাল্টি:</b> থামা = পেজের গান একবার বেজে থামে; চলা = এই পেজ শেষ হলে পরের পেজ বাজে; মাল্টি = ভিন্ন পেজের গান একসাথে বাজতে পারে।</li>
+        <li><b>শেষ বোতাম (⏹ থামান / 🔁 পুনরাবৃত্তি / ⏭ চালিয়ে যান):</b> খোলা পেজের কোনো গান শেষ হলে কী হবে — থামবে, আবার বাজবে, নাকি পরেরটি বাজবে। প্রতিটি পেজের নিজস্ব সেটিং আছে।</li>
+        <li><b>⚙ সেটিংস:</b> নিচে দেখুন।</li>
+        <li><b>🕒 বাজা / মোট সময়:</b> খোলা পেজের। বাজার সময় শূন্য করতে এতে ট্যাপ করুন। <b>মুছুন:</b> পেজের সব গান সরায় (নিশ্চিত করতে দুইবার চাপুন)।</li>
+        <li><b>মাস্টার স্লাইডার:</b> সব গানের সামগ্রিক ভলিউম।</li>
+      </ul>
+      <h4>৬. পেজ</h4>
+      <ul>
+        <li><b>+ পেজ:</b> নতুন পেজ। ট্যাবে ট্যাপ করলে পেজ খোলে; <b>ইতিমধ্যে খোলা ট্যাবে আবার ট্যাপ</b> করলে "পেজ সেটিংস" খোলে।</li>
+        <li>যে পেজে গান বাজছে তার ট্যাবে ▶ দেখা যায়।</li>
+        <li><b>পেজ সেটিংস:</b> নাম বদলে সংরক্ষণ; টাইমার; মুছুন (গানগুলো অন্য পেজে চলে যায়); ডুপ্লিকেট (গানসহ কপি)।</li>
+      </ul>
+      <h4>৭. গানের সেটিংস</h4>
+      <ul>
+        <li><b>গানের নাম:</b> বদলালেই সঙ্গে সঙ্গে প্রযোজ্য হয়।</li>
+        <li><b>টাইমার, বদলান (অডিও ফাইল পাল্টান), মুছুন।</b></li>
+        <li><b>চলমান গান শেষ হলে এই গান শুরু করুন:</b> চালু থাকলে যেকোনো পেজের কোনো বাজতে থাকা গান নিজে থেকে শেষ হলে এই গান শুরু হয়। শুরু হওয়ার পর এটি নিজেই বন্ধ হয়ে যায়। সারিতে থাকা গান চালিয়ে যান মোডের পরের গানের আগে বাজে।</li>
+        <li><b>পেজে সরান + সংরক্ষণ:</b> বেছে নেওয়া পেজে গানের একটি কপি তৈরি হয়।</li>
+      </ul>
+      <h4>৮. টাইমার (পেজ ও গান)</h4>
+      <ul>
+        <li>ঘণ্টা ও মিনিট বেছে নিন, "টাইমার শেষ হলে" অংশে <b>প্লেব্যাক থামান</b> বা <b>প্লেব্যাক শুরু করুন</b> বাছুন, তারপর <b>শুরু</b> চাপুন।</li>
+        <li><b>প্লেব্যাক থামান:</b> কাউন্টডাউন শুধু তখনই চলে যখন সেই পেজ/গান সত্যিই বাজছে। বিরতিতে এটি থেমে থাকে, আবার চালু করলে চলতে থাকে। শেষ হলে পেজ/গান (ফেডসহ) থেমে যায়।</li>
+        <li><b>প্লেব্যাক শুরু করুন:</b> নির্ধারিত সময় পেরোলে পেজের প্রথম গান / সেই গান নিজে থেকে শুরু হয়।</li>
+        <li>গানের টাইমারে <b>"শুধু নিজের সময়ে"</b> বক্স গানটিকে চালিয়ে যান/শাফলের বাইরে রাখে; এটি শুধু নিজের টাইমারেই বাজে।</li>
+        <li>টাইমার চলার সময় পেজ ট্যাব / গানে ⏱ ও বাকি সময় দেখা যায় এবং শেষ হলে মিলিয়ে যায়। বাতিল করতে টাইমার খুলে <b>টাইমার মুছুন</b> চাপুন (বা ০ ঘণ্টা ০ মিনিটে শুরু চাপুন)।</li>
+      </ul>
+      <h4>৯. ক্লিপ: গান ও নীরবতা টাইমার</h4>
+      <ul>
+        <li><b>গান → গান যোগ করুন:</b> এক বা একাধিক ছোট গান যোগ করুন। প্রতিটির জন্য "বাজার সময় (মিনিট)" বলে দেয় মূল গানের কত মিনিটে সেটি বাজবে (যেমন ২, ৫ বা ১.৫)। ▶ প্রিভিউ দেখায়, ✕ সরায়, <b>গান মুছুন</b> সবগুলো সরায়। ক্লিপ বাজার সময় মূল গান সেটিংসের "ক্লিপের সময় গান কমানো" মাত্রায় নেমে যায়।</li>
+        <li><b>নীরবতা টাইমার → টাইমার যোগ করুন:</b> যত খুশি (টাইমার-১, টাইমার-২ …)। প্রতিটিতে থামার সময় (মিনিট) ও শুরুর সময় (মিনিট) আছে: থামার সময়ে গান ফেড আউট হয়ে নীরব হয় এবং শুরুর সময়ে আবার ফেড ইন হয়। গান বিরতি নেয় না — এগিয়েই চলে। শুরুর সময় অবশ্যই থামার সময়ের পরে হতে হবে।</li>
+        <li><b>প্রয়োগ করুন:</b> দুটোই গানে প্রয়োগ করে। (কিছু যোগ না করা থাকলে একটি বার্তা আসে।)</li>
+        <li>এসবই গানের বাজার অবস্থান অনুসরণ করে, ঘড়ি নয়, তাই বিরতি/পুনরায় চালুর পরও ঠিক থাকে।</li>
+      </ul>
+      <h4>১০. সেটিংস</h4>
+      <ul>
+        <li><b>ভাষা:</b> ১২টি ভাষার একটি; সঙ্গে সঙ্গে বদলায় এবং মনে রাখা হয় (উর্দু ও আরবির জন্য ডান-থেকে-বাঁ লেআউট)।</li>
+        <li><b>অডিও:</b> ফেড ইন/আউট (০–৬ সে.), ক্রসফেড (০–১০ সে.), ক্লিপের সময় গান কতটা কমবে (%), ভলিউম বুস্ট (dB)।</li>
+        <li><b>ডিসপ্লে:</b> থিম — গাঢ়, হালকা, নীল, সবুজ।</li>
+        <li><b>পেজের বাজার সময়:</b> প্রতিটি পেজের মোট দৈর্ঘ্য ও বাজা সময়; "বাজার সময় শূন্য করুন" বাজা সময় শূন্য করে।</li>
+        <li><b>সাহায্য:</b> এই গাইড।</li>
+      </ul>
+      <h4>১১. সাধারণ সমস্যা ও সমাধান</h4>
+      <ul>
+        <li><b>লকস্ক্রিন/ব্যাকগ্রাউন্ডে প্লেব্যাক থেমে যায়:</b> "প্রয়োজনীয় মোবাইল সেটিংস"-এর ব্যাটারি ও ব্যাকগ্রাউন্ড সেটিংস করুন।</li>
+        <li><b>লকস্ক্রিন কার্ড নেই:</b> Notifications-এর অনুমতি দিন।</li>
+        <li><b>গান যোগ হচ্ছে না:</b> ফাইলটি অডিও কিনা এবং ফোনে খালি জায়গা আছে কিনা দেখুন।</li>
+        <li><b>ভলিউম কম:</b> ফেডার, মাস্টার এবং সেটিংস → অডিও → ভলিউম বুস্ট বাড়ান।</li>
+        <li><b>পরের গান বাজছে না:</b> সেই পেজের শেষ বোতাম ⏭ চালিয়ে যান-এ রাখুন, এবং গানে "শুধু নিজের সময়ে" টিক দেওয়া নেই তা নিশ্চিত করুন।</li>
+        <li><b>ক্লিপ/নীরবতা কাজ করেনি:</b> ক্লিপ ডায়ালগে <b>প্রয়োগ করুন</b> চেপেছেন কিনা দেখুন।</li>
+      </ul>`,
+    mobile: () => `
+      <p>নিচের সেটিংসগুলো অ্যাপকে লকস্ক্রিন ও ব্যাকগ্রাউন্ডে বাজতে থাকতে সাহায্য করে। প্রতিটি বোতাম সংশ্লিষ্ট Android সেটিংস স্ক্রিন খোলে (কিছু ফোনে তার বদলে অ্যাপ-ইনফো স্ক্রিন খোলে)। Android সংস্করণ ভেদে মেনুর নাম সামান্য আলাদা হয়।</p>
+      ${mobItem(1, 'ব্যাটারি অপ্টিমাইজেশন বন্ধ / Unrestricted', 'ব্যাটারি বাঁচাতে Android ব্যাকগ্রাউন্ড অ্যাপ বন্ধ করে দিতে পারে, ফলে প্লেব্যাক থেমে যেতে পারে।',
+        ['ব্যাটারি তালিকায় <b>Channel Soundboard</b> খুঁজুন।', '<b>Don\'t optimize / Unrestricted / No restrictions</b> বেছে নিন।'],
+        ['<b>Samsung:</b> Settings → Apps → Channel Soundboard → Battery → <b>Unrestricted</b>।', '<b>Xiaomi/Redmi/POCO:</b> Settings → Apps → Manage apps → Channel Soundboard → Battery saver → <b>No restrictions</b>।', '<b>Vivo/iQOO:</b> Settings → Battery → Background power consumption → Channel Soundboard → <b>Allow</b>।', '<b>Oppo/Realme/OnePlus:</b> Settings → Battery → (App battery management) → Channel Soundboard → <b>Allow background activity</b>।', '<b>Pixel/Stock:</b> Settings → Apps → Channel Soundboard → App battery usage → <b>Unrestricted</b>।'], 'battery')}
+      ${mobItem(2, 'ব্যাকগ্রাউন্ড অ্যাক্টিভিটির অনুমতি', 'স্ক্রিন বন্ধ থাকলে বা অন্য অ্যাপে গেলেও অ্যাপকে চালু থাকতে দেয়।',
+        ['App info → Battery (বা Power) খুলুন।', '<b>Allow background activity / Allow background usage</b> চালু করুন।'],
+        ['<b>Samsung:</b> App info → Battery → Allow background activity।', '<b>Xiaomi/Redmi:</b> App info → Battery saver → No restrictions।', '<b>Vivo:</b> App info → Battery → High background power consumption → Allow।', '<b>Oppo/Realme:</b> App info → Battery usage → Allow background activity।'], 'appinfo')}
+      ${mobItem(3, 'অটো স্টার্টের অনুমতি (যেখানে আছে)', 'কিছু ব্র্যান্ড Auto start অনুমতি না দেওয়া পর্যন্ত অ্যাপকে ব্যাকগ্রাউন্ডে চলতে দেয় না।',
+        ['Auto start / Startup manager তালিকা খুলুন।', 'Channel Soundboard <b>চালু</b> করুন।'],
+        ['<b>Xiaomi/Redmi/POCO:</b> Settings → Apps → Permissions → Autostart।', '<b>Oppo/Realme:</b> Settings → Apps → Auto launch (বা Startup manager)।', '<b>Vivo/iQOO:</b> Settings → Apps → Autostart (বা i Manager → App manager → Autostart)।', '<b>Samsung / Pixel:</b> এমন সেটিং নেই — Samsung-এ অ্যাপটি Battery → Background usage limits → "Never sleeping apps"-এ যোগ করলে সাহায্য হয়।'], 'autostart')}
+      ${mobItem(4, 'নোটিফিকেশনের অনুমতি', 'প্লেব্যাক নোটিফিকেশন / লকস্ক্রিন কার্ড ও তার প্লে-পজ বোতাম এর উপর নির্ভর করে। (Android 13 ও তার উপরে বাধ্যতামূলক।)',
+        ['Notifications খুলুন।', '<b>Allow notifications</b> চালু করুন।'],
+        ['<b>সব ব্র্যান্ড:</b> Settings → Apps → Channel Soundboard → Notifications → চালু।', 'অ্যাপ প্রথমবার খোলার সময় অনুমতির প্রম্পটে <b>Allow</b>-এ ট্যাপ করলেও একই কাজ হয়।'], 'notif')}
+      ${mobItem(5, 'Recent Apps-এ অ্যাপ লক করুন', 'কিছু ব্র্যান্ড Recent apps পরিষ্কার করলে অ্যাপ পুরোপুরি বন্ধ করে দেয়। লক করলে অ্যাপ চালু থাকে।',
+        ['Recent apps খুলুন।', 'Channel Soundboard কার্ডটি <b>Lock / Pin</b> করুন।'],
+        ['<b>Samsung:</b> আইকনে ট্যাপ → Keep open।', '<b>Xiaomi/Redmi:</b> কার্ডটি চেপে ধরুন → লক আইকন।', '<b>Vivo/Oppo/Realme:</b> কার্ড নিচে টানুন বা ⋮ → Lock।'], null)}
+      <h4>Alarms &amp; reminders / Exact alarm অনুমতি</h4>
+      <p><b>এই অ্যাপের এটি লাগে না।</b> অ্যাপের সব টাইমার অ্যাপের ভেতরেই চলে (বাজতে থাকা অডিওর সঙ্গে, ফোরগ্রাউন্ড সার্ভিসের মাধ্যমে), ফোনের অ্যালার্মের মাধ্যমে নয়। তাই "Alarms &amp; reminders" বা Exact alarm অনুমতি দিতে হবে না, এবং অ্যাপ তা চায়ও না।</p>
+      <p>দ্রষ্টব্য: ব্যাটারি/ব্যাকগ্রাউন্ড সীমা কঠোর হলে এবং অ্যাপ পুরোপুরি বন্ধ হয়ে গেলে অ্যাপের ভেতরের "প্লেব্যাক শুরু করুন" টাইমার চলতে পারে না — তাই উপরের সেটিংসগুলো প্রয়োগ করুন।</p>`
+};
+HELP_TEXT.pt = {
+    install: () => `
+      <h4>Instalando o APK</h4>
+      <ol>
+        <li>Baixe o arquivo APK (<b>ChannelSoundboard…apk</b>) para o seu celular.</li>
+        <li>Toque no arquivo no gerenciador de arquivos ou em Downloads.</li>
+        <li>Toque em <b>Instalar</b> e, ao terminar, em <b>Abrir</b>.</li>
+      </ol>
+      <h4>Permitindo a instalação de apps desconhecidos</h4>
+      <p>Esta permissão é necessária para APKs de fora da Play Store. Você a concede ao app a partir do qual abre o APK (Chrome, Arquivos, WhatsApp etc.).</p>
+      <ul>
+        <li><b>Android 8 ou superior:</b> quando aparecer a mensagem "não permitido instalar apps desconhecidos desta fonte", toque em <b>Configurações</b> → ative <b>Permitir desta fonte</b> → volte e toque em Instalar.</li>
+        <li><b>Samsung:</b> Settings → Apps → três pontos → Special access → Install unknown apps.</li>
+        <li><b>Xiaomi/Redmi/POCO:</b> Settings → Privacy protection (ou Apps) → Special permissions → Install unknown apps.</li>
+        <li><b>Vivo/iQOO, Oppo/Realme:</b> Settings → Apps/Security → Install unknown apps (ou "External sources").</li>
+        <li><b>Android 7 ou inferior:</b> Settings → Security → ative Unknown sources.</li>
+      </ul>
+      <h4>Problemas comuns de instalação</h4>
+      <ul>
+        <li><b>"App not installed" (App não instalado):</b> às vezes um APK novo não consegue atualizar a cópia instalada (quando a chave de assinatura é diferente). Desinstale o app antigo e instale o novo. Atenção: desinstalar apaga as músicas e configurações armazenadas no app.</li>
+        <li><b>"Parse error" / "Package appears to be invalid":</b> o download está incompleto. Baixe novamente.</li>
+        <li><b>Espaço insuficiente:</b> libere armazenamento (o app mantém sua própria cópia das suas músicas).</li>
+        <li><b>Aviso do Play Protect:</b> toque em <b>More details → Install anyway</b>.</li>
+        <li><b>Botão Instalar acinzentado / nada acontece:</b> verifique novamente a permissão de apps desconhecidos acima.</li>
+      </ul>
+      <h4>Abrindo o app pela primeira vez</h4>
+      <ol>
+        <li>Abra o app. No Android 13+ ele pede a permissão de <b>Notificações</b> — toque em <b>Permitir</b> (o cartão da tela de bloqueio depende dela).</li>
+        <li>Toque em <b>+ Adicionar música</b>, escolha suas músicas e pressione ▶ em qualquer uma.</li>
+        <li>Para uma reprodução ininterrupta na tela de bloqueio/em segundo plano, conclua também as "Configurações obrigatórias do celular".</li>
+      </ol>
+      <h4>Instalando uma atualização</h4>
+      <ol>
+        <li>Baixe o novo APK e toque em Instalar da mesma forma — normalmente ele é instalado por cima da versão antiga e mantém suas músicas/configurações.</li>
+        <li>Se aparecer "App not installed", desinstale primeiro o app antigo (os dados serão apagados).</li>
+      </ol>`,
+    use: () => `
+      <h4>1. Layout</h4>
+      <ul>
+        <li><b>Topo:</b> forma de onda da música selecionada/tocando, tempo decorrido e restante (HH:MM:SS) e, abaixo, o nome da música.</li>
+        <li><b>Painel esquerdo:</b> botões de transporte, botões de modo e o volume Geral.</li>
+        <li><b>Meio — Abas de páginas:</b> cada página é uma lista de reprodução separada.</li>
+        <li><b>Abaixo — Faixas de canal:</b> uma faixa (com fader) por música.</li>
+      </ul>
+      <h4>2. Adicionando músicas</h4>
+      <ul>
+        <li><b>+ Adicionar música:</b> escolha um ou vários arquivos de áudio.</li>
+        <li><b>Adicionar pasta:</b> adiciona todos os arquivos de áudio compatíveis de uma pasta (e subpastas); os outros arquivos são ignorados e a mensagem informa quantos.</li>
+        <li>As músicas são copiadas para dentro do app, por isso tocam offline.</li>
+      </ul>
+      <h4>3. Botões da faixa</h4>
+      <ul>
+        <li><b>🎙 Clipe:</b> caixa de diálogo para músicas curtas tocadas sobre esta música e para Temporizadores de silêncio. Um selo mostra quantas Músicas/Temporizadores ainda estão pendentes.</li>
+        <li><b>Botão redondo 🔊 / 🔇:</b> silenciar / reativar o som desta música.</li>
+        <li><b>Botão redondo verde/amarelo:</b> verde = a música permanece na lista; amarelo = removida após tocar por completo, e a próxima música toca.</li>
+        <li><b>▶ / ⏸:</b> tocar / pausar a música.</li>
+        <li><b>Fader:</b> arraste para ajustar o volume. <b>Clique duplo / toque duplo</b> no fader para selecionar a música e mostrar sua forma de onda no topo.</li>
+        <li><b>Toque no nome da música:</b> abre "Configurações da música".</li>
+        <li><b>Segure e arraste ⠿:</b> reordena as músicas. Arraste uma aba de página da mesma forma para reordenar as páginas.</li>
+        <li><b>Marcas ⏱ e ⏭:</b> ⏱ = há um temporizador definido na música; ⏭ = "Iniciar música ao fim da atual" está ativado.</li>
+      </ul>
+      <h4>4. Navegando pela forma de onda</h4>
+      <p>Toque ou arraste na forma de onda do topo — a música salta para esse ponto. Se a música estiver parada, ▶ começa a partir dali. A linha branca marca a posição atual.</p>
+      <h4>5. Painel esquerdo</h4>
+      <ul>
+        <li><b>⏮ / ⏭:</b> música anterior / próxima. <b>⏪ / ⏩:</b> voltar / avançar 10 s. Botão do meio: pausar/retomar todas as músicas que estão tocando.</li>
+        <li><b>Multirreprodução:</b> quando ativada, várias músicas podem tocar juntas. <b>Aleatório:</b> Continuar escolhe a próxima música ao acaso.</li>
+        <li><b>EQ:</b> predefinição do equalizador e reforço de graves.</li>
+        <li><b>Pág:Parar / Pág:Contin. / Pág:Multi:</b> Parar = as músicas da página tocam uma vez e param; Contin. = a próxima página toca quando esta terminar; Multi = músicas de páginas diferentes podem tocar juntas.</li>
+        <li><b>Botão final (⏹ Parar / 🔁 Repetir / ⏭ Continuar):</b> o que acontece quando uma música da página aberta termina — parar, repetir ou tocar a próxima. Cada página tem sua própria configuração.</li>
+        <li><b>⚙ Configurações:</b> veja abaixo.</li>
+        <li><b>🕒 tempo tocado / total:</b> da página aberta. Toque nele para zerar o tempo tocado. <b>Limpar:</b> remove todas as músicas da página (pressione duas vezes para confirmar).</li>
+        <li><b>Controle Geral:</b> volume geral de todas as músicas.</li>
+      </ul>
+      <h4>6. Páginas</h4>
+      <ul>
+        <li><b>+ Página:</b> nova página. Toque em uma aba para abri-la; <b>toque novamente na aba já aberta</b> para abrir "Configurações da página".</li>
+        <li>Um ▶ aparece na aba de qualquer página que tenha uma música tocando.</li>
+        <li><b>Configurações da página:</b> renomear + Salvar; Temporizador; Excluir (as músicas vão para outra página); Duplicar (cópia com as músicas).</li>
+      </ul>
+      <h4>7. Configurações da música</h4>
+      <ul>
+        <li><b>Nome da música:</b> é aplicado assim que você o altera.</li>
+        <li><b>Temporizador, Substituir (trocar o arquivo de áudio), Excluir.</b></li>
+        <li><b>Iniciar música ao fim da atual:</b> quando ativado, esta música começa quando qualquer música em reprodução (em qualquer página) terminar sozinha. Ele se desativa sozinho depois de iniciar. Uma música na fila vai antes da próxima música de Continuar.</li>
+        <li><b>Mover para a página + Salvar:</b> uma cópia da música é criada na página escolhida.</li>
+      </ul>
+      <h4>8. Temporizadores (de página e de música)</h4>
+      <ul>
+        <li>Escolha Horas e Min, selecione <b>Parar reprodução</b> ou <b>Iniciar reprodução</b> em "Quando o temporizador terminar" e depois <b>Iniciar</b>.</li>
+        <li><b>Parar reprodução:</b> a contagem regressiva só corre enquanto essa página/música está realmente tocando. Ela congela ao Pausar e continua ao Retomar. Ao terminar, a página/música para (com fade).</li>
+        <li><b>Iniciar reprodução:</b> passado o tempo definido, a primeira música da página / essa música começa sozinha.</li>
+        <li>No Temporizador de uma música, a caixa <b>"Somente no seu próprio horário"</b> deixa a música fora de Continuar/Aleatório; ela só toca no seu próprio temporizador.</li>
+        <li>Enquanto um temporizador corre, ⏱ e o tempo restante aparecem na aba da página / na música e somem quando ele termina. Para cancelar, abra o Temporizador e pressione <b>Limpar temporizador</b> (ou Iniciar com 0 h 0 min).</li>
+      </ul>
+      <h4>9. Clipe: Músicas e Temporizador de silêncio</h4>
+      <ul>
+        <li><b>Músicas → Adicionar músicas:</b> adicione uma ou várias músicas curtas. Para cada uma, "Tocar em (min)" indica em quantos minutos da música principal ela toca (ex.: 2, 5 ou 1,5). ▶ ouve uma prévia, ✕ a remove, <b>Limpar músicas</b> remove todas. Enquanto um clipe toca, a música principal é reduzida ao nível de "Baixar música durante o clipe" nas Configurações.</li>
+        <li><b>Temporizador de silêncio → Adicionar temporizador:</b> quantos quiser (Temporizador-1, Temporizador-2 …). Cada um tem Parar (min) e Iniciar (min): em Parar a música some gradualmente até o silêncio e em Iniciar volta gradualmente. A música não pausa — continua avançando. Iniciar deve ser depois de Parar.</li>
+        <li><b>Aplicar:</b> aplica ambos à música. (Se nada foi adicionado, você recebe uma mensagem.)</li>
+        <li>Tudo isso segue a posição de reprodução da música, não o relógio, então continua correto entre Pausar/Retomar.</li>
+      </ul>
+      <h4>10. Configurações</h4>
+      <ul>
+        <li><b>Idioma:</b> um dos 12 idiomas; muda na hora e fica lembrado (layout da direita para a esquerda para urdu e árabe).</li>
+        <li><b>Áudio:</b> Fade in / out (0–6 s), Crossfade (0–10 s), % para baixar uma música durante os clipes, Reforço de volume (dB).</li>
+        <li><b>Exibição:</b> tema — Escuro, Claro, Azul, Verde.</li>
+        <li><b>Tempo de reprodução por página:</b> duração total e tempo tocado de cada página; "Zerar tempo tocado" zera o tempo tocado.</li>
+        <li><b>Ajuda:</b> este guia.</li>
+      </ul>
+      <h4>11. Problemas comuns e soluções</h4>
+      <ul>
+        <li><b>A reprodução para na tela de bloqueio/em segundo plano:</b> faça as configurações de Bateria e Segundo plano em "Configurações obrigatórias do celular".</li>
+        <li><b>Sem cartão na tela de bloqueio:</b> permita as Notificações.</li>
+        <li><b>Uma música não é adicionada:</b> confirme que é um arquivo de áudio e que o celular tem espaço livre.</li>
+        <li><b>O volume está baixo:</b> aumente o fader, o Geral e Configurações → Áudio → Reforço de volume.</li>
+        <li><b>A próxima música não toca:</b> defina o botão final dessa página como ⏭ Continuar e confirme que a música não está com "Somente no seu próprio horário" marcado.</li>
+        <li><b>O Clipe/Silêncio não rodou:</b> verifique se você pressionou <b>Aplicar</b> na caixa de diálogo do Clipe.</li>
+      </ul>`,
+    mobile: () => `
+      <p>As configurações abaixo ajudam o app a continuar tocando na tela de bloqueio e em segundo plano. Cada botão abre a tela de configurações correspondente do Android (em alguns celulares abre a tela de informações do app). Os nomes dos menus variam um pouco entre as versões do Android.</p>
+      ${mobItem(1, 'Otimização de bateria desativada / Sem restrições', 'O Android pode encerrar apps em segundo plano para economizar bateria, o que pode interromper a reprodução.',
+        ['Encontre <b>Channel Soundboard</b> na lista de bateria.', 'Escolha <b>Don\'t optimize / Unrestricted / No restrictions</b>.'],
+        ['<b>Samsung:</b> Settings → Apps → Channel Soundboard → Battery → <b>Unrestricted</b>.', '<b>Xiaomi/Redmi/POCO:</b> Settings → Apps → Manage apps → Channel Soundboard → Battery saver → <b>No restrictions</b>.', '<b>Vivo/iQOO:</b> Settings → Battery → Background power consumption → Channel Soundboard → <b>Allow</b>.', '<b>Oppo/Realme/OnePlus:</b> Settings → Battery → (App battery management) → Channel Soundboard → <b>Allow background activity</b>.', '<b>Pixel/Stock:</b> Settings → Apps → Channel Soundboard → App battery usage → <b>Unrestricted</b>.'], 'battery')}
+      ${mobItem(2, 'Permissão de atividade em segundo plano', 'Permite que o app continue funcionando com a tela desligada ou quando você troca para outro app.',
+        ['Abra App info → Battery (ou Power).', 'Ative <b>Allow background activity / Allow background usage</b>.'],
+        ['<b>Samsung:</b> App info → Battery → Allow background activity.', '<b>Xiaomi/Redmi:</b> App info → Battery saver → No restrictions.', '<b>Vivo:</b> App info → Battery → High background power consumption → Allow.', '<b>Oppo/Realme:</b> App info → Battery usage → Allow background activity.'], 'appinfo')}
+      ${mobItem(3, 'Permissão de início automático (onde disponível)', 'Algumas marcas impedem que apps funcionem em segundo plano até que o Início automático seja permitido.',
+        ['Abra a lista Auto start / Startup manager.', '<b>Ative</b> o Channel Soundboard.'],
+        ['<b>Xiaomi/Redmi/POCO:</b> Settings → Apps → Permissions → Autostart.', '<b>Oppo/Realme:</b> Settings → Apps → Auto launch (ou Startup manager).', '<b>Vivo/iQOO:</b> Settings → Apps → Autostart (ou i Manager → App manager → Autostart).', '<b>Samsung / Pixel:</b> não há essa configuração — no Samsung ajuda adicionar o app em Battery → Background usage limits → "Never sleeping apps".'], 'autostart')}
+      ${mobItem(4, 'Permissão de notificações', 'A notificação de reprodução / cartão da tela de bloqueio e seus botões de tocar-pausar dependem dela. (Obrigatória no Android 13 e superior.)',
+        ['Abra Notifications.', 'Ative <b>Allow notifications</b>.'],
+        ['<b>Todas as marcas:</b> Settings → Apps → Channel Soundboard → Notifications → ativado.', 'Tocar em <b>Permitir</b> no pedido de permissão quando o app abre pela primeira vez faz o mesmo.'], 'notif')}
+      ${mobItem(5, 'Bloquear o app nos Apps recentes', 'Algumas marcas fecham totalmente os apps quando você limpa os Apps recentes. Bloqueá-lo o mantém ativo.',
+        ['Abra os Recent apps.', '<b>Lock / Pin</b> no cartão do Channel Soundboard.'],
+        ['<b>Samsung:</b> toque no ícone → Keep open.', '<b>Xiaomi/Redmi:</b> pressione e segure o cartão → ícone de cadeado.', '<b>Vivo/Oppo/Realme:</b> puxe o cartão para baixo ou ⋮ → Lock.'], null)}
+      <h4>Alarmes e lembretes / Permissão de alarme exato</h4>
+      <p><b>Este app não precisa dela.</b> Todos os temporizadores do app rodam dentro do app (junto com o áudio em reprodução, por meio de um serviço em primeiro plano), e não pelo alarme do celular. Portanto, você não precisa conceder "Alarms &amp; reminders" nem Exact alarm, e o app não os solicita.</p>
+      <p>Observação: se as restrições de bateria/segundo plano forem rígidas e o app for totalmente fechado, os temporizadores "Iniciar reprodução" do app não conseguem rodar — por isso aplique as configurações acima.</p>`
+};
+HELP_TEXT.id = {
+    install: () => `
+      <h4>Memasang APK</h4>
+      <ol>
+        <li>Unduh file APK (<b>ChannelSoundboard…apk</b>) ke ponsel Anda.</li>
+        <li>Ketuk file tersebut di pengelola file atau Unduhan.</li>
+        <li>Ketuk <b>Pasang</b> (Install), lalu <b>Buka</b> (Open) setelah selesai.</li>
+      </ol>
+      <h4>Mengizinkan pemasangan Aplikasi Tidak Dikenal</h4>
+      <p>Izin ini diperlukan untuk APK dari luar Play Store. Anda memberikannya kepada aplikasi tempat Anda membuka APK (Chrome, File, WhatsApp, dll.).</p>
+      <ul>
+        <li><b>Android 8 ke atas:</b> saat muncul pesan "tidak diizinkan memasang aplikasi tidak dikenal dari sumber ini", ketuk <b>Setelan</b> (Settings) → aktifkan <b>Izinkan dari sumber ini</b> (Allow from this source) → kembali lalu ketuk Pasang.</li>
+        <li><b>Samsung:</b> Settings → Apps → tiga titik → Special access → Install unknown apps.</li>
+        <li><b>Xiaomi/Redmi/POCO:</b> Settings → Privacy protection (atau Apps) → Special permissions → Install unknown apps.</li>
+        <li><b>Vivo/iQOO, Oppo/Realme:</b> Settings → Apps/Security → Install unknown apps (atau "External sources").</li>
+        <li><b>Android 7 ke bawah:</b> Settings → Security → aktifkan Unknown sources.</li>
+      </ul>
+      <h4>Masalah pemasangan yang umum</h4>
+      <ul>
+        <li><b>"App not installed":</b> APK baru kadang tidak bisa memperbarui aplikasi yang sudah terpasang (jika kunci penandatanganan berbeda). Copot aplikasi lama, lalu pasang yang baru. Catatan: mencopot akan menghapus lagu dan pengaturan yang tersimpan di dalam aplikasi.</li>
+        <li><b>"Parse error" / "Package appears to be invalid":</b> unduhan tidak lengkap. Unduh ulang.</li>
+        <li><b>Ruang penyimpanan tidak cukup:</b> kosongkan penyimpanan (aplikasi menyimpan salinan lagu Anda sendiri).</li>
+        <li><b>Peringatan Play Protect:</b> ketuk <b>More details → Install anyway</b>.</li>
+        <li><b>Tombol Pasang abu-abu / tidak terjadi apa-apa:</b> periksa kembali izin Aplikasi Tidak Dikenal di atas.</li>
+      </ul>
+      <h4>Membuka aplikasi untuk pertama kali</h4>
+      <ol>
+        <li>Buka aplikasi. Di Android 13+ aplikasi meminta izin <b>Notifikasi</b> — ketuk <b>Izinkan</b> (kartu layar kunci bergantung padanya).</li>
+        <li>Ketuk <b>+ Tambah lagu</b>, pilih lagu Anda, lalu tekan ▶ pada lagu mana pun.</li>
+        <li>Agar pemutaran di layar kunci/latar belakang tidak terputus, selesaikan juga "Pengaturan Seluler Wajib".</li>
+      </ol>
+      <h4>Memasang pembaruan</h4>
+      <ol>
+        <li>Unduh APK baru dan ketuk Pasang dengan cara yang sama — biasanya terpasang di atas versi lama dan lagu/pengaturan Anda tetap ada.</li>
+        <li>Jika muncul "App not installed", copot aplikasi lama terlebih dahulu (data akan terhapus).</li>
+      </ol>`,
+    use: () => `
+      <h4>1. Tata letak</h4>
+      <ul>
+        <li><b>Atas:</b> bentuk gelombang lagu yang dipilih/diputar, waktu berjalan dan sisa waktu (JJ:MM:DD), serta nama lagu di bawahnya.</li>
+        <li><b>Panel kiri:</b> tombol transport, tombol mode, dan volume Utama.</li>
+        <li><b>Tengah — Tab Halaman:</b> setiap Halaman adalah daftar putar tersendiri.</li>
+        <li><b>Bawah — Strip kanal:</b> satu strip (dengan fader) untuk setiap lagu.</li>
+      </ul>
+      <h4>2. Menambah lagu</h4>
+      <ul>
+        <li><b>+ Tambah lagu:</b> pilih satu atau banyak file audio.</li>
+        <li><b>Tambah folder:</b> menambahkan semua file audio yang didukung dalam folder (beserta sub-foldernya); file lain dilewati dan pesan akan memberi tahu jumlahnya.</li>
+        <li>Lagu disalin ke dalam aplikasi, sehingga bisa diputar secara offline.</li>
+      </ul>
+      <h4>3. Tombol strip</h4>
+      <ul>
+        <li><b>🎙 Klip:</b> dialog untuk lagu pendek yang diputar di atas lagu ini dan untuk Timer Hening. Lencana menunjukkan berapa Lagu/Timer yang masih menunggu.</li>
+        <li><b>Tombol bulat 🔊 / 🔇:</b> bisukan / bunyikan lagu ini.</li>
+        <li><b>Tombol bulat Hijau/Kuning:</b> hijau = lagu tetap ada di daftar putar; kuning = dihapus setelah selesai diputar penuh, lalu lagu berikutnya diputar.</li>
+        <li><b>▶ / ⏸:</b> putar / jeda lagu.</li>
+        <li><b>Fader:</b> geser untuk mengatur volume. <b>Ketuk dua kali</b> fader untuk memilih lagu dan menampilkan bentuk gelombangnya di atas.</li>
+        <li><b>Ketuk nama lagu:</b> membuka "Pengaturan Lagu".</li>
+        <li><b>Tahan dan seret ⠿:</b> mengurutkan ulang lagu. Seret tab Halaman dengan cara yang sama untuk mengurutkan ulang halaman.</li>
+        <li><b>Tanda ⏱ dan ⏭:</b> ⏱ = timer dipasang pada lagu; ⏭ = "Mulai lagu setelah lagu yang diputar selesai" aktif.</li>
+      </ul>
+      <h4>4. Melompat dengan bentuk gelombang</h4>
+      <p>Ketuk atau seret pada bentuk gelombang di atas — lagu melompat ke titik itu. Jika lagu berhenti, ▶ akan mulai dari sana. Garis putih menandai posisi saat ini.</p>
+      <h4>5. Panel kiri</h4>
+      <ul>
+        <li><b>⏮ / ⏭:</b> lagu sebelumnya / berikutnya. <b>⏪ / ⏩:</b> mundur / maju 10 dtk. Tombol tengah: jeda/lanjutkan semua lagu yang sedang diputar.</li>
+        <li><b>Multi-putar:</b> jika aktif, beberapa lagu dapat diputar bersamaan. <b>Acak:</b> Lanjut memilih lagu berikutnya secara acak.</li>
+        <li><b>EQ:</b> preset equalizer dan Penguat Bass.</li>
+        <li><b>Hal:Henti / Hal:Lanjut / Hal:Multi:</b> Henti = lagu di halaman diputar sekali lalu berhenti; Lanjut = halaman berikutnya diputar saat halaman ini selesai; Multi = lagu dari halaman berbeda boleh diputar bersamaan.</li>
+        <li><b>Tombol akhir (⏹ Berhenti / 🔁 Ulangi / ⏭ Lanjut):</b> apa yang terjadi saat lagu di halaman yang terbuka selesai — berhenti, mengulanginya, atau memutar lagu berikutnya. Setiap halaman punya pengaturannya sendiri.</li>
+        <li><b>⚙ Pengaturan:</b> lihat di bawah.</li>
+        <li><b>🕒 waktu diputar / total:</b> dari halaman yang terbuka. Ketuk untuk menyetel ulang waktu diputar. <b>Hapus:</b> menghapus semua lagu di halaman (tekan dua kali untuk konfirmasi).</li>
+        <li><b>Slider Utama:</b> volume keseluruhan semua lagu.</li>
+      </ul>
+      <h4>6. Halaman</h4>
+      <ul>
+        <li><b>+ Halaman:</b> halaman baru. Ketuk tab untuk membukanya; <b>ketuk lagi tab yang sudah terbuka</b> untuk membuka "Pengaturan Halaman".</li>
+        <li>Tanda ▶ muncul di tab halaman mana pun yang memiliki lagu yang sedang diputar.</li>
+        <li><b>Pengaturan Halaman:</b> ganti nama + Simpan; Timer; Hapus (lagunya dipindah ke halaman lain); Duplikat (salinan beserta lagu).</li>
+      </ul>
+      <h4>7. Pengaturan Lagu</h4>
+      <ul>
+        <li><b>Nama lagu:</b> langsung berlaku begitu Anda mengubahnya.</li>
+        <li><b>Timer, Ganti (tukar file audio), Hapus.</b></li>
+        <li><b>Mulai lagu setelah lagu yang diputar selesai:</b> jika aktif, lagu ini dimulai saat lagu mana pun yang sedang diputar (di halaman mana pun) selesai dengan sendirinya. Pengaturan ini mati sendiri setelah lagu dimulai. Lagu yang mengantre diputar sebelum lagu berikutnya dari Lanjut.</li>
+        <li><b>Pindah ke Halaman + Simpan:</b> salinan lagu dibuat di halaman yang dipilih.</li>
+      </ul>
+      <h4>8. Timer (Halaman dan Lagu)</h4>
+      <ul>
+        <li>Pilih Jam dan Menit, pilih <b>Hentikan pemutaran</b> atau <b>Mulai pemutaran</b> di "Saat timer berakhir", lalu <b>Mulai</b>.</li>
+        <li><b>Hentikan pemutaran:</b> hitung mundur hanya berjalan saat halaman/lagu itu benar-benar diputar. Berhenti saat Jeda dan berlanjut saat Lanjutkan. Saat berakhir, halaman/lagu berhenti (dengan fade).</li>
+        <li><b>Mulai pemutaran:</b> setelah waktu yang ditentukan berlalu, lagu pertama di halaman / lagu itu dimulai dengan sendirinya.</li>
+        <li>Pada Timer lagu, kotak <b>"Hanya pada waktunya sendiri"</b> membuat lagu tidak ikut Lanjut/Acak; lagu hanya diputar pada timernya sendiri.</li>
+        <li>Saat timer berjalan, ⏱ dan sisa waktu tampil di tab halaman / lagu dan hilang saat timer berakhir. Untuk membatalkan, buka Timer dan tekan <b>Hapus Timer</b> (atau Mulai dengan 0 jam 0 menit).</li>
+      </ul>
+      <h4>9. Klip: Lagu dan Timer Hening</h4>
+      <ul>
+        <li><b>Lagu → Tambah Lagu:</b> tambahkan satu atau banyak lagu pendek. Untuk masing-masing, "Putar pada (menit)" menentukan pada menit ke berapa dari lagu utama klip diputar (mis. 2, 5 atau 1,5). ▶ untuk pratinjau, ✕ untuk membuangnya, <b>Hapus Lagu</b> membuang semuanya. Saat klip diputar, lagu utama dikecilkan hingga level "Kecilkan lagu saat klip" di Pengaturan.</li>
+        <li><b>Timer Hening → Tambah Timer:</b> sebanyak yang Anda mau (Timer-1, Timer-2 …). Masing-masing punya Berhenti (menit) dan Mulai (menit): saat Berhenti, lagu memudar menjadi hening dan saat Mulai memudar kembali. Lagu tidak dijeda — terus berjalan. Mulai harus lebih lambat dari Berhenti.</li>
+        <li><b>Terapkan:</b> menerapkan keduanya ke lagu. (Jika tidak ada yang ditambahkan, muncul pesan.)</li>
+        <li>Semua ini mengikuti posisi putar lagu, bukan jam, sehingga tetap tepat saat Jeda/Lanjutkan.</li>
+      </ul>
+      <h4>10. Pengaturan</h4>
+      <ul>
+        <li><b>Bahasa:</b> salah satu dari 12 bahasa; berubah seketika dan diingat (tata letak kanan-ke-kiri untuk Urdu dan Arab).</li>
+        <li><b>Audio:</b> Fade in/out (0–6 dtk), Crossfade (0–10 dtk), % untuk mengecilkan lagu saat klip, Penguat Volume (dB).</li>
+        <li><b>Tampilan:</b> tema — Gelap, Terang, Biru, Hijau.</li>
+        <li><b>Waktu putar halaman:</b> total durasi dan waktu diputar untuk setiap halaman; "Setel ulang" mengosongkan waktu diputar.</li>
+        <li><b>Bantuan:</b> panduan ini.</li>
+      </ul>
+      <h4>11. Masalah umum dan solusinya</h4>
+      <ul>
+        <li><b>Pemutaran berhenti di layar kunci/latar belakang:</b> lakukan pengaturan Baterai dan Latar Belakang di "Pengaturan Seluler Wajib".</li>
+        <li><b>Tidak ada kartu layar kunci:</b> izinkan Notifikasi.</li>
+        <li><b>Lagu tidak bisa ditambahkan:</b> pastikan itu file audio dan ponsel masih punya ruang kosong.</li>
+        <li><b>Volume pelan:</b> naikkan fader, Utama, dan Pengaturan → Audio → Penguat Volume.</li>
+        <li><b>Lagu berikutnya tidak diputar:</b> setel tombol akhir halaman itu ke ⏭ Lanjut, dan pastikan lagu tidak dicentang "Hanya pada waktunya sendiri".</li>
+        <li><b>Klip/Hening tidak berjalan:</b> periksa apakah Anda sudah menekan <b>Terapkan</b> di dialog Klip.</li>
+      </ul>`,
+    mobile: () => `
+      <p>Pengaturan di bawah membantu aplikasi tetap memutar di layar kunci dan di latar belakang. Setiap tombol membuka layar pengaturan Android yang sesuai (di beberapa ponsel akan membuka layar info aplikasi). Nama menu sedikit berbeda antar versi Android.</p>
+      ${mobItem(1, 'Optimalisasi baterai mati / Unrestricted', 'Android dapat menghentikan aplikasi latar belakang untuk menghemat baterai, yang bisa mengakhiri pemutaran.',
+        ['Cari <b>Channel Soundboard</b> di daftar baterai.', 'Pilih <b>Don\'t optimize / Unrestricted / No restrictions</b>.'],
+        ['<b>Samsung:</b> Settings → Apps → Channel Soundboard → Battery → <b>Unrestricted</b>.', '<b>Xiaomi/Redmi/POCO:</b> Settings → Apps → Manage apps → Channel Soundboard → Battery saver → <b>No restrictions</b>.', '<b>Vivo/iQOO:</b> Settings → Battery → Background power consumption → Channel Soundboard → <b>Allow</b>.', '<b>Oppo/Realme/OnePlus:</b> Settings → Battery → (App battery management) → Channel Soundboard → <b>Allow background activity</b>.', '<b>Pixel/Stock:</b> Settings → Apps → Channel Soundboard → App battery usage → <b>Unrestricted</b>.'], 'battery')}
+      ${mobItem(2, 'Izin aktivitas latar belakang', 'Membuat aplikasi tetap berjalan saat layar mati atau Anda berpindah ke aplikasi lain.',
+        ['Buka App info → Battery (atau Power).', 'Aktifkan <b>Allow background activity / Allow background usage</b>.'],
+        ['<b>Samsung:</b> App info → Battery → Allow background activity.', '<b>Xiaomi/Redmi:</b> App info → Battery saver → No restrictions.', '<b>Vivo:</b> App info → Battery → High background power consumption → Allow.', '<b>Oppo/Realme:</b> App info → Battery usage → Allow background activity.'], 'appinfo')}
+      ${mobItem(3, 'Izin mulai otomatis (jika tersedia)', 'Beberapa merek mencegah aplikasi berjalan di latar belakang sampai Mulai otomatis (Auto start) diizinkan.',
+        ['Buka daftar Auto start / Startup manager.', '<b>Aktifkan</b> Channel Soundboard.'],
+        ['<b>Xiaomi/Redmi/POCO:</b> Settings → Apps → Permissions → Autostart.', '<b>Oppo/Realme:</b> Settings → Apps → Auto launch (atau Startup manager).', '<b>Vivo/iQOO:</b> Settings → Apps → Autostart (atau i Manager → App manager → Autostart).', '<b>Samsung / Pixel:</b> tidak ada pengaturan seperti itu — di Samsung, sebaiknya tambahkan aplikasi ke Battery → Background usage limits → "Never sleeping apps".'], 'autostart')}
+      ${mobItem(4, 'Izin notifikasi', 'Notifikasi pemutaran / kartu layar kunci beserta tombol putar-jeda bergantung padanya. (Wajib di Android 13 ke atas.)',
+        ['Buka Notifications.', 'Aktifkan <b>Allow notifications</b>.'],
+        ['<b>Semua merek:</b> Settings → Apps → Channel Soundboard → Notifications → aktif.', 'Mengetuk <b>Izinkan</b> pada permintaan izin saat aplikasi pertama kali dibuka juga melakukan hal yang sama.'], 'notif')}
+      ${mobItem(5, 'Kunci aplikasi di Recent Apps', 'Beberapa merek menutup aplikasi sepenuhnya saat Anda menghapus Recent apps. Mengunci membuatnya tetap hidup.',
+        ['Buka Recent apps.', '<b>Lock / Pin</b> kartu Channel Soundboard.'],
+        ['<b>Samsung:</b> ketuk ikon → Keep open.', '<b>Xiaomi/Redmi:</b> tekan dan tahan kartu → ikon kunci.', '<b>Vivo/Oppo/Realme:</b> tarik kartu ke bawah atau ⋮ → Lock.'], null)}
+      <h4>Alarms &amp; reminders / Izin Exact alarm</h4>
+      <p><b>Aplikasi ini tidak membutuhkannya.</b> Semua timer aplikasi berjalan di dalam aplikasi (bersama audio yang diputar, lewat foreground service), bukan lewat alarm ponsel. Jadi Anda tidak perlu memberikan "Alarms &amp; reminders" atau Exact alarm, dan aplikasi tidak memintanya.</p>
+      <p>Catatan: jika batasan baterai/latar belakang ketat dan aplikasi tertutup sepenuhnya, timer "Mulai pemutaran" di dalam aplikasi tidak dapat berjalan — jadi mohon terapkan pengaturan di atas.</p>`
+};
+HELP_TEXT.ru = {
+    install: () => `
+      <h4>Установка APK</h4>
+      <ol>
+        <li>Скачайте APK-файл (<b>ChannelSoundboard…apk</b>) на телефон.</li>
+        <li>Нажмите на файл в файловом менеджере или в «Загрузках».</li>
+        <li>Нажмите <b>Install</b> (Установить), а по завершении — <b>Open</b> (Открыть).</li>
+      </ol>
+      <h4>Разрешение на установку из неизвестных источников</h4>
+      <p>Это разрешение нужно для APK не из Play Маркета. Его выдают тому приложению, из которого вы открываете APK (Chrome, Файлы, WhatsApp и т. д.).</p>
+      <ul>
+        <li><b>Android 8 и выше:</b> когда появится сообщение о том, что установка неизвестных приложений из этого источника запрещена, нажмите <b>Settings</b> (Настройки) → включите <b>Allow from this source</b> (Разрешить из этого источника) → вернитесь назад и нажмите «Установить».</li>
+        <li><b>Samsung:</b> Settings → Apps → три точки → Special access → Install unknown apps.</li>
+        <li><b>Xiaomi/Redmi/POCO:</b> Settings → Privacy protection (или Apps) → Special permissions → Install unknown apps.</li>
+        <li><b>Vivo/iQOO, Oppo/Realme:</b> Settings → Apps/Security → Install unknown apps (или «External sources»).</li>
+        <li><b>Android 7 и ниже:</b> Settings → Security → включите Unknown sources.</li>
+      </ul>
+      <h4>Частые проблемы при установке</h4>
+      <ul>
+        <li><b>«App not installed» (Приложение не установлено):</b> новый APK иногда не может обновить установленную копию (если отличается ключ подписи). Удалите старое приложение, затем установите новое. Учтите: при удалении стираются песни и настройки, хранящиеся внутри приложения.</li>
+        <li><b>«Parse error» / «Package appears to be invalid»:</b> файл скачан не полностью. Скачайте его заново.</li>
+        <li><b>Не хватает места:</b> освободите память (приложение хранит собственную копию ваших песен).</li>
+        <li><b>Предупреждение Play Protect:</b> нажмите <b>More details → Install anyway</b>.</li>
+        <li><b>Кнопка «Установить» неактивна / ничего не происходит:</b> ещё раз проверьте разрешение на установку неизвестных приложений, описанное выше.</li>
+      </ul>
+      <h4>Первый запуск приложения</h4>
+      <ol>
+        <li>Откройте приложение. На Android 13+ оно запросит разрешение на <b>уведомления</b> — нажмите <b>Allow</b> (Разрешить) (карточка на экране блокировки зависит от него).</li>
+        <li>Нажмите <b>+ Добавить песню</b>, выберите песни, затем нажмите ▶ на любой песне.</li>
+        <li>Для непрерывного воспроизведения на экране блокировки и в фоне выполните также «Обязательные настройки телефона».</li>
+      </ol>
+      <h4>Установка обновления</h4>
+      <ol>
+        <li>Скачайте новый APK и нажмите «Установить» так же, как раньше — обычно он устанавливается поверх старой версии и сохраняет ваши песни и настройки.</li>
+        <li>Если появляется «App not installed», сначала удалите старое приложение (данные будут стёрты).</li>
+      </ol>`,
+    use: () => `
+      <h4>1. Расположение элементов</h4>
+      <ul>
+        <li><b>Сверху:</b> волна выбранной/играющей песни, прошедшее и оставшееся время (ЧЧ:ММ:СС), а под ней — название песни.</li>
+        <li><b>Левая панель:</b> кнопки управления воспроизведением, кнопки режимов и общая громкость (Общая).</li>
+        <li><b>В середине — вкладки страниц:</b> каждая страница — отдельный плейлист.</li>
+        <li><b>Ниже — каналы:</b> по одной полосе (с фейдером) на каждую песню.</li>
+      </ul>
+      <h4>2. Добавление песен</h4>
+      <ul>
+        <li><b>+ Добавить песню:</b> выберите один или несколько аудиофайлов.</li>
+        <li><b>Добавить папку:</b> добавляет все поддерживаемые аудиофайлы из папки (и её подпапок); остальные файлы пропускаются, а в сообщении указано, сколько их.</li>
+        <li>Песни копируются внутрь приложения, поэтому они играют офлайн.</li>
+      </ul>
+      <h4>3. Кнопки канала</h4>
+      <ul>
+        <li><b>🎙 Клип:</b> окно для коротких песен, играющих поверх этой песни, и для таймеров тишины. Значок показывает, сколько песен/таймеров ещё ожидает.</li>
+        <li><b>Круглая кнопка 🔊 / 🔇:</b> выключить / включить звук этой песни.</li>
+        <li><b>Круглая кнопка зелёная/жёлтая:</b> зелёная — песня остаётся в плейлисте; жёлтая — удаляется после полного воспроизведения, и играет следующая песня.</li>
+        <li><b>▶ / ⏸:</b> играть / пауза.</li>
+        <li><b>Фейдер:</b> перетаскивайте для изменения громкости. <b>Двойной щелчок / двойное касание</b> по фейдеру выбирает песню и показывает её волну сверху.</li>
+        <li><b>Нажмите на название песни:</b> откроются «Настройки песни».</li>
+        <li><b>Удерживайте и перетаскивайте ⠿:</b> изменить порядок песен. Вкладки страниц переставляются так же.</li>
+        <li><b>Метки ⏱ и ⏭:</b> ⏱ — для песни задан таймер; ⏭ — включена опция «Начать песню после окончания текущей».</li>
+      </ul>
+      <h4>4. Перемотка по волне</h4>
+      <p>Нажмите или проведите по верхней волне — песня перейдёт в эту точку. Если песня остановлена, ▶ запускает её с этого места. Белая линия отмечает текущую позицию.</p>
+      <h4>5. Левая панель</h4>
+      <ul>
+        <li><b>⏮ / ⏭:</b> предыдущая / следующая песня. <b>⏪ / ⏩:</b> назад / вперёд на 10 с. Средняя кнопка: пауза/продолжение всех играющих песен.</li>
+        <li><b>Мультивоспр.:</b> когда включено, несколько песен могут играть одновременно. <b>Случайно:</b> режим «Далее» выбирает следующую песню случайно.</li>
+        <li><b>Эквалайзер:</b> пресет эквалайзера и усиление баса.</li>
+        <li><b>Стр:Стоп / Стр:Далее / Стр:Мульти:</b> Стоп — песни страницы играют один раз и останавливаются; Далее — после окончания этой страницы играет следующая; Мульти — песни разных страниц могут играть одновременно.</li>
+        <li><b>Кнопка завершения (⏹ Стоп / 🔁 Повтор / ⏭ Далее):</b> что происходит, когда песня открытой страницы заканчивается, — остановка, повтор или следующая песня. У каждой страницы своя настройка.</li>
+        <li><b>⚙ Настройки:</b> см. ниже.</li>
+        <li><b>🕒 сыграно / всего:</b> время открытой страницы. Нажмите, чтобы сбросить сыгранное время. <b>Очистить:</b> удаляет все песни страницы (нажмите дважды для подтверждения).</li>
+        <li><b>Ползунок «Общая»:</b> общая громкость всех песен.</li>
+      </ul>
+      <h4>6. Страницы</h4>
+      <ul>
+        <li><b>+ Страница:</b> новая страница. Нажмите на вкладку, чтобы открыть её; <b>нажмите ещё раз на уже открытую вкладку</b>, чтобы открыть «Настройки страницы».</li>
+        <li>На вкладке любой страницы, где играет песня, появляется ▶.</li>
+        <li><b>Настройки страницы:</b> переименование + Сохранить; Таймер; Удалить (её песни переносятся на другую страницу); Дублировать (копия вместе с песнями).</li>
+      </ul>
+      <h4>7. Настройки песни</h4>
+      <ul>
+        <li><b>Название песни:</b> применяется сразу после изменения.</li>
+        <li><b>Таймер, Заменить (подменить аудиофайл), Удалить.</b></li>
+        <li><b>Начать песню после окончания текущей:</b> когда включено, эта песня запускается, как только любая играющая песня (на любой странице) закончится сама. После запуска опция выключается сама. Песня в очереди играет раньше следующей песни режима «Далее».</li>
+        <li><b>Переместить на страницу + Сохранить:</b> копия песни создаётся на выбранной странице.</li>
+      </ul>
+      <h4>8. Таймеры (страницы и песни)</h4>
+      <ul>
+        <li>Выберите Часы и Мин, в разделе «Когда таймер закончится» укажите <b>Остановить воспроизведение</b> или <b>Начать воспроизведение</b>, затем нажмите <b>Старт</b>.</li>
+        <li><b>Остановить воспроизведение:</b> обратный отсчёт идёт, только пока эта страница/песня действительно играет. На паузе он замирает, а при продолжении идёт дальше. По окончании страница/песня останавливается (с затуханием).</li>
+        <li><b>Начать воспроизведение:</b> по истечении заданного времени первая песня страницы / эта песня запускается сама.</li>
+        <li>В таймере песни флажок <b>«Только в своё время (вне Далее/Случайно)»</b> исключает песню из режимов «Далее»/«Случайно»; она играет только по своему таймеру.</li>
+        <li>Пока таймер работает, на вкладке страницы / у песни показываются ⏱ и оставшееся время; по окончании они исчезают. Чтобы отменить, откройте «Таймер» и нажмите <b>Очистить таймер</b> (или «Старт» при 0 ч 0 мин).</li>
+      </ul>
+      <h4>9. Клип: песни и таймер тишины</h4>
+      <ul>
+        <li><b>Песни → Добавить песни:</b> добавьте одну или несколько коротких песен. Для каждой параметр «Играть на (мин)» задаёт, на какой минуте основной песни она играет (например, 2, 5 или 1.5). ▶ — прослушать, ✕ — убрать, <b>Очистить песни</b> — убрать все. Пока играет клип, основная песня приглушается до уровня «Приглушать песню во время клипа» из «Настроек».</li>
+        <li><b>Таймер тишины → Добавить таймер:</b> сколько угодно (Таймер-1, Таймер-2 …). У каждого есть Стоп (мин) и Старт (мин): на Стопе песня затухает до тишины, а на Старте нарастает обратно. Песня не ставится на паузу — она продолжает идти. Старт должен быть позже Стопа.</li>
+        <li><b>Применить:</b> применяет оба параметра к песне. (Если ничего не добавлено, появится сообщение.)</li>
+        <li>Всё это привязано к позиции воспроизведения песни, а не к часам, поэтому остаётся верным при паузе/продолжении.</li>
+      </ul>
+      <h4>10. Настройки</h4>
+      <ul>
+        <li><b>Язык:</b> один из 12 языков; меняется мгновенно и запоминается (для урду и арабского — раскладка справа налево).</li>
+        <li><b>Аудио:</b> нарастание / затухание (0–6 с), кроссфейд (0–10 с), % приглушения песни во время клипов, усиление громкости (дБ).</li>
+        <li><b>Экран:</b> тема — Тёмная, Светлая, Синяя, Зелёная.</li>
+        <li><b>Время воспроизведения страниц:</b> общая длительность и сыгранное время каждой страницы; «Сбросить сыгранное время» обнуляет сыгранное время.</li>
+        <li><b>Справка:</b> это руководство.</li>
+      </ul>
+      <h4>11. Частые проблемы и решения</h4>
+      <ul>
+        <li><b>Воспроизведение останавливается на экране блокировки / в фоне:</b> выполните настройки батареи и фоновой работы из раздела «Обязательные настройки телефона».</li>
+        <li><b>Нет карточки на экране блокировки:</b> разрешите уведомления.</li>
+        <li><b>Песня не добавляется:</b> убедитесь, что это аудиофайл и на телефоне есть свободное место.</li>
+        <li><b>Тихая громкость:</b> поднимите фейдер, «Общую» и Настройки → Аудио → Усиление громкости.</li>
+        <li><b>Следующая песня не играет:</b> установите кнопку завершения этой страницы на ⏭ Далее и проверьте, что у песни не отмечено «Только в своё время».</li>
+        <li><b>Клип/тишина не сработали:</b> проверьте, что вы нажали <b>Применить</b> в окне «Клип».</li>
+      </ul>`,
+    mobile: () => `
+      <p>Настройки ниже помогают приложению продолжать воспроизведение на экране блокировки и в фоне. Каждая кнопка открывает соответствующий экран настроек Android (на некоторых телефонах вместо этого открывается экран сведений о приложении). Названия меню немного отличаются в разных версиях Android.</p>
+      ${mobItem(1, 'Отключить оптимизацию батареи / Unrestricted (без ограничений)', 'Android может останавливать фоновые приложения для экономии заряда, из-за чего воспроизведение может прерваться.',
+        ['Найдите <b>Channel Soundboard</b> в списке батареи.', 'Выберите <b>Don\'t optimize / Unrestricted / No restrictions</b>.'],
+        ['<b>Samsung:</b> Settings → Apps → Channel Soundboard → Battery → <b>Unrestricted</b>.', '<b>Xiaomi/Redmi/POCO:</b> Settings → Apps → Manage apps → Channel Soundboard → Battery saver → <b>No restrictions</b>.', '<b>Vivo/iQOO:</b> Settings → Battery → Background power consumption → Channel Soundboard → <b>Allow</b>.', '<b>Oppo/Realme/OnePlus:</b> Settings → Battery → (App battery management) → Channel Soundboard → <b>Allow background activity</b>.', '<b>Pixel/Stock:</b> Settings → Apps → Channel Soundboard → App battery usage → <b>Unrestricted</b>.'], 'battery')}
+      ${mobItem(2, 'Разрешение на фоновую активность', 'Позволяет приложению работать, когда экран выключен или вы переключились на другое приложение.',
+        ['Откройте App info → Battery (или Power).', 'Включите <b>Allow background activity / Allow background usage</b>.'],
+        ['<b>Samsung:</b> App info → Battery → Allow background activity.', '<b>Xiaomi/Redmi:</b> App info → Battery saver → No restrictions.', '<b>Vivo:</b> App info → Battery → High background power consumption → Allow.', '<b>Oppo/Realme:</b> App info → Battery usage → Allow background activity.'], 'appinfo')}
+      ${mobItem(3, 'Разрешение на автозапуск (где доступно)', 'Некоторые производители не дают приложениям работать в фоне, пока не разрешён автозапуск.',
+        ['Откройте список Auto start / Startup manager.', '<b>Включите</b> Channel Soundboard.'],
+        ['<b>Xiaomi/Redmi/POCO:</b> Settings → Apps → Permissions → Autostart.', '<b>Oppo/Realme:</b> Settings → Apps → Auto launch (или Startup manager).', '<b>Vivo/iQOO:</b> Settings → Apps → Autostart (или i Manager → App manager → Autostart).', '<b>Samsung / Pixel:</b> такой настройки нет — на Samsung помогает добавить приложение в Battery → Background usage limits → «Never sleeping apps».'], 'autostart')}
+      ${mobItem(4, 'Разрешение на уведомления', 'От него зависят уведомление воспроизведения / карточка на экране блокировки и её кнопки play-pause. (Обязательно на Android 13 и выше.)',
+        ['Откройте Notifications.', 'Включите <b>Allow notifications</b>.'],
+        ['<b>Все производители:</b> Settings → Apps → Channel Soundboard → Notifications → включено.', 'Нажатие <b>Allow</b> в запросе разрешения при первом запуске приложения делает то же самое.'], 'notif')}
+      ${mobItem(5, 'Закрепить приложение в списке недавних', 'Некоторые производители полностью закрывают приложения при очистке списка недавних. Закрепление не даёт этому случиться.',
+        ['Откройте список недавних приложений (Recent apps).', '<b>Lock / Pin</b> — закрепите карточку Channel Soundboard.'],
+        ['<b>Samsung:</b> нажмите на значок → Keep open.', '<b>Xiaomi/Redmi:</b> нажмите и удерживайте карточку → значок замка.', '<b>Vivo/Oppo/Realme:</b> потяните карточку вниз или ⋮ → Lock.'], null)}
+      <h4>Будильники и напоминания / разрешение на точные будильники (Exact alarm)</h4>
+      <p><b>Приложению оно не нужно.</b> Все таймеры приложения работают внутри самого приложения (вместе с играющим аудио, через foreground service), а не через будильник телефона. Поэтому выдавать «Alarms &amp; reminders» или Exact alarm не нужно, и приложение их не запрашивает.</p>
+      <p>Примечание: если ограничения батареи/фона строгие и приложение полностью закрывается, таймеры «Начать воспроизведение» внутри приложения не смогут сработать — поэтому примените настройки выше.</p>`
+};
 function mobItem(n, title, purpose, steps, brands, openKind) {
   const btnKey = { battery: 'btnBattery', appinfo: 'btnAppInfo', autostart: 'btnAutostart', notif: 'btnNotif' }[openKind];
   const btn = (openKind && window.AndroidLockscreen && typeof window.AndroidLockscreen.openSettings === 'function')
