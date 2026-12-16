@@ -1251,6 +1251,7 @@ function goIdleIfStillIdle() {
 
 function updateBackgroundKeepAlive() {
   scheduleChains();
+  syncNativeTimerWake();
   const playingList = Array.from(players.values()).filter(p => p.isPlaying);
   const anyPlaying = playingList.length > 0;
   const anyPausedWithTrack = !!primaryTrackId && players.has(primaryTrackId);
@@ -2461,7 +2462,7 @@ function fmtHMS(sec) {
 
 function startTimerOn(obj, totalSec, action) {
   if (!(totalSec > 0)) { obj.timer = null; return false; }
-  obj.timer = { total: totalSec, remain: totalSec, action, armed: true };
+  obj.timer = { total: totalSec, remain: totalSec, action, armed: true, endAt: Date.now() + totalSec * 1000 };
   return true;
 }
 
@@ -2469,26 +2470,91 @@ function eligibleFirst(page) {
   return page.channels.find(c => !c.onlyAtTime && !(c.timer && c.timer.armed && c.timer.action === 'start'));
 }
 
+
+// ===== Android Native: Doze/Lockscreen में Timer के लिए CPU जगाए रखना + AlarmManager से जगाना =====
+var lastWakeSyncMs = 0;
+var lastWakeKey = '';
+function nextTimerDeadlineMs() {
+  const now = Date.now();
+  let best = 0;
+  for (const page of state.pages) {
+    const cand = [];
+    if (page.timer && page.timer.armed) cand.push([page.timer, page.channels.some(c => players.get(c.id)?.isPlaying)]);
+    for (const ch of page.channels) if (ch.timer && ch.timer.armed) cand.push([ch.timer, !!players.get(ch.id)?.isPlaying]);
+    for (const [tm, playing] of cand) {
+      let at = 0;
+      if (tm.action === 'start') at = tm.endAt || (now + tm.remain * 1000);
+      else if (playing) at = now + Math.max(0, tm.remain) * 1000;
+      if (at && (!best || at < best)) best = at;
+    }
+  }
+  return best;
+}
+function syncNativeTimerWake(force) {
+  lastWakeSyncMs = Date.now();
+  const L = window.AndroidLockscreen;
+  if (!L || typeof L.setTimerWake !== 'function') return;
+  const pending = state.pages.some(p => (p.timer && p.timer.armed) || p.channels.some(c => c.timer && c.timer.armed));
+  const at = pending ? nextTimerDeadlineMs() : 0;
+  const key = (pending ? 1 : 0) + ':' + Math.round(at / 2000);
+  if (!force && key === lastWakeKey) return;
+  lastWakeKey = key;
+  try { L.setTimerWake(at, pending); } catch (e) {}
+}
+
+// ===== Timer की गणना: असली घड़ी (Date.now) से, tick की संख्या से नहीं =====
+// पुरानी गड़बड़ी: हर tick में अधिकतम 5s गिने जाते थे (Math.min(dt,5)); Background/Lockscreen में
+// WebView के tick धीमे हो जाएँ तो लंबे Timer बहुत धीमे घटते थे (5-10 मिनट ठीक, 30 मिनट+ गलत)।
+// अब: 'Start' Timer का एक पूर्ण समय endAt (epoch ms) है, इसलिए tick कितने भी छूटें वह सही समय पर चलता है।
+// 'Stop' Timer (बजने का समय) में पूरा बीता अंतर तब गिना जाता है जब पिछले tick और अभी, दोनों पर गीत बज रहा था।
+var timerPrevPlaying = new Map(); // id -> bool (पिछले tick पर बज रहा था?)
+var timersBooted = false;
+function gapCredit(key, playing, gap) {
+  const prev = timerPrevPlaying.has(key) ? timerPrevPlaying.get(key) : playing;
+  timerPrevPlaying.set(key, playing);
+  if (prev && playing) return gap;                 // बीच में लगातार बजता रहा
+  if (prev || playing) return Math.min(gap, 1);    // बीच में शुरू/बंद हुआ: ज़्यादा नहीं गिनें
+  return 0;
+}
+
 function checkScheduledTimers() {
   const now = Date.now();
   const dtRaw = lastTimerMs ? Math.max(0, (now - lastTimerMs) / 1000) : 0;
   lastTimerMs = now;
-  const dt = Math.min(dtRaw, 5);
   const fired = [];
+
+  if (!timersBooted) {
+    timersBooted = true;
+    // ऐप-प्रक्रिया नए सिरे से शुरू हुई: बहुत पहले (>10 मिनट) बीत चुके 'Start' Timer अचानक न बज उठें
+    for (const page of state.pages) {
+      const stale = tm => tm && tm.armed && tm.action === 'start' && tm.endAt && now - tm.endAt > 600000;
+      if (stale(page.timer)) page.timer = null;
+      for (const ch of page.channels) if (stale(ch.timer)) ch.timer = null;
+    }
+  }
 
   for (const page of state.pages) {
     const pagePlaying = page.channels.some(c => players.get(c.id)?.isPlaying);
-    if (pagePlaying) page.playedSec = (page.playedSec || 0) + dt;
+    if (pagePlaying) page.playedSec = (page.playedSec || 0) + gapCredit('pp:' + page.id, true, dtRaw);
+    else timerPrevPlaying.set('pp:' + page.id, false);
     const pt = page.timer;
     if (pt && pt.armed) {
-      pt.remain -= pt.action === 'stop' ? (pagePlaying ? dt : 0) : dtRaw;
+      if (pt.action === 'stop') pt.remain -= gapCredit('pt:' + page.id, pagePlaying, dtRaw);
+      else {
+        if (!pt.endAt) pt.endAt = now + pt.remain * 1000;
+        pt.remain = (pt.endAt - now) / 1000;
+      }
       if (pt.remain <= 0) fired.push({ kind: 'page', page });
     }
     for (const ch of page.channels) {
       const ct = ch.timer;
       if (!ct || !ct.armed) continue;
       const playing = !!players.get(ch.id)?.isPlaying;
-      ct.remain -= ct.action === 'stop' ? (playing ? dt : 0) : dtRaw;
+      if (ct.action === 'stop') ct.remain -= gapCredit('ct:' + ch.id, playing, dtRaw);
+      else {
+        if (!ct.endAt) ct.endAt = now + ct.remain * 1000;
+        ct.remain = (ct.endAt - now) / 1000;
+      }
       if (ct.remain <= 0) fired.push({ kind: 'song', page, ch });
     }
   }
@@ -2519,6 +2585,7 @@ function checkScheduledTimers() {
   }
 
   if (fired.length) {
+    syncNativeTimerWake(true);
     saveState();
     renderPages();
     renderChannels();
@@ -2527,6 +2594,7 @@ function checkScheduledTimers() {
     lastTimerSave = now;
     try { localStorage.setItem('csb_state_v12', JSON.stringify(state)); } catch (e) {}
   }
+  if (now - lastWakeSyncMs > 20000) syncNativeTimerWake();
   if (now - lastIndMs >= 900) {
     lastIndMs = now;
     updateTimerIndicators();
@@ -2609,7 +2677,11 @@ document.addEventListener('visibilitychange', async () => {
 // ==================== NATIVE HEARTBEAT (लॉकस्क्रीन / बैकग्राउंड) ====================
 // Android सर्विस इसे हर 500ms पर बुलाती है, ताकि साइलेंट/Mute गीत के बाद भी अगला गीत चले
 window.nativeTick = function () {
-  if (!document.hidden) return;
+  if (!document.hidden) {
+    // Lockscreen के ऊपर ऐप 'visible' दिख सकता है पर WebView के setInterval धीमे हो सकते हैं
+    if (Date.now() - lastTimerMs > 1000) checkScheduledTimers();
+    return;
+  }
   if (audioCtx && audioCtx.state !== 'running') {
     audioCtx.resume().catch(() => {});
   }
@@ -2824,6 +2896,7 @@ function updateLeftControls() {
 
 function updatePageTotalTimerDisplay() {
   const page = getActivePage();
+  if (!page) return;
   const totalSec = page.channels.reduce((acc, c) => acc + (c.duration || 0), 0);
   document.getElementById('btnPageTimer').textContent = `🕒 ${formatTime(page.playedSec || 0)} / ${formatTime(totalSec)}`;
 }
@@ -3461,8 +3534,7 @@ const HELP_TEXT = {
         ['Recent apps (वर्गाकार/तीन-लाइन बटन) खोलें।', 'Channel Soundboard के कार्ड को <b>Lock / Pin</b> करें।'],
         ['<b>Samsung:</b> आइकन पर टैप → Keep open।', '<b>Xiaomi/Redmi:</b> कार्ड को दबाकर रखें → Lock का चिह्न।', '<b>Vivo/Oppo/Realme:</b> कार्ड नीचे खींचें या ⋮ → Lock।'], null)}
       <h4>Alarm और Reminder / Exact Alarm अनुमति</h4>
-      <p><b>इस ऐप को इसकी ज़रूरत नहीं है।</b> ऐप के सारे Timer ऐप के अंदर चलते हैं (चलते गीत के साथ, Foreground सेवा से), फ़ोन के Alarm से नहीं। इसलिए "Alarms &amp; reminders" या Exact Alarm अनुमति देने की आवश्यकता नहीं है और ऐप इसे माँगता भी नहीं।</p>
-      <p>ध्यान दें: अगर फ़ोन में बैटरी/Background सेटिंग सख्त है और ऐप पूरी तरह बंद कर दिया गया, तो ऐप के अंदर लगे "Start playback" Timer नहीं चलेंगे; इसलिए ऊपर की सेटिंग्स ज़रूर करें।</p>`
+      <p>इस ऐप को यह अनुमति अपने आप मिल जाती है — आपको कुछ करने की ज़रूरत नहीं। ऐप इसका उपयोग Timer के निर्धारित समय पर फ़ोन को (स्क्रीन बंद/Doze में भी) जगाने के लिए करता है, ताकि 30 मिनट, 1 घंटा या 10 घंटे का Timer भी सही समय पर चले। Timer लगा होने पर ऐप CPU को जगाए रखकर (नोटिफ़िकेशन के साथ) चलता रहता है, इसलिए ऊपर की Battery/Background सेटिंग्स ज़रूर करें।</p>`
   },
   en: {
     install: () => `
@@ -3600,9 +3672,8 @@ const HELP_TEXT = {
       ${mobItem(5, 'Lock the app in Recent Apps', 'Some brands fully close apps when you clear Recent apps. Locking keeps it alive.',
         ['Open Recent apps.', '<b>Lock / Pin</b> the Channel Soundboard card.'],
         ['<b>Samsung:</b> tap the icon → Keep open.', '<b>Xiaomi/Redmi:</b> press and hold the card → lock icon.', '<b>Vivo/Oppo/Realme:</b> pull the card down or ⋮ → Lock.'], null)}
-      <h4>Alarms &amp; reminders / Exact alarm permission</h4>
-      <p><b>This app does not need it.</b> All of the app's timers run inside the app (alongside the playing audio, via a foreground service), not through the phone's alarm. So you do not have to grant "Alarms &amp; reminders" or Exact alarm, and the app does not ask for it.</p>
-      <p>Note: if battery/background limits are strict and the app gets fully closed, the in-app "Start playback" timers cannot run — so please apply the settings above.</p>`
+      <h4>Alarms & reminders / Exact alarm</h4>
+      <p>The app gets this permission automatically — you do not need to do anything. It is used to wake the phone (even with the screen off / in Doze) at the timer's set time, so a 30-minute, 1-hour or 10-hour timer still fires on time. While a timer is pending the app also keeps the CPU awake (with its notification), so please apply the Battery/Background settings above.</p>`
   }
 };
 HELP_TEXT.ne = {
@@ -3741,9 +3812,8 @@ HELP_TEXT.ne = {
       ${mobItem(5, 'Recent Apps मा एप लक गर्ने', 'केही ब्रान्डले Recent apps खाली गर्दा एप पूरै बन्द गर्छन्। लक गर्दा यो जीवित रहन्छ।',
         ['Recent apps खोल्नुहोस्।', 'Channel Soundboard को कार्ड <b>Lock / Pin</b> गर्नुहोस्।'],
         ['<b>Samsung:</b> आइकन ट्याप गर्नुहोस् → Keep open।', '<b>Xiaomi/Redmi:</b> कार्डमा थिचिराख्नुहोस् → लक आइकन।', '<b>Vivo/Oppo/Realme:</b> कार्ड तल तान्नुहोस् वा ⋮ → Lock।'], null)}
-      <h4>Alarms &amp; reminders / Exact alarm अनुमति</h4>
-      <p><b>यो एपलाई यसको आवश्यकता छैन।</b> एपका सबै टाइमर एपभित्रै (बजिरहेको अडियोसँगै, foreground service मार्फत) चल्छन्, फोनको अलार्म मार्फत होइन। त्यसैले तपाईंले "Alarms &amp; reminders" वा Exact alarm अनुमति दिनु पर्दैन, र एपले यो माग्दैन।</p>
-      <p>नोट: ब्याट्री/ब्याकग्राउन्ड सीमा कडा भई एप पूरै बन्द भयो भने एपभित्रका "बजाउन सुरु गर्नुहोस्" टाइमर चल्न सक्दैनन् — त्यसैले माथिका सेटिङ अवश्य लागू गर्नुहोस्।</p>`
+      <h4>अलार्म र रिमाइन्डर / Exact Alarm</h4>
+      <p>यो अनुमति एपले आफैं पाउँछ — तपाईंले केही गर्नुपर्दैन। टाइमरको तोकिएको समयमा फोन (स्क्रिन बन्द/Doze मा पनि) ब्युँझाउन यसको प्रयोग हुन्छ, ताकि ३० मिनेट, १ घण्टा वा १० घण्टाको टाइमर पनि सही समयमा चल्छ। टाइमर बाँकी हुँदा एपले CPU जागै राख्छ (नोटिफिकेसनसहित), त्यसैले माथिका Battery/Background सेटिङ अवश्य गर्नुहोस्।</p>`
 };
 HELP_TEXT.ur = {
     install: () => `
@@ -3881,9 +3951,8 @@ HELP_TEXT.ur = {
       ${mobItem(5, 'ریسنٹ ایپس میں ایپ کو لاک کریں', 'کچھ برانڈز ریسنٹ ایپس صاف کرنے پر ایپس کو مکمل بند کر دیتے ہیں۔ لاک کرنے سے ایپ زندہ رہتی ہے۔',
         ['Recent apps کھولیں۔', 'Channel Soundboard کارڈ کو <b>Lock / Pin</b> کریں۔'],
         ['<b>Samsung:</b> آئیکن پر ٹیپ کریں ← Keep open۔', '<b>Xiaomi/Redmi:</b> کارڈ کو دبائے رکھیں ← لاک آئیکن۔', '<b>Vivo/Oppo/Realme:</b> کارڈ کو نیچے کھینچیں یا ⋮ ← Lock۔'], null)}
-      <h4>Alarms &amp; reminders / Exact alarm کی اجازت</h4>
-      <p><b>اس ایپ کو اس کی ضرورت نہیں۔</b> ایپ کے تمام ٹائمرز ایپ کے اندر چلتے ہیں (چلتی آڈیو کے ساتھ، foreground service کے ذریعے)، فون کے الارم کے ذریعے نہیں۔ اس لیے آپ کو "Alarms &amp; reminders" یا Exact alarm کی اجازت دینے کی ضرورت نہیں، اور ایپ اسے مانگتی بھی نہیں۔</p>
-      <p>نوٹ: اگر بیٹری/بیک گراؤنڈ کی پابندیاں سخت ہوں اور ایپ مکمل بند ہو جائے تو ایپ کے اندر "پلے بیک شروع کریں" ٹائمرز نہیں چل سکتے — اس لیے براہ کرم اوپر کی ترتیبات لاگو کریں۔</p>`
+      <h4>الارم اور ریمائنڈر / Exact Alarm</h4>
+      <p>یہ اجازت ایپ کو خود بخود مل جاتی ہے — آپ کو کچھ کرنے کی ضرورت نہیں۔ اسے ٹائمر کے مقررہ وقت پر فون کو (اسکرین بند/Doze میں بھی) جگانے کے لیے استعمال کیا جاتا ہے، تاکہ 30 منٹ، 1 گھنٹے یا 10 گھنٹے کا ٹائمر بھی ٹھیک وقت پر چلے۔ ٹائمر لگا ہو تو ایپ CPU کو جاگتا رکھتی ہے (نوٹیفکیشن کے ساتھ)، اس لیے اوپر کی Battery/Background سیٹنگز ضرور کریں۔</p>`
 };
 HELP_TEXT.zh = {
     install: () => `
@@ -4021,9 +4090,8 @@ HELP_TEXT.zh = {
       ${mobItem(5, '在最近任务中锁定应用 (Lock the app in Recent Apps)', '部分品牌在您清除最近任务时会彻底关闭应用。锁定可让它保持运行。',
         ['打开最近任务 (Recent apps)。', '<b>锁定 / 固定 (Lock / Pin)</b> Channel Soundboard 卡片。'],
         ['<b>Samsung：</b>点击图标 → Keep open。', '<b>Xiaomi/Redmi：</b>长按卡片 → 锁定图标。', '<b>Vivo/Oppo/Realme：</b>下拉卡片或 ⋮ → Lock。'], null)}
-      <h4>闹钟和提醒 / 精确闹钟权限 (Alarms &amp; reminders / Exact alarm)</h4>
-      <p><b>本应用不需要此权限。</b>应用的所有定时器都在应用内部运行（通过前台服务与正在播放的音频一起运行），而不是通过手机的闹钟。因此您无需授予“闹钟和提醒 (Alarms &amp; reminders)”或精确闹钟 (Exact alarm) 权限，应用也不会请求该权限。</p>
-      <p>注意：如果电池/后台限制很严格，导致应用被彻底关闭，应用内的“开始播放”定时器将无法运行，因此请应用上述设置。</p>`
+      <h4>闹钟和提醒 / Exact Alarm</h4>
+      <p>应用会自动获得此权限，您无需任何操作。它用于在定时器设定的时间唤醒手机（即使屏幕关闭或处于 Doze），因此 30 分钟、1 小时或 10 小时的定时器也能准时触发。定时器等待期间，应用还会保持 CPU 唤醒（带通知），所以请务必完成上面的电池/后台设置。</p>`
 };
 HELP_TEXT.es = {
     install: () => `
@@ -4161,9 +4229,8 @@ HELP_TEXT.es = {
       ${mobItem(5, 'Bloquear la app en Apps recientes', 'Algunas marcas cierran por completo las apps al borrar las Apps recientes. Bloquearla la mantiene activa.',
         ['Abre Recent apps.', '<b>Lock / Pin</b> en la tarjeta de Channel Soundboard.'],
         ['<b>Samsung:</b> toca el icono → Keep open.', '<b>Xiaomi/Redmi:</b> mantén pulsada la tarjeta → icono de candado.', '<b>Vivo/Oppo/Realme:</b> desliza la tarjeta hacia abajo o ⋮ → Lock.'], null)}
-      <h4>Alarmas y recordatorios / Permiso de alarma exacta</h4>
-      <p><b>Esta app no lo necesita.</b> Todos los temporizadores de la app se ejecutan dentro de ella (junto con el audio en reproducción, mediante un servicio en primer plano), no a través de la alarma del teléfono. Por eso no tienes que conceder "Alarms &amp; reminders" ni Exact alarm, y la app no lo solicita.</p>
-      <p>Nota: si los límites de batería/segundo plano son estrictos y la app se cierra por completo, los temporizadores "Iniciar reproducción" de la app no pueden ejecutarse, así que aplica los ajustes anteriores.</p>`
+      <h4>Alarmas y recordatorios / Exact Alarm</h4>
+      <p>La app obtiene este permiso automáticamente: no tienes que hacer nada. Se usa para despertar el teléfono (incluso con la pantalla apagada o en Doze) a la hora del temporizador, de modo que uno de 30 minutos, 1 hora o 10 horas se active a tiempo. Mientras hay un temporizador pendiente, la app también mantiene la CPU activa (con su notificación), así que aplica los ajustes de batería/segundo plano anteriores.</p>`
 };
 HELP_TEXT.ar = {
     install: () => `
@@ -4301,9 +4368,8 @@ HELP_TEXT.ar = {
       ${mobItem(5, 'قفل التطبيق في التطبيقات الأخيرة (Recent Apps)', 'بعض الشركات تغلق التطبيقات تمامًا عند مسح التطبيقات الأخيرة. القفل يبقيه حيًا.',
         ['افتح التطبيقات الأخيرة (Recent apps).', '<b>اقفل / ثبّت (Lock / Pin)</b> بطاقة Channel Soundboard.'],
         ['<b>Samsung:</b> اضغط الأيقونة → Keep open.', '<b>Xiaomi/Redmi:</b> اضغط مطولًا على البطاقة → أيقونة القفل.', '<b>Vivo/Oppo/Realme:</b> اسحب البطاقة للأسفل أو ⋮ → Lock.'], null)}
-      <h4>المنبهات والتذكيرات / إذن المنبه الدقيق (Alarms &amp; reminders / Exact alarm)</h4>
-      <p><b>لا يحتاج هذا التطبيق إليه.</b> جميع مؤقتات التطبيق تعمل داخله (بجانب الصوت قيد التشغيل، عبر خدمة أمامية) وليس عبر منبه الهاتف. لذا لا يلزمك منح "Alarms &amp; reminders" أو Exact alarm، ولا يطلبه التطبيق.</p>
-      <p>ملاحظة: إذا كانت قيود البطارية/الخلفية صارمة وأُغلق التطبيق تمامًا، فلن تعمل مؤقتات "بدء التشغيل" داخل التطبيق — لذا يرجى تطبيق الإعدادات أعلاه.</p>`
+      <h4>المنبهات والتذكيرات / Exact Alarm</h4>
+      <p>يحصل التطبيق على هذا الإذن تلقائيًا ولا تحتاج إلى فعل أي شيء. يُستخدم لإيقاظ الهاتف (حتى مع إطفاء الشاشة أو في وضع Doze) عند وقت المؤقّت، فيعمل مؤقّت 30 دقيقة أو ساعة أو 10 ساعات في موعده. وأثناء انتظار المؤقّت يُبقي التطبيق المعالج مستيقظًا (مع إشعاره)، لذا طبّق إعدادات البطارية/الخلفية أعلاه.</p>`
 };
 HELP_TEXT.fr = {
     install: () => `
@@ -4441,9 +4507,8 @@ HELP_TEXT.fr = {
       ${mobItem(5, 'Verrouiller l’application dans les applications récentes', 'Certaines marques ferment complètement les applications quand vous videz les applications récentes. Le verrouillage la garde active.',
         ['Ouvrez les applications récentes (Recent apps).', '<b>Lock / Pin</b> la carte Channel Soundboard.'],
         ['<b>Samsung :</b> touchez l’icône → Keep open.', '<b>Xiaomi/Redmi :</b> appuyez longuement sur la carte → icône de cadenas.', '<b>Vivo/Oppo/Realme :</b> tirez la carte vers le bas ou ⋮ → Lock.'], null)}
-      <h4>Alarms &amp; reminders / Autorisation d’alarme exacte</h4>
-      <p><b>Cette application n’en a pas besoin.</b> Tous les minuteurs de l’application tournent à l’intérieur de l’application (en parallèle de l’audio en lecture, via un service de premier plan), pas par l’alarme du téléphone. Vous n’avez donc pas à accorder « Alarms &amp; reminders » ni Exact alarm, et l’application ne le demande pas.</p>
-      <p>Remarque : si les limites de batterie/arrière-plan sont strictes et que l’application est complètement fermée, les minuteurs « Démarrer la lecture » de l’application ne peuvent pas s’exécuter — appliquez donc les réglages ci-dessus.</p>`
+      <h4>Alarmes et rappels / Exact Alarm</h4>
+      <p>L’application obtient cette autorisation automatiquement : vous n’avez rien à faire. Elle sert à réveiller le téléphone (même écran éteint ou en mode Doze) à l’heure du minuteur, afin qu’un minuteur de 30 minutes, 1 heure ou 10 heures se déclenche à temps. Tant qu’un minuteur est en attente, l’appli garde aussi le processeur éveillé (avec sa notification) ; appliquez donc les réglages de batterie/arrière-plan ci-dessus.</p>`
 };
 HELP_TEXT.bn = {
     install: () => `
@@ -4581,9 +4646,8 @@ HELP_TEXT.bn = {
       ${mobItem(5, 'Recent Apps-এ অ্যাপ লক করুন', 'কিছু ব্র্যান্ড Recent apps পরিষ্কার করলে অ্যাপ পুরোপুরি বন্ধ করে দেয়। লক করলে অ্যাপ চালু থাকে।',
         ['Recent apps খুলুন।', 'Channel Soundboard কার্ডটি <b>Lock / Pin</b> করুন।'],
         ['<b>Samsung:</b> আইকনে ট্যাপ → Keep open।', '<b>Xiaomi/Redmi:</b> কার্ডটি চেপে ধরুন → লক আইকন।', '<b>Vivo/Oppo/Realme:</b> কার্ড নিচে টানুন বা ⋮ → Lock।'], null)}
-      <h4>Alarms &amp; reminders / Exact alarm অনুমতি</h4>
-      <p><b>এই অ্যাপের এটি লাগে না।</b> অ্যাপের সব টাইমার অ্যাপের ভেতরেই চলে (বাজতে থাকা অডিওর সঙ্গে, ফোরগ্রাউন্ড সার্ভিসের মাধ্যমে), ফোনের অ্যালার্মের মাধ্যমে নয়। তাই "Alarms &amp; reminders" বা Exact alarm অনুমতি দিতে হবে না, এবং অ্যাপ তা চায়ও না।</p>
-      <p>দ্রষ্টব্য: ব্যাটারি/ব্যাকগ্রাউন্ড সীমা কঠোর হলে এবং অ্যাপ পুরোপুরি বন্ধ হয়ে গেলে অ্যাপের ভেতরের "প্লেব্যাক শুরু করুন" টাইমার চলতে পারে না — তাই উপরের সেটিংসগুলো প্রয়োগ করুন।</p>`
+      <h4>অ্যালার্ম ও রিমাইন্ডার / Exact Alarm</h4>
+      <p>অ্যাপ এই অনুমতি নিজে থেকেই পায় — আপনাকে কিছু করতে হবে না। টাইমারের নির্ধারিত সময়ে ফোনকে (স্ক্রিন বন্ধ/Doze অবস্থাতেও) জাগাতে এটি ব্যবহৃত হয়, যাতে ৩০ মিনিট, ১ ঘণ্টা বা ১০ ঘণ্টার টাইমারও ঠিক সময়ে চলে। টাইমার বাকি থাকলে অ্যাপ CPU জাগিয়ে রাখে (নোটিফিকেশনসহ), তাই উপরের Battery/Background সেটিংস অবশ্যই করুন।</p>`
 };
 HELP_TEXT.pt = {
     install: () => `
@@ -4721,9 +4785,8 @@ HELP_TEXT.pt = {
       ${mobItem(5, 'Bloquear o app nos Apps recentes', 'Algumas marcas fecham totalmente os apps quando você limpa os Apps recentes. Bloqueá-lo o mantém ativo.',
         ['Abra os Recent apps.', '<b>Lock / Pin</b> no cartão do Channel Soundboard.'],
         ['<b>Samsung:</b> toque no ícone → Keep open.', '<b>Xiaomi/Redmi:</b> pressione e segure o cartão → ícone de cadeado.', '<b>Vivo/Oppo/Realme:</b> puxe o cartão para baixo ou ⋮ → Lock.'], null)}
-      <h4>Alarmes e lembretes / Permissão de alarme exato</h4>
-      <p><b>Este app não precisa dela.</b> Todos os temporizadores do app rodam dentro do app (junto com o áudio em reprodução, por meio de um serviço em primeiro plano), e não pelo alarme do celular. Portanto, você não precisa conceder "Alarms &amp; reminders" nem Exact alarm, e o app não os solicita.</p>
-      <p>Observação: se as restrições de bateria/segundo plano forem rígidas e o app for totalmente fechado, os temporizadores "Iniciar reprodução" do app não conseguem rodar — por isso aplique as configurações acima.</p>`
+      <h4>Alarmes e lembretes / Exact Alarm</h4>
+      <p>O app recebe esta permissão automaticamente — você não precisa fazer nada. Ela serve para acordar o telefone (mesmo com a tela apagada ou em Doze) na hora do temporizador, para que um temporizador de 30 minutos, 1 hora ou 10 horas dispare no horário. Enquanto há um temporizador pendente, o app também mantém a CPU ativa (com sua notificação); por isso aplique as configurações de bateria/segundo plano acima.</p>`
 };
 HELP_TEXT.id = {
     install: () => `
@@ -4861,9 +4924,8 @@ HELP_TEXT.id = {
       ${mobItem(5, 'Kunci aplikasi di Recent Apps', 'Beberapa merek menutup aplikasi sepenuhnya saat Anda menghapus Recent apps. Mengunci membuatnya tetap hidup.',
         ['Buka Recent apps.', '<b>Lock / Pin</b> kartu Channel Soundboard.'],
         ['<b>Samsung:</b> ketuk ikon → Keep open.', '<b>Xiaomi/Redmi:</b> tekan dan tahan kartu → ikon kunci.', '<b>Vivo/Oppo/Realme:</b> tarik kartu ke bawah atau ⋮ → Lock.'], null)}
-      <h4>Alarms &amp; reminders / Izin Exact alarm</h4>
-      <p><b>Aplikasi ini tidak membutuhkannya.</b> Semua timer aplikasi berjalan di dalam aplikasi (bersama audio yang diputar, lewat foreground service), bukan lewat alarm ponsel. Jadi Anda tidak perlu memberikan "Alarms &amp; reminders" atau Exact alarm, dan aplikasi tidak memintanya.</p>
-      <p>Catatan: jika batasan baterai/latar belakang ketat dan aplikasi tertutup sepenuhnya, timer "Mulai pemutaran" di dalam aplikasi tidak dapat berjalan — jadi mohon terapkan pengaturan di atas.</p>`
+      <h4>Alarm & pengingat / Exact Alarm</h4>
+      <p>Aplikasi mendapat izin ini secara otomatis — Anda tidak perlu melakukan apa pun. Izin ini dipakai untuk membangunkan ponsel (meski layar mati atau dalam mode Doze) pada waktu timer, sehingga timer 30 menit, 1 jam, atau 10 jam tetap berbunyi tepat waktu. Selama ada timer tertunda, aplikasi juga menjaga CPU tetap aktif (dengan notifikasinya), jadi terapkan pengaturan baterai/latar belakang di atas.</p>`
 };
 HELP_TEXT.ru = {
     install: () => `
@@ -5001,9 +5063,8 @@ HELP_TEXT.ru = {
       ${mobItem(5, 'Закрепить приложение в списке недавних', 'Некоторые производители полностью закрывают приложения при очистке списка недавних. Закрепление не даёт этому случиться.',
         ['Откройте список недавних приложений (Recent apps).', '<b>Lock / Pin</b> — закрепите карточку Channel Soundboard.'],
         ['<b>Samsung:</b> нажмите на значок → Keep open.', '<b>Xiaomi/Redmi:</b> нажмите и удерживайте карточку → значок замка.', '<b>Vivo/Oppo/Realme:</b> потяните карточку вниз или ⋮ → Lock.'], null)}
-      <h4>Будильники и напоминания / разрешение на точные будильники (Exact alarm)</h4>
-      <p><b>Приложению оно не нужно.</b> Все таймеры приложения работают внутри самого приложения (вместе с играющим аудио, через foreground service), а не через будильник телефона. Поэтому выдавать «Alarms &amp; reminders» или Exact alarm не нужно, и приложение их не запрашивает.</p>
-      <p>Примечание: если ограничения батареи/фона строгие и приложение полностью закрывается, таймеры «Начать воспроизведение» внутри приложения не смогут сработать — поэтому примените настройки выше.</p>`
+      <h4>Будильники и напоминания / Exact Alarm</h4>
+      <p>Приложение получает это разрешение автоматически — ничего делать не нужно. Оно используется, чтобы разбудить телефон (даже при выключенном экране или в режиме Doze) в заданное время таймера, поэтому таймер на 30 минут, 1 час или 10 часов сработает вовремя. Пока таймер ожидает, приложение также удерживает процессор активным (с уведомлением), поэтому выполните настройки батареи/фона выше.</p>`
 };
 function mobItem(n, title, purpose, steps, brands, openKind) {
   const btnKey = { battery: 'btnBattery', appinfo: 'btnAppInfo', autostart: 'btnAutostart', notif: 'btnNotif' }[openKind];
