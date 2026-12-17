@@ -1784,7 +1784,38 @@ function seekChannelTo(chId, sec) {
   drawWaveform();
 }
 
+let mediaCardDismissed = false;
+
+// Lock Screen media card हटाने का अर्थ स्पष्ट stop है: native chain और सभी tracks रोकें।
+// जब तक उपयोगकर्ता ऐप के अंदर से स्वयं Play न करे, automatic next/timer playback न शुरू हो।
+window.onNativeMediaCardDismissed = function () {
+  mediaCardDismissed = true;
+  chainToken++;
+  if (nativeEngine) {
+    try { nativeEngine.clearLinks(); } catch (e) {}
+    try { nativeEngine.stopAll(); } catch (e) {}
+  }
+  for (const rt of players.values()) {
+    try { rt.audio.pause(); } catch (e) {}
+    rt.isPlaying = false;
+    rt.stopping = false;
+    rt.crossfadeTriggered = false;
+  }
+  primaryTrackId = null;
+  if ('mediaSession' in navigator) {
+    try { navigator.mediaSession.playbackState = 'none'; } catch (e) {}
+  }
+  if (window.AndroidLockscreen && typeof window.AndroidLockscreen.clearCard === 'function') {
+    try { window.AndroidLockscreen.clearCard(); } catch (e) {}
+  }
+  try { saveState(); } catch (e) {}
+  try { renderChannels(); updateLeftControls(); } catch (e) {}
+};
+
 async function playChannel(chId, opts = {}) {
+  // Manual Play ही dismissal के बाद playback को फिर से अनुमति देता है।
+  if (opts.manual) mediaCardDismissed = false;
+  else if (mediaCardDismissed) return;
   const found = findChannel(chId);
   if (!found) return;
   const { channel: ch } = found;
