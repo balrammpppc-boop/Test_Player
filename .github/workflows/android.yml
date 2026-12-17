@@ -140,6 +140,12 @@ jobs:
                       public void onSeekTo(long pos) {
                           runJs("if (typeof window.seekFromLockscreen === 'function') window.seekFromLockscreen(" + pos + ");");
                       }
+
+                      // Android Media Player card को swipe करके हटाने पर playback भी रोकें।
+                      @Override
+                      public void onStop() {
+                          runJs("if (typeof window.onNativeMediaCardDismissed === 'function') window.onNativeMediaCardDismissed();");
+                      }
                   });
                   mediaSession.setActive(true);
 
@@ -225,7 +231,15 @@ jobs:
                           ? (subtitle + " • " + fmtMs(safePos) + " / " + fmtMs(safeDur))
                           : subtitle;
 
+                      Intent dismissIntent = new Intent(this, MediaCardDismissReceiver.class);
+                      dismissIntent.setAction("csb.MEDIA_CARD_DISMISSED");
+                      PendingIntent dismissPi = PendingIntent.getBroadcast(
+                          this, 7002, dismissIntent,
+                          PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                      );
+
                       Notification notif = new NotificationCompat.Builder(this, CHANNEL_ID)
+                          .setDeleteIntent(dismissPi)
                           .setSmallIcon(android.R.drawable.ic_media_play)
                           .setContentTitle(title)
                           .setContentText(durationText)
@@ -256,6 +270,10 @@ jobs:
                       tickHandler.removeCallbacks(tick);
                       if (isPlaying || timerWake) tickHandler.post(tick);
                   });
+              }
+
+              public void onMediaCardDismissed() {
+                  runJs("if (typeof window.onNativeMediaCardDismissed === 'function') window.onNativeMediaCardDismissed();");
               }
 
               private void hideCard() {
@@ -575,9 +593,12 @@ jobs:
                       if (change == AudioManager.AUDIOFOCUS_LOSS) {
                           hasFocus = false;
                           notifyFocus("lost");
-                      } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                      } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT
+                              || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
+                          hasFocus = false;
                           notifyFocus("pause");
                       } else if (change == AudioManager.AUDIOFOCUS_GAIN) {
+                          hasFocus = true;
                           notifyFocus("resume");
                       }
                   };
@@ -721,6 +742,10 @@ jobs:
               private boolean startFromBeginning(String pid) {
                   Track t = tracks.get(pid);
                   if (t == null) return false;
+                  // Native auto-chain पहले requestFocus() के बिना start करता था।
+                  // Screen-off/Doze में Audio Focus न होने पर card PLAYING दिख सकता था,
+                  // जबकि audible output नहीं आता था।
+                  if (!requestFocus()) return false;
                   t.position = 0;
                   if (!open(pid, t)) return false;
                   try {
@@ -768,6 +793,27 @@ jobs:
                   links.remove(pid);
               }
 
+              @JavascriptInterface
+              public synchronized void clearLinks() {
+                  links.clear();
+              }
+
+              // Media card हटने पर सभी वर्तमान गीत रोकें; किसी linked अगली track को start न होने दें।
+              @JavascriptInterface
+              public synchronized void stopAll() {
+                  links.clear();
+                  for (Track t : tracks.values()) {
+                      t.playing = false;
+                      if (t.player != null) {
+                          try { if (t.player.isPlaying()) t.player.pause(); } catch (IllegalStateException ignored) { }
+                          try { t.position = t.player.getCurrentPosition(); } catch (IllegalStateException ignored) { }
+                      }
+                  }
+                  handler.removeCallbacks(watchdog);
+                  watching = false;
+                  abandonFocus();
+              }
+
               private void close(Track t) {
                   if (t.loudness != null) { t.loudness.release(); t.loudness = null; }
                   if (t.equalizer != null) { t.equalizer.release(); t.equalizer = null; }
@@ -793,7 +839,7 @@ jobs:
               public synchronized boolean play(String pid) {
                   Track t = tracks.get(pid);
                   if (t == null || !open(pid, t)) return false;
-                  requestFocus();
+                  if (!requestFocus()) return false;
                   try {
                       t.player.start();
                   } catch (IllegalStateException e) {
@@ -924,18 +970,26 @@ jobs:
               }
 
               // ---------- Call आदि के समय रुकना ----------
-              private void requestFocus() {
-                  if (hasFocus || audioManager == null) return;
+              private boolean requestFocus() {
+                  if (hasFocus) return true;
+                  if (audioManager == null) return false;
                   int result;
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      AudioAttributes attrs = new AudioAttributes.Builder()
+                          .setUsage(AudioAttributes.USAGE_MEDIA)
+                          .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                          .build();
                       focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                          .setAudioAttributes(attrs)
                           .setOnAudioFocusChangeListener(focusListener)
+                          .setWillPauseWhenDucked(true)
                           .build();
                       result = audioManager.requestAudioFocus(focusRequest);
                   } else {
                       result = audioManager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
                   }
                   hasFocus = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+                  return hasFocus;
               }
 
               private void abandonFocus() {
@@ -1093,14 +1147,37 @@ jobs:
           }
           EOF
 
+          cat << 'EOF' > "$(dirname "$MAIN_ACT")/MediaCardDismissReceiver.java"
+          package com.balramsevak.channelsoundboard;
+
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+
+          public class MediaCardDismissReceiver extends BroadcastReceiver {
+              @Override
+              public void onReceive(Context context, Intent intent) {
+                  MainActivity activity = MainActivity.instance;
+                  if (activity != null) {
+                      activity.onMediaCardDismissed();
+                  } else {
+                      // Activity उपलब्ध न हो तो भी native player/chain को रोकें।
+                      PlaybackService.stopRequested = true;
+                      if (PlaybackService.instance != null) PlaybackService.instance.shutDown();
+                  }
+              }
+          }
+          EOF
+
       - name: Add WakeLock & Audio Permissions to AndroidManifest
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.WAKE_LOCK" \/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" \/>\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" \/>\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" \/>/' "$MANIFEST"
-          sed -i 's/<\/application>/    <service android:name=".PlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback" \/>\n    <receiver android:name=".TimerWakeReceiver" android:exported="false" \/>\n    <\/application>/' "$MANIFEST"
+          sed -i 's/<\/application>/    <service android:name=".PlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback" \/>\n    <receiver android:name=".TimerWakeReceiver" android:exported="false" \/>\n    <receiver android:name=".MediaCardDismissReceiver" android:exported="false" \/>\n    <\/application>/' "$MANIFEST"
           grep -q "PlaybackService" "$MANIFEST"
           grep -q "FOREGROUND_SERVICE_MEDIA_PLAYBACK" "$MANIFEST"
           grep -q "TimerWakeReceiver" "$MANIFEST"
+          grep -q "MediaCardDismissReceiver" "$MANIFEST"
           grep -q "USE_EXACT_ALARM" "$MANIFEST"
 
       - name: Sync Capacitor & Build Debug APK
