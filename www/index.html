@@ -1163,6 +1163,47 @@ async function refreshChains() {
   if (token === chainToken) publish();
 }
 
+// ===== Lockscreen Card: Play/Pause/Stop/Dismiss का साफ़ अलग-अलग व्यवहार =====
+// मूल कारण: पहले MediaSession का onPlay और onPause दोनों "toggle" बटन दबाते थे। Card हटाने (Dismiss)
+// के समय सिस्टम pause/stop भेजे और कुछ न बज रहा हो, तो toggle उल्टा 'Play' कर देता था (पेज का पहला गीत)।
+var cardDismissed = false;
+function lsUpdateCard(title, sub, playing, posMs, durMs) {
+  const L = window.AndroidLockscreen;
+  if (!L || typeof L.updateCard !== 'function') return;
+  if (cardDismissed && !playing) return;       // Dismiss के बाद paused Card अपने आप दोबारा न बने
+  L.updateCard(title, sub, playing, posMs, durMs);
+}
+window.lockscreenPlay = function () {
+  if (cardDismissed) return;                    // Card हट चुका है: सिस्टम का बेवजह आया Play नज़रअंदाज़
+  if (Array.from(players.values()).some(p => p.isPlaying)) return;
+  document.getElementById('btnPlayPauseAll').click();
+};
+window.lockscreenPause = function () {
+  if (cardDismissed) return;
+  const playing = Array.from(players.values()).filter(p => p.isPlaying);
+  if (!playing.length) return;                  // कुछ बज नहीं रहा: Pause का मतलब कुछ नहीं (toggle नहीं)
+  window._lastPausedIds = playing.map(p => p.chId);
+  playing.forEach(p => pauseChannel(p.chId));
+};
+// Card हटाया गया / Stop आया: पूरा Playback बंद, कोई Auto-next नहीं, कोई नया Card नहीं
+window.lockscreenStop = function () {
+  cardDismissed = true;
+  focusPausedIds = [];
+  window._lastPausedIds = null;
+  if (nativeEngine) { try { nativeEngine.setLinks(''); } catch (e) {} }
+  chainToken++;
+  for (const [id, rt] of players.entries()) {
+    if (rt.isPlaying || rt.stopping) {
+      try { stopChannel(id, 0); } catch (e) {}
+    }
+  }
+  primaryTrackId = null;
+  for (const rt of players.values()) { rt.endedHandled = true; }
+  updateBackgroundKeepAlive();
+  renderChannels();
+  updateLeftControls();
+};
+
 // Call आने पर रुकना और खत्म होने पर वहीं से चलना
 let focusPausedIds = [];
 window.onNativeFocus = function (type) {
@@ -1299,7 +1340,7 @@ function updateBackgroundKeepAlive() {
         bindMediaSessionHandlers();
       }
       if (window.AndroidLockscreen && typeof window.AndroidLockscreen.updateCard === 'function') {
-        window.AndroidLockscreen.updateCard('Waiting for a scheduled start', 'Channel Soundboard - Swami Anand Balram', true, 0, 0);
+        lsUpdateCard('Waiting for a scheduled start', 'Channel Soundboard - Swami Anand Balram', true, 0, 0);
       }
     }
   } else {
@@ -1719,6 +1760,7 @@ function prepareAndStartPlayerSync(ch, rt, chId, opts = {}) {
   rt.endedHandled = false;
   rt._nextPrewarmed = false;
   rt.isPlaying = true;
+  cardDismissed = false;
   const nowPlayMs = Date.now();
   const estDurSec = rt.audio.duration || ch.duration || 0;
   const curStartSec = startAt;
@@ -1784,38 +1826,7 @@ function seekChannelTo(chId, sec) {
   drawWaveform();
 }
 
-let mediaCardDismissed = false;
-
-// Lock Screen media card हटाने का अर्थ स्पष्ट stop है: native chain और सभी tracks रोकें।
-// जब तक उपयोगकर्ता ऐप के अंदर से स्वयं Play न करे, automatic next/timer playback न शुरू हो।
-window.onNativeMediaCardDismissed = function () {
-  mediaCardDismissed = true;
-  chainToken++;
-  if (nativeEngine) {
-    try { nativeEngine.clearLinks(); } catch (e) {}
-    try { nativeEngine.stopAll(); } catch (e) {}
-  }
-  for (const rt of players.values()) {
-    try { rt.audio.pause(); } catch (e) {}
-    rt.isPlaying = false;
-    rt.stopping = false;
-    rt.crossfadeTriggered = false;
-  }
-  primaryTrackId = null;
-  if ('mediaSession' in navigator) {
-    try { navigator.mediaSession.playbackState = 'none'; } catch (e) {}
-  }
-  if (window.AndroidLockscreen && typeof window.AndroidLockscreen.clearCard === 'function') {
-    try { window.AndroidLockscreen.clearCard(); } catch (e) {}
-  }
-  try { saveState(); } catch (e) {}
-  try { renderChannels(); updateLeftControls(); } catch (e) {}
-};
-
 async function playChannel(chId, opts = {}) {
-  // Manual Play ही dismissal के बाद playback को फिर से अनुमति देता है।
-  if (opts.manual) mediaCardDismissed = false;
-  else if (mediaCardDismissed) return;
   const found = findChannel(chId);
   if (!found) return;
   const { channel: ch } = found;
@@ -1878,10 +1889,10 @@ function pauseChannel(chId) {
     navigator.mediaSession.playbackState = 'paused';
   }
   const found = findChannel(chId);
-  if (found && window.AndroidLockscreen && typeof window.AndroidLockscreen.updateCard === 'function') {
+  if (found) {
     const durMs = Math.round((rt.audio.duration || found.channel.duration || 0) * 1000);
     const posMs = Math.round((rt.audio.currentTime || 0) * 1000);
-    window.AndroidLockscreen.updateCard(found.channel.name, 'Channel Soundboard - Swami Anand Balram', false, posMs, durMs);
+    lsUpdateCard(found.channel.name, 'Channel Soundboard - Swami Anand Balram', false, posMs, durMs);
   }
   updateBackgroundKeepAlive();
   renderChannels();
@@ -2374,6 +2385,31 @@ function pendingClipSongs(ch) {
   return (ch.clips || []).filter(c => !c.played).length;
 }
 
+// Native MediaPlayer सच में न बज रहा हो पर JS 'Playing' दिखा रहा हो (Background में शुरू हुआ गीत मौन रह जाए),
+// तो दो बार लगातार जाँचकर उसे दोबारा शुरू करें; शुरू न हो सके तो झूठा 'Playing' न दिखाएँ।
+function healNativePlayback(rt, cur, dur, nowMs) {
+  if (!nativeEngine || !rt.audio || !rt.audio.isNative || rt.stopping || !rt.isPlaying) return;
+  if (typeof nativeEngine.isPlaying !== 'function') return;
+  if (nowMs - (rt._healChk || 0) < 2000) return;
+  rt._healChk = nowMs;
+  if (rt.audio.ended || (dur > 0 && cur > dur - 2.5)) { rt._healMiss = 0; return; }
+  let ok = true;
+  try { ok = !!nativeEngine.isPlaying(rt.audio.pid); } catch (e) { return; }
+  if (ok) { rt._healMiss = 0; return; }
+  rt._healMiss = (rt._healMiss || 0) + 1;
+  if (rt._healMiss < 2) return;
+  rt._healMiss = 0;
+  let started = false;
+  try { started = !!nativeEngine.play(rt.audio.pid); } catch (e) {}
+  if (!started) {
+    rt.isPlaying = false;
+    rt.audio.paused = true;
+    updateBackgroundKeepAlive();
+    renderChannels();
+    updateLeftControls();
+  }
+}
+
 function checkActiveTracksCompletion(nowMs = Date.now()) {
   let count = 0;
   for (const [chId, rt] of players.entries()) {
@@ -2385,11 +2421,12 @@ function checkActiveTracksCompletion(nowMs = Date.now()) {
     const cur = syncPlayingTrackWithWallClock(rt, ch, nowMs);
     const dur = rt.audio.duration || ch.duration || 0;
     evalSilence(ch, rt, cur);
+    healNativePlayback(rt, cur, dur, nowMs);
 
     if (chId === primaryTrackId && nowMs - lastLockscreenSyncMs >= 1000) {
       lastLockscreenSyncMs = nowMs;
       if (window.AndroidLockscreen && typeof window.AndroidLockscreen.updateCard === 'function') {
-        window.AndroidLockscreen.updateCard(
+        lsUpdateCard(
           ch.name,
           'Channel Soundboard - Swami Anand Balram',
           true,
@@ -2826,7 +2863,7 @@ function seekPrimaryTrackToMs(posMs) {
   });
   drawWaveform();
   if (window.AndroidLockscreen && typeof window.AndroidLockscreen.updateCard === 'function') {
-    window.AndroidLockscreen.updateCard(
+    lsUpdateCard(
       found.channel.name,
       'Channel Soundboard - Swami Anand Balram',
       rt.isPlaying,
@@ -2840,8 +2877,9 @@ window.seekFromLockscreen = seekPrimaryTrackToMs;
 function bindMediaSessionHandlers() {
   if (!('mediaSession' in navigator)) return;
   try {
-    navigator.mediaSession.setActionHandler('play', () => document.getElementById('btnPlayPauseAll').click());
-    navigator.mediaSession.setActionHandler('pause', () => document.getElementById('btnPlayPauseAll').click());
+    navigator.mediaSession.setActionHandler('play', () => window.lockscreenPlay());
+    navigator.mediaSession.setActionHandler('pause', () => window.lockscreenPause());
+    navigator.mediaSession.setActionHandler('stop', () => window.lockscreenStop());
     navigator.mediaSession.setActionHandler('previoustrack', () => document.getElementById('btnPrev').click());
     navigator.mediaSession.setActionHandler('nexttrack', () => document.getElementById('btnNext').click());
     navigator.mediaSession.setActionHandler('seekbackward', () => document.getElementById('btnRew').click());
@@ -2879,7 +2917,7 @@ function updateMediaSession(ch, rt = null) {
   }
 
   if (window.AndroidLockscreen && typeof window.AndroidLockscreen.updateCard === 'function') {
-    window.AndroidLockscreen.updateCard(
+    lsUpdateCard(
       ch.name,
       'Channel Soundboard - Swami Anand Balram',
       isPlaying,
