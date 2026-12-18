@@ -65,7 +65,6 @@ jobs:
           import androidx.core.view.ViewCompat;
           import androidx.core.view.WindowInsetsCompat;
           import com.getcapacitor.BridgeActivity;
-          import org.json.JSONObject;
 
           public class MainActivity extends BridgeActivity {
               private static final String CHANNEL_ID = "csb_lockscreen_channel";
@@ -74,6 +73,7 @@ jobs:
               private final Runnable tick = new Runnable() {
                   @Override
                   public void run() {
+                      if (nativeAudio != null) nativeAudio.checkStarts();
                       runJs("if (window.nativeTick) window.nativeTick();");
                       tickHandler.postDelayed(this, 100);
                   }
@@ -84,10 +84,6 @@ jobs:
               private MediaSessionCompat mediaSession;
               private NativeAudio nativeAudio;
               private ActivityResultLauncher<Uri> folderLauncher;
-
-              private String lastTitle = "";
-              private String lastSubtitle = "";
-              private long lastDurationMs = 0;
 
               @Override
               public void onCreate(Bundle savedInstanceState) {
@@ -121,6 +117,8 @@ jobs:
                       MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS
                   );
                   mediaSession.setCallback(new MediaSessionCompat.Callback() {
+                      // Play / Pause / Stop अलग-अलग: पहले दोनों 'toggle' थे, इसलिए Card हटाते समय आया Pause
+                      // कुछ न बज रहा हो तो उल्टा Play कर देता था।
                       @Override
                       public void onPlay() {
                           runJs("if (window.lockscreenPlay) window.lockscreenPlay();");
@@ -155,36 +153,12 @@ jobs:
 
                   if (getBridge() != null && getBridge().getWebView() != null) {
                       getBridge().getWebView().addJavascriptInterface(new LockscreenBridge(), "AndroidLockscreen");
-                      nativeAudio = new NativeAudio(this, this::runJs);
-                      nativeAudio.foregroundGuard = this::ensureForegroundService;
-                      getBridge().getWebView().addJavascriptInterface(nativeAudio, "AndroidAudio");
-                      // v25: Native timer bridge
-                      getBridge().getWebView().addJavascriptInterface(new TimerBridge(), "AndroidTimer");
+                    nativeAudio = new NativeAudio(this, this::runJs);
+                    nativeAudio.foregroundGuard = this::ensureForegroundService;
+                    getBridge().getWebView().addJavascriptInterface(nativeAudio, "AndroidAudio");
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                           getBridge().getWebView().setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
                       }
-                  }
-
-                  // v24: TimerWakeReceiver से launch हुए हों तो tick भेजो
-                  if (getIntent() != null && getIntent().getBooleanExtra("csb_timer_wake", false)) {
-                      new Handler(Looper.getMainLooper()).postDelayed(this::pokeTick, 1500);
-                  }
-
-                  // v25: Native timer fire से relaunch हुए हों तो JS को बताओ
-                  if (getIntent() != null && getIntent().getBooleanExtra("csb_timer_fired", false)) {
-                      new Handler(Looper.getMainLooper()).postDelayed(this::onNativeTimerFired, 1500);
-                  }
-              }
-
-              @Override
-              protected void onNewIntent(Intent intent) {
-                  super.onNewIntent(intent);
-                  setIntent(intent);
-                  if (intent != null && intent.getBooleanExtra("csb_timer_fired", false)) {
-                      new Handler(Looper.getMainLooper()).postDelayed(this::onNativeTimerFired, 1500);
-                  }
-                  if (intent != null && intent.getBooleanExtra("csb_timer_wake", false)) {
-                      new Handler(Looper.getMainLooper()).postDelayed(this::pokeTick, 1500);
                   }
               }
 
@@ -218,14 +192,8 @@ jobs:
                   return m + ":" + (s < 10 ? "0" : "") + s;
               }
 
-              // v24 FIX #1: waitingCard अब language-independent flag से तय होगा
-              private void showOrUpdateCard(String title, String subtitle, boolean isPlaying,
-                                            long positionMs, long durationMs, boolean isWaiting) {
+              private void showOrUpdateCard(String title, String subtitle, boolean isPlaying, long positionMs, long durationMs) {
                   runOnUiThread(() -> {
-                      lastTitle = title == null ? "" : title;
-                      lastSubtitle = subtitle == null ? "" : subtitle;
-                      lastDurationMs = durationMs > 0 ? durationMs : 0L;
-
                       long safeDur = durationMs > 0 ? durationMs : 0L;
                       long safePos = Math.max(0L, Math.min(positionMs, safeDur > 0 ? safeDur : positionMs));
 
@@ -237,8 +205,14 @@ jobs:
                       }
                       mediaSession.setMetadata(metaBuilder.build());
 
+                      // MediaSession में 'Playing' तभी, जब Native Player सच में बज रहा हो
+                      // (या यह 'Timer की प्रतीक्षा' वाला Card हो)। JS का दावा अकेला काफी नहीं।
+                      boolean waitingCard = title != null && title.startsWith("Waiting for");
+                      NativeAudio.dlog("MediaSession", "jsPlaying=" + isPlaying + " nativePlaying="
+                          + (nativeAudio != null && nativeAudio.anyPlaying()) + " waiting=" + waitingCard
+                          + " fgs=" + (PlaybackService.instance != null) + " title=" + title);
                       boolean effective = isPlaying
-                          && (nativeAudio == null || isWaiting || nativeAudio.anyPlaying());
+                          && (nativeAudio == null || waitingCard || nativeAudio.anyPlaying());
                       int state = effective
                           ? PlaybackStateCompat.STATE_PLAYING
                           : PlaybackStateCompat.STATE_PAUSED;
@@ -276,7 +250,7 @@ jobs:
                           .setSubText("Channel Soundboard")
                           .setContentIntent(pi)
                           .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                          .setOngoing(effective || isWaiting)
+                          .setOngoing(effective || waitingCard)
                           .setDeleteIntent(dismissIntent())
                           .setStyle(new androidx.media.app.NotificationCompat.MediaStyle()
                               .setMediaSession(mediaSession.getSessionToken()))
@@ -313,40 +287,10 @@ jobs:
                   });
               }
 
-              // v24 FIX #5: Native playback बिना JS के रुक जाए तो notification PAUSED दिखाओ
-              void refreshCardAsPaused() {
-                  runOnUiThread(() -> {
-                      if (lastTitle == null || lastTitle.isEmpty()) return;
-                      if (mediaSession != null) {
-                          mediaSession.setPlaybackState(new PlaybackStateCompat.Builder()
-                              .setActions(
-                                  PlaybackStateCompat.ACTION_PLAY |
-                                  PlaybackStateCompat.ACTION_PAUSE |
-                                  PlaybackStateCompat.ACTION_PLAY_PAUSE |
-                                  PlaybackStateCompat.ACTION_STOP |
-                                  PlaybackStateCompat.ACTION_SKIP_TO_NEXT |
-                                  PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS |
-                                  PlaybackStateCompat.ACTION_SEEK_TO
-                              )
-                              .setState(PlaybackStateCompat.STATE_PAUSED,
-                                       PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 0.0f)
-                              .build());
-                      }
-                      cardPlaying = false;
-                      PlaybackService.keepCpuAwake = timerWake;
-                      if (PlaybackService.instance != null) PlaybackService.instance.refresh();
-                  });
-              }
-
               public class LockscreenBridge {
                   @JavascriptInterface
                   public void updateCard(String title, String subtitle, boolean isPlaying, long positionMs, long durationMs) {
-                      showOrUpdateCard(title, subtitle, isPlaying, positionMs, durationMs, false);
-                  }
-
-                  @JavascriptInterface
-                  public void showWaitingCard(String title, String subtitle) {
-                      showOrUpdateCard(title, subtitle, true, 0L, 0L, true);
+                      showOrUpdateCard(title, subtitle, isPlaying, positionMs, durationMs);
                   }
 
                   @JavascriptInterface
@@ -360,8 +304,6 @@ jobs:
                           if (folderLauncher != null) folderLauncher.launch(null);
                       });
                   }
-
-                  // v25: deprecated — नए code AndroidTimer.schedule use करें
                   @JavascriptInterface
                   public void setTimerWake(final long atMs, final boolean keepAwake) {
                       runOnUiThread(() -> applyTimerWake(atMs, keepAwake));
@@ -373,86 +315,15 @@ jobs:
                   }
               }
 
-              // ===== v25: Native Timer Bridge =====
-              public class TimerBridge {
-                  @JavascriptInterface
-                  public void schedule(String timerJson) {
-                      try {
-                          JSONObject t = new JSONObject(timerJson);
-                          String id = t.optString("id");
-                          if (id.isEmpty()) return;
-                          NativeTimerScheduler.cancel(MainActivity.this, id);
-                          TimerStore.saveTimer(MainActivity.this, timerJson);
-                          long fireAt = t.optLong("fireAtMs", 0);
-                          if (fireAt > 0) {
-                              NativeTimerScheduler.schedule(MainActivity.this, id, fireAt, false);
-                          }
-                          long secondFire = t.optLong("secondFireAtMs", 0);
-                          if (secondFire > 0) {
-                              NativeTimerScheduler.schedule(MainActivity.this, id, secondFire, true);
-                          }
-                      } catch (Exception e) {
-                          android.util.Log.w("TimerBridge", "schedule failed", e);
-                      }
-                  }
-
-                  @JavascriptInterface
-                  public void cancel(String id) {
-                      if (id == null || id.isEmpty()) return;
-                      NativeTimerScheduler.cancel(MainActivity.this, id);
-                      TimerStore.removeTimer(MainActivity.this, id);
-                  }
-
-                  @JavascriptInterface
-                  public void cancelAll() {
-                      NativeTimerScheduler.cancelAll(MainActivity.this);
-                      TimerStore.clearAll(MainActivity.this);
-                  }
-
-                  @JavascriptInterface
-                  public String list() {
-                      return TimerStore.listTimers(MainActivity.this);
-                  }
-
-                  @JavascriptInterface
-                  public String consumePending() {
-                      return TimerStore.consumePending(MainActivity.this);
-                  }
-              }
-
-              // Called by TimerWakeReceiver / relaunch — JS को pending consume के लिए signal
-              void onNativeTimerFired() {
-                  runJs("if (window.onNativeTimerFired) window.onNativeTimerFired();");
-              }
-
-              // v25: Direct native stop — "stop" timer के लिए robust (JS की ज़रूरत नहीं)
-              void nativeStopPlayback() {
-                  if (nativeAudio != null) {
-                      try { nativeAudio.pauseAll(); } catch (Exception e) { }
-                  }
-                  refreshCardAsPaused();
-                  runOnUiThread(() -> {
-                      cardPlaying = false;
-                      PlaybackService.keepCpuAwake = timerWake;
-                      if (PlaybackService.instance != null) PlaybackService.instance.refresh();
-                  });
-                  if (lastTitle != null && !lastTitle.isEmpty()) {
-                      showOrUpdateCard(lastTitle, lastSubtitle, false, 0, lastDurationMs, false);
-                  }
-              }
-
-              // v24: Legacy timer wake (deprecated — kept for backward compat with old JS)
+              // Timer के लिए: CPU/Tick जगाए रखना + AlarmManager से Doze में भी निर्धारित समय पर जगाना
               private void applyTimerWake(long atMs, boolean keepAwake) {
                   timerWake = keepAwake;
+                  NativeAudio.dlog("TimerWake", "keepAwake=" + keepAwake + " at=" + atMs + " fgs=" + (PlaybackService.instance != null));
                   PlaybackService.keepCpuAwake = cardPlaying || timerWake;
                   PlaybackService svc = PlaybackService.instance;
-                  if (svc != null) {
-                      svc.refresh();
-                  } else if (timerWake) {
-                      ensureForegroundService();
-                  }
+                  if (svc != null) svc.refresh();
                   tickHandler.removeCallbacks(tick);
-                  if (PlaybackService.instance != null && (cardPlaying || timerWake)) tickHandler.post(tick);
+                  if (svc != null && (cardPlaying || timerWake)) tickHandler.post(tick);
                   try {
                       AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
                       Intent in = new Intent(this, TimerWakeReceiver.class);
@@ -478,6 +349,7 @@ jobs:
                   }
               }
 
+              // Card को Swipe करके हटाया / सिस्टम का Stop: Playback बंद, MediaSession निष्क्रिय, Auto-next नहीं
               void onCardDismissed() {
                   runJs("if (window.lockscreenStop) window.lockscreenStop();");
                   runOnUiThread(() -> {
@@ -485,6 +357,7 @@ jobs:
                           if (nativeAudio != null) nativeAudio.pauseAll();
                           cardPlaying = false;
                           if (!timerWake) {
+                              // कोई Timer प्रतीक्षा में नहीं: Service/Card/WakeLock पूरी तरह हटाएँ
                               hideCard();
                           }
                       } catch (Exception e) {
@@ -500,6 +373,8 @@ jobs:
                       PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
               }
 
+              // Background में Timer से गीत शुरू होने से पहले Foreground Service चालू होना ज़रूरी है
+              // (Android 12+/15 की Audio पाबंदियों में ऐसे ऐप का Playback मौन हो सकता है)।
               void ensureForegroundService() {
                   try {
                       if (PlaybackService.instance != null) return;
@@ -513,12 +388,14 @@ jobs:
                               .build();
                       }
                       PlaybackService.stopRequested = false;
+                      NativeAudio.dlog("ForegroundService", "was not running -> starting");
                       ContextCompat.startForegroundService(this, new Intent(this, PlaybackService.class));
                   } catch (Exception e) {
                       android.util.Log.w("MainActivity", "ensureForegroundService failed", e);
                   }
               }
 
+              // AlarmManager (TimerWakeReceiver) से: CPU जगने पर WebView का Timer-check तुरंत चलाएँ
               void pokeTick() {
                   runOnUiThread(() -> {
                       try {
@@ -527,6 +404,10 @@ jobs:
                           }
                       } catch (Exception e) { }
                   });
+                  if (nativeAudio != null) {
+                      NativeAudio.dlog("AlarmWake", "TimerWakeReceiver -> pokeTick");
+                      nativeAudio.checkStarts();
+                  }
                   runJs("if (window.nativeTick) window.nativeTick();");
               }
 
@@ -579,23 +460,9 @@ jobs:
               @Override
               public void onDestroy() {
                   if (instance == this) instance = null;
-
-                  tickHandler.removeCallbacks(tick);
-
-                  // v25: Timer के चलते service बचाने का काम अब native alarm करता है,
-                  // लेकिन legacy timerWake flag के लिए यह fallback ज़रूरी है
-                  if (timerWake) {
-                      PlaybackService.keepCpuAwake = true;
-                      if (PlaybackService.instance != null) PlaybackService.instance.refresh();
-                  } else {
-                      PlaybackService.stopRequested = true;
-                      if (PlaybackService.instance != null) PlaybackService.instance.shutDown();
-                      NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-                      if (nm != null) nm.cancel(NOTIF_ID);
-                  }
-
+                  hideCard();
                   if (nativeAudio != null) nativeAudio.releaseAll();
-                  if (mediaSession != null && !timerWake) {
+                  if (mediaSession != null) {
                       mediaSession.setActive(false);
                       mediaSession.release();
                   }
@@ -708,11 +575,13 @@ jobs:
           import java.util.LinkedHashMap;
           import java.util.Map;
 
+          // गीत WebView के बजाय सीधे Android के MediaPlayer से बजते हैं
           public class NativeAudio {
               public interface Js {
                   void run(String js);
               }
 
+              // एक साथ तैयार रखे जाने वाले player की सीमा (बजते गीत कभी बंद नहीं होते)
               private static final int MAX_OPEN = 6;
 
               private static class Track {
@@ -738,13 +607,69 @@ jobs:
               private AudioFocusRequest focusRequest;
               Runnable foregroundGuard;
               private boolean hasFocus;
+
+              // ---------- Debug Log (Timestamp + Song ID सहित); logcat टैग "CSB" ----------
+              private static final java.util.ArrayDeque<String> LOGS = new java.util.ArrayDeque<>();
+              static synchronized void dlog(String tag, String msg) {
+                  String line = new java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(new java.util.Date())
+                      + " [N] " + tag + " " + msg;
+                  LOGS.addLast(line);
+                  while (LOGS.size() > 400) LOGS.removeFirst();
+                  android.util.Log.i("CSB", line);
+              }
+
+              @JavascriptInterface
+              public String getLog() {
+                  synchronized (NativeAudio.class) {
+                      StringBuilder sb = new StringBuilder();
+                      for (String l : LOGS) sb.append(l).append('\n');
+                      return sb.toString();
+                  }
+              }
+
+              @JavascriptInterface
+              public void log(String s) {
+                  dlog("JS", s);
+              }
+
+              // ---------- Native Timer-Start: JS सोया/अटका हो तब भी निर्धारित समय पर गीत शुरू ----------
+              private final HashMap<String, Long> startAt = new HashMap<>();
+
+              @JavascriptInterface
+              public synchronized void scheduleStart(String pid, double atMs) {
+                  startAt.put(pid, (long) atMs);
+                  dlog("TimerScheduled", "song=" + pid + " at=" + (long) atMs + " in=" + (((long) atMs - System.currentTimeMillis()) / 1000) + "s");
+              }
+
+              @JavascriptInterface
+              public synchronized void cancelStarts() {
+                  startAt.clear();
+              }
+
+              synchronized void checkStarts() {
+                  if (startAt.isEmpty()) return;
+                  long now = System.currentTimeMillis();
+                  for (String pid : new java.util.ArrayList<>(startAt.keySet())) {
+                      Long at = startAt.get(pid);
+                      if (at == null || now < at) continue;
+                      startAt.remove(pid);
+                      Track t = tracks.get(pid);
+                      if (t == null) { dlog("TimerExpired", "song=" + pid + " NO-TRACK (JS must start it)"); continue; }
+                      if (t.playing) { dlog("TimerExpired", "song=" + pid + " already playing"); continue; }
+                      dlog("TimerExpired", "song=" + pid + " late=" + (now - at) + "ms -> NATIVE START");
+                      boolean ok = play(pid);
+                      dlog("NativeTimerStart", "song=" + pid + " ok=" + ok);
+                  }
+              }
               private float[] eqDb = new float[0];
               private float bassDb = 0f;
               private float boostDb = 0f;
+              // "यह गीत खत्म हो तो वह चलाओ": web page के सोए रहने पर भी क्रम चलता रहे
               private final HashMap<String, String> links = new HashMap<>();
               private final Handler handler = new Handler(Looper.getMainLooper());
               private boolean watching;
 
+              // अवधि पर नज़र: अंत के पास गीत अटक जाए और "खत्म" की सूचना न आए तो आगे बढ़ें
               private final Runnable watchdog = new Runnable() {
                   @Override
                   public void run() {
@@ -774,16 +699,14 @@ jobs:
                   this.focusListener = change -> {
                       if (change == AudioManager.AUDIOFOCUS_LOSS) {
                           hasFocus = false;
-                          pauseTracks(true);
-                          notifyCardPaused();
                           notifyFocus("lost");
                       } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
                           hasFocus = false;
-                          pauseTracks(false);
-                          notifyCardPaused();
+                          dlog("FocusLost", "transient");
                           notifyFocus("pause");
                       } else if (change == AudioManager.AUDIOFOCUS_GAIN) {
                           hasFocus = true;
+                          dlog("FocusRegained", "gain");
                           notifyFocus("resume");
                       }
                   };
@@ -797,11 +720,6 @@ jobs:
                   js.run("if (window.onNativeAudio) window.onNativeAudio('" + safe(pid) + "','" + type + "');");
               }
 
-              private void notifyCardPaused() {
-                  MainActivity a = MainActivity.instance;
-                  if (a != null) a.refreshCardAsPaused();
-              }
-
               private static String safe(String id) {
                   return id.replaceAll("[^A-Za-z0-9_\\-]", "_");
               }
@@ -812,6 +730,7 @@ jobs:
                   return new File(dir, safe(fileId));
               }
 
+              // ---------- फ़ाइलें ----------
               @JavascriptInterface
               public double fileSize(String fileId) {
                   File f = fileFor(fileId);
@@ -830,6 +749,7 @@ jobs:
                   return !last || part.renameTo(fileFor(fileId));
               }
 
+              // Add Folder: चुनी फ़ाइल के टुकड़े (base64) JS को देना
               @JavascriptInterface
               public String readChunk(String fileId, double offset, double len) {
                   try (RandomAccessFile raf = new RandomAccessFile(fileFor(fileId), "r")) {
@@ -857,6 +777,7 @@ jobs:
                   fileFor(fileId).delete();
               }
 
+              // ---------- Player ----------
               @JavascriptInterface
               public synchronized double create(String pid, String fileId) {
                   release(pid);
@@ -917,6 +838,7 @@ jobs:
                       String nextId = links.get(pid);
                       if (nextId != null && startFromBeginning(nextId)) {
                           started = nextId;
+                          // उसके बाद वाला गीत पहले से तैयार रखें
                           String after = links.get(nextId);
                           Track later = after == null ? null : tracks.get(after);
                           if (later != null && open(after, later)) trim(after);
@@ -955,6 +877,7 @@ jobs:
                   }
               }
 
+              // pairs: "n1>n2,n2>n3"
               @JavascriptInterface
               public synchronized void setLinks(String pairs) {
                   links.clear();
@@ -997,13 +920,16 @@ jobs:
 
               @JavascriptInterface
               public synchronized boolean play(String pid) {
+                  dlog("PlayCommand", "song=" + pid);
                   Track t = tracks.get(pid);
-                  if (t == null || !open(pid, t)) return false;
+                  if (t == null || !open(pid, t)) { dlog("PlayFailed", "song=" + pid + " no-track/open-failed"); return false; }
+                  // पहले Foreground Service, फिर Audio Focus (हर Play पर नया दावा, पुराने 'hasFocus' पर भरोसा नहीं)
                   if (foregroundGuard != null) foregroundGuard.run();
-                  requestFocus();
-                  if (!hasFocus) {
-                      android.util.Log.w("NativeAudio", "audio focus not granted for " + pid + " — will verify");
+                  for (int i = 0; i < 3 && !hasFocus; i++) {
+                      requestFocus();
+                      if (!hasFocus) { try { Thread.sleep(60); } catch (InterruptedException e) { } }
                   }
+                  dlog(hasFocus ? "FocusGranted" : "FocusNOTGranted-startingAnyway", "song=" + pid);
                   try {
                       t.player.start();
                   } catch (IllegalStateException e) {
@@ -1012,15 +938,20 @@ jobs:
                   }
                   markPlaying(t);
                   trim(pid);
+                  dlog("PlayerStarted", "song=" + pid + " isPlaying=" + safeIsPlaying(t));
                   handler.postDelayed(() -> verifyPlaying(pid), 1200);
                   return true;
               }
 
+              // start() के बाद सच में बज रहा है या नहीं: न बजे तो Focus दोबारा लेकर फिर शुरू; फिर भी न बजे तो JS को 'error'
               private synchronized void verifyPlaying(String pid) {
                   Track t = tracks.get(pid);
                   if (t == null || !t.playing || t.player == null) return;
                   boolean ok = false;
                   try { ok = t.player.isPlaying(); } catch (IllegalStateException e) { }
+                  int vol = -1; boolean music = false;
+                  try { vol = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC); music = audioManager.isMusicActive(); } catch (Exception e) { }
+                  dlog("VerifyOutput", "song=" + pid + " playerPlaying=" + ok + " musicActive=" + music + " streamVol=" + vol + " focus=" + hasFocus + " trackVol=" + t.volume);
                   if (ok) return;
                   if (t.duration > 0 && t.position >= t.duration - 1500) return;
                   try {
@@ -1031,9 +962,12 @@ jobs:
                   } catch (Exception e) {
                       close(t);
                       t.playing = false;
-                      notifyCardPaused();
                       notifyTrack(pid, "error");
                   }
+              }
+
+              private boolean safeIsPlaying(Track t) {
+                  try { return t.player != null && t.player.isPlaying(); } catch (IllegalStateException e) { return false; }
               }
 
               @JavascriptInterface
@@ -1051,17 +985,12 @@ jobs:
                   return false;
               }
 
-              private synchronized void pauseTracks(boolean clearLinks) {
+              synchronized void pauseAll() {
                   for (Track t : tracks.values()) {
                       t.playing = false;
-                      try { if (t.player != null && t.player.isPlaying()) t.player.pause(); }
-                      catch (IllegalStateException e) { }
+                      try { if (t.player != null && t.player.isPlaying()) t.player.pause(); } catch (IllegalStateException e) { }
                   }
-                  if (clearLinks) links.clear();
-              }
-
-              synchronized void pauseAll() {
-                  pauseTracks(true);
+                  links.clear();
               }
 
               @JavascriptInterface
@@ -1114,11 +1043,14 @@ jobs:
                   for (Track t : tracks.values()) close(t);
                   tracks.clear();
                   links.clear();
+                  startAt.clear();
                   handler.removeCallbacks(watchdog);
                   watching = false;
                   abandonFocus();
               }
 
+              // ---------- EQ और Bass ----------
+              // csv: पाँच band के dB, जैसे "4,2,-1,3,5"
               @JavascriptInterface
               public synchronized void setEffects(String csv, double bass) {
                   String[] parts = csv.split(",");
@@ -1135,6 +1067,7 @@ jobs:
                   for (Track t : tracks.values()) applyEffects(t);
               }
 
+              // आवाज़ बढ़ाना: LoudnessEnhancer तेज़ हिस्सों को दबाकर आवाज़ फटने से बचाता है
               @JavascriptInterface
               public synchronized void setBoost(double db) {
                   boostDb = (float) Math.max(0, Math.min(10, db));
@@ -1179,6 +1112,7 @@ jobs:
                   }
               }
 
+              // ---------- Call आदि के समय रुकना ----------
               private void requestFocus() {
                   if (audioManager == null) return;
                   int result;
@@ -1197,6 +1131,7 @@ jobs:
                       result = audioManager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
                   }
                   hasFocus = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+                  dlog("FocusRequested", "result=" + result);
               }
 
               private void abandonFocus() {
@@ -1228,6 +1163,8 @@ jobs:
           import java.util.List;
           import java.util.Locale;
 
+          // Add Folder (Android): चुने गए फ़ोल्डर (और उसके अंदर के सब-फ़ोल्डर) से सिर्फ़ audio फ़ाइलें app की storage में कॉपी करता है,
+          // फिर JS के window.onNativeFolder(json) को बताता है। बाकी फ़ाइलें छोड़ दी जाती हैं और गिनती JS को भेजी जाती है।
           public class FolderImporter {
               public interface Js { void run(String js); }
 
@@ -1262,6 +1199,7 @@ jobs:
                           else skipped[0]++;
                       }
                   } catch (Exception e) {
+                      // पढ़ न सकने वाला हिस्सा छोड़ दें
                   } finally {
                       if (c != null) c.close();
                   }
@@ -1288,6 +1226,7 @@ jobs:
                           try {
                               walk(ctx, tree, DocumentsContract.getTreeDocumentId(tree), found, skipped);
                           } catch (Exception e) {
+                              // खाली सूची भेजी जाएगी
                           }
                           Collections.sort(found, new Comparator<String[]>() {
                               @Override
@@ -1326,169 +1265,6 @@ jobs:
           }
           EOF
 
-          # v25: TimerStore.java — SharedPreferences persistence for native timers
-          cat << 'EOF' > "$(dirname "$MAIN_ACT")/TimerStore.java"
-          package com.balramsevak.channelsoundboard;
-
-          import android.content.Context;
-          import android.content.SharedPreferences;
-
-          import org.json.JSONArray;
-          import org.json.JSONObject;
-
-          /** v25: Native timer persistence (survives app kill). */
-          public class TimerStore {
-              private static final String PREFS = "csb_timers";
-              private static final String KEY_TIMERS = "timers";
-              private static final String KEY_PENDING = "pending";
-
-              private static SharedPreferences p(Context ctx) {
-                  return ctx.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-              }
-
-              public static void saveTimer(Context ctx, String timerJson) {
-                  try {
-                      JSONArray arr = new JSONArray(p(ctx).getString(KEY_TIMERS, "[]"));
-                      JSONObject t = new JSONObject(timerJson);
-                      String id = t.optString("id");
-                      if (id.isEmpty()) return;
-                      boolean replaced = false;
-                      for (int i = 0; i < arr.length(); i++) {
-                          if (id.equals(arr.getJSONObject(i).optString("id"))) {
-                              arr.put(i, t);
-                              replaced = true;
-                              break;
-                          }
-                      }
-                      if (!replaced) arr.put(t);
-                      p(ctx).edit().putString(KEY_TIMERS, arr.toString()).apply();
-                  } catch (Exception e) {
-                      android.util.Log.w("TimerStore", "saveTimer failed", e);
-                  }
-              }
-
-              public static void removeTimer(Context ctx, String id) {
-                  if (id == null || id.isEmpty()) return;
-                  try {
-                      JSONArray arr = new JSONArray(p(ctx).getString(KEY_TIMERS, "[]"));
-                      JSONArray out = new JSONArray();
-                      for (int i = 0; i < arr.length(); i++) {
-                          if (!id.equals(arr.getJSONObject(i).optString("id"))) {
-                              out.put(arr.getJSONObject(i));
-                          }
-                      }
-                      p(ctx).edit().putString(KEY_TIMERS, out.toString()).apply();
-                  } catch (Exception e) { }
-              }
-
-              public static void clearAll(Context ctx) {
-                  p(ctx).edit().remove(KEY_TIMERS).apply();
-              }
-
-              public static String listTimers(Context ctx) {
-                  return p(ctx).getString(KEY_TIMERS, "[]");
-              }
-
-              public static String getTimer(Context ctx, String id) {
-                  if (id == null || id.isEmpty()) return null;
-                  try {
-                      JSONArray arr = new JSONArray(listTimers(ctx));
-                      for (int i = 0; i < arr.length(); i++) {
-                          JSONObject t = arr.getJSONObject(i);
-                          if (id.equals(t.optString("id"))) return t.toString();
-                      }
-                  } catch (Exception e) { }
-                  return null;
-              }
-
-              public static void addPending(Context ctx, String actionJson) {
-                  try {
-                      JSONArray arr = new JSONArray(p(ctx).getString(KEY_PENDING, "[]"));
-                      arr.put(new JSONObject(actionJson));
-                      p(ctx).edit().putString(KEY_PENDING, arr.toString()).apply();
-                  } catch (Exception e) { }
-              }
-
-              public static String consumePending(Context ctx) {
-                  String s = p(ctx).getString(KEY_PENDING, "[]");
-                  p(ctx).edit().remove(KEY_PENDING).apply();
-                  return s;
-              }
-
-              public static String listPending(Context ctx) {
-                  return p(ctx).getString(KEY_PENDING, "[]");
-              }
-          }
-          EOF
-
-          # v25: NativeTimerScheduler.java — exact alarm scheduling
-          cat << 'EOF' > "$(dirname "$MAIN_ACT")/NativeTimerScheduler.java"
-          package com.balramsevak.channelsoundboard;
-
-          import android.app.AlarmManager;
-          import android.app.PendingIntent;
-          import android.content.Context;
-          import android.content.Intent;
-          import android.os.Build;
-
-          import org.json.JSONArray;
-
-          /** v25: Exact alarm scheduling — fires even in Doze. */
-          public class NativeTimerScheduler {
-              public static final String ACTION_FIRE = "csb.TIMER_FIRE";
-
-              public static void schedule(Context ctx, String timerId, long fireAtMs, boolean isSecond) {
-                  if (timerId == null || timerId.isEmpty() || fireAtMs <= 0) return;
-                  AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-                  if (am == null) return;
-                  Intent in = new Intent(ctx, TimerWakeReceiver.class);
-                  in.setAction(ACTION_FIRE);
-                  in.putExtra("timerId", timerId);
-                  in.putExtra("isSecond", isSecond);
-                  PendingIntent pi = PendingIntent.getBroadcast(ctx, requestCode(timerId, isSecond), in,
-                          PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                  long when = Math.max(fireAtMs, System.currentTimeMillis() + 100);
-                  try {
-                      if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
-                          am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
-                      } else {
-                          am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
-                      }
-                  } catch (SecurityException se) {
-                      am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
-                  }
-              }
-
-              public static void cancel(Context ctx, String timerId) {
-                  if (timerId == null || timerId.isEmpty()) return;
-                  AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-                  if (am == null) return;
-                  for (boolean isSecond : new boolean[] { false, true }) {
-                      Intent in = new Intent(ctx, TimerWakeReceiver.class);
-                      in.setAction(ACTION_FIRE);
-                      PendingIntent pi = PendingIntent.getBroadcast(ctx, requestCode(timerId, isSecond), in,
-                              PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                      am.cancel(pi);
-                  }
-              }
-
-              public static void cancelAll(Context ctx) {
-                  try {
-                      JSONArray arr = new JSONArray(TimerStore.listTimers(ctx));
-                      for (int i = 0; i < arr.length(); i++) {
-                          cancel(ctx, arr.getJSONObject(i).optString("id"));
-                      }
-                  } catch (Exception e) { }
-              }
-
-              private static int requestCode(String timerId, boolean isSecond) {
-                  int base = timerId.hashCode() & 0x3FFFFFFF;
-                  return base * 2 + (isSecond ? 1 : 0) + 1000;
-              }
-          }
-          EOF
-
-          # v25: TimerWakeReceiver.java — handles BOTH new native timers AND legacy wake
           cat << 'EOF' > "$(dirname "$MAIN_ACT")/TimerWakeReceiver.java"
           package com.balramsevak.channelsoundboard;
 
@@ -1497,116 +1273,18 @@ jobs:
           import android.content.Intent;
           import android.os.PowerManager;
 
-          import org.json.JSONObject;
-
           public class TimerWakeReceiver extends BroadcastReceiver {
               @Override
               public void onReceive(Context context, Intent intent) {
-                  String action = intent != null ? intent.getAction() : null;
-
-                  // v25: Native timer fire (new path)
-                  if (NativeTimerScheduler.ACTION_FIRE.equals(action)) {
-                      handleNativeFire(context, intent);
-                      return;
-                  }
-
-                  // v24: Legacy TimerWake path (deprecated, kept for compat)
-                  handleLegacyWake(context);
-              }
-
-              private void acquireWake(Context context, String tag) {
                   try {
                       PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
                       if (pm != null) {
-                          PowerManager.WakeLock wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, tag);
-                          wl.acquire(30000);
+                          PowerManager.WakeLock wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "csb:timerwake");
+                          wl.acquire(20000);
                       }
                   } catch (Exception e) { }
-              }
-
-              private void handleNativeFire(Context context, Intent intent) {
-                  acquireWake(context, "csb:timerfire");
-                  String timerId = intent != null ? intent.getStringExtra("timerId") : null;
-                  boolean isSecond = intent != null && intent.getBooleanExtra("isSecond", false);
-                  if (timerId == null || timerId.isEmpty()) return;
-
-                  String timerJson = TimerStore.getTimer(context, timerId);
-                  if (timerJson == null) return;
-
-                  try {
-                      JSONObject timer = new JSONObject(timerJson);
-                      String action = isSecond
-                              ? timer.optString("secondAction", "")
-                              : timer.optString("action", "");
-                      if (action.isEmpty()) {
-                          scheduleSecondIfNeeded(context, timer, timerId, isSecond);
-                          return;
-                      }
-
-                      JSONObject pending = new JSONObject();
-                      pending.put("type", action);
-                      pending.put("timerId", timerId);
-                      pending.put("pageId", timer.optString("pageId", ""));
-                      pending.put("trackId", timer.optString("trackId", ""));
-                      pending.put("isSecond", isSecond);
-                      pending.put("firedAtMs", System.currentTimeMillis());
-
-                      TimerStore.addPending(context, pending.toString());
-
-                      MainActivity a = MainActivity.instance;
-
-                      if ("stop".equals(action)) {
-                          // Direct native stop — JS की ज़रूरत नहीं
-                          if (a != null) {
-                              a.nativeStopPlayback();
-                              a.onNativeTimerFired();
-                          }
-                          // अगर activity मर चुकी है तो कुछ नहीं — audio पहले से बंद है
-                      } else {
-                          // "start" / "queue" — JS चाहिए
-                          if (a != null) {
-                              a.onNativeTimerFired();
-                          } else {
-                              Intent launch = new Intent(context, MainActivity.class);
-                              launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                              launch.putExtra("csb_timer_fired", true);
-                              try { context.startActivity(launch); } catch (Exception e) { }
-                          }
-                      }
-
-                      scheduleSecondIfNeeded(context, timer, timerId, isSecond);
-                  } catch (Exception e) {
-                      android.util.Log.w("TimerWakeReceiver", "handle fire failed", e);
-                  }
-              }
-
-              private void scheduleSecondIfNeeded(Context context, JSONObject timer, String timerId, boolean isSecond) {
-                  try {
-                      if (!isSecond) {
-                          long secondFire = timer.optLong("secondFireAtMs", 0);
-                          if (secondFire > 0 && secondFire > System.currentTimeMillis()) {
-                              NativeTimerScheduler.schedule(context, timerId, secondFire, true);
-                              return;
-                          }
-                          TimerStore.removeTimer(context, timerId);
-                      } else {
-                          TimerStore.removeTimer(context, timerId);
-                      }
-                  } catch (Exception e) { }
-              }
-
-              // v24 legacy: pokeTick style — old JS timers check
-              private void handleLegacyWake(Context context) {
-                  acquireWake(context, "csb:timerwake");
                   MainActivity a = MainActivity.instance;
-                  if (a != null) {
-                      a.pokeTick();
-                  } else {
-                      Intent launch = new Intent(context, MainActivity.class);
-                      launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                      launch.putExtra("csb_timer_wake", true);
-                      try { context.startActivity(launch); } catch (Exception e) { }
-                  }
+                  if (a != null) a.pokeTick();
               }
           }
           EOF
@@ -1631,19 +1309,19 @@ jobs:
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.WAKE_LOCK" \/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" \/>\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" \/>\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" \/>/' "$MANIFEST"
-          sed -i 's/<\/application>/    <service android:name=".PlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback" android:stopWithTask="false" \/>\n    <receiver android:name=".TimerWakeReceiver" android:exported="false" \/>\n    <receiver android:name=".CardDismissReceiver" android:exported="false" \/>\n    <\/application>/' "$MANIFEST"
+          sed -i 's/<\/application>/    <service android:name=".PlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback" \/>\n    <receiver android:name=".TimerWakeReceiver" android:exported="false" \/>\n    <receiver android:name=".CardDismissReceiver" android:exported="false" \/>\n    <\/application>/' "$MANIFEST"
           grep -q "PlaybackService" "$MANIFEST"
           grep -q "FOREGROUND_SERVICE_MEDIA_PLAYBACK" "$MANIFEST"
           grep -q "TimerWakeReceiver" "$MANIFEST"
           grep -q "CardDismissReceiver" "$MANIFEST"
           grep -q "USE_EXACT_ALARM" "$MANIFEST"
-          grep -q "stopWithTask" "$MANIFEST"
 
       - name: Sync Capacitor & Build Debug APK
         run: |
           npx cap sync android
           cd android
           chmod +x gradlew
+          # Maven Central "429 Too Many Requests" से बचने के लिए Google का mirror पहले आज़माएँ
           mkdir -p ~/.gradle/init.d
           cat << 'GRADLE' > ~/.gradle/init.d/mirror.gradle
           def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
@@ -1652,6 +1330,7 @@ jobs:
               repositories { maven { url mirror } }
           }
           GRADLE
+          # डाउनलोड में अस्थायी रुकावट आए तो तीन बार तक कोशिश करें
           for attempt in 1 2 3; do
             ./gradlew assembleDebug && exit 0
             if [ "$attempt" -lt 3 ]; then sleep 90; fi
@@ -1661,5 +1340,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ChannelSoundboard-v25-APK
+          name: ChannelSoundboard-v20-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
