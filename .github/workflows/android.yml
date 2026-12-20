@@ -31,6 +31,10 @@ jobs:
       - name: Add Native Lockscreen Media Card, Seekbar & Safe Area to MainActivity
         run: |
           GRADLE_FILE="android/app/build.gradle"
+          # Version का एक ही स्रोत: package.json "version" -> versionName/versionCode (ऐप Settings में यही दिखता है)
+          APP_VER=$(node -p "require('./package.json').version")
+          APP_VCODE=$(node -p "const p=require('./package.json').version.split('.').map(Number);p[0]*10000+(p[1]||0)*100+(p[2]||0)")
+          sed -i "s/versionCode [0-9]*/versionCode $APP_VCODE/; s/versionName \"[^\"]*\"/versionName \"$APP_VER\"/" "$GRADLE_FILE"
           if ! grep -q "androidx.media:media" "$GRADLE_FILE"; then
             sed -i "s/dependencies {/dependencies {\n    implementation 'androidx.media:media:1.7.0'/" "$GRADLE_FILE"
           fi
@@ -81,6 +85,7 @@ jobs:
               static MainActivity instance;
               private boolean timerWake = false;
               private boolean cardPlaying = false;
+              private String lastMsKey = "";
               private MediaSessionCompat mediaSession;
               private NativeAudio nativeAudio;
               private ActivityResultLauncher<Uri> folderLauncher;
@@ -208,9 +213,13 @@ jobs:
                       // MediaSession में 'Playing' तभी, जब Native Player सच में बज रहा हो
                       // (या यह 'Timer की प्रतीक्षा' वाला Card हो)। JS का दावा अकेला काफी नहीं।
                       boolean waitingCard = title != null && title.startsWith("Waiting for");
-                      NativeAudio.dlog("MediaSession", "jsPlaying=" + isPlaying + " nativePlaying="
+                      String msKey = "jsPlaying=" + isPlaying + " nativePlaying="
                           + (nativeAudio != null && nativeAudio.anyPlaying()) + " waiting=" + waitingCard
-                          + " fgs=" + (PlaybackService.instance != null) + " title=" + title);
+                          + " fgs=" + (PlaybackService.instance != null) + " title=" + title;
+                      if (!msKey.equals(lastMsKey)) {
+                          lastMsKey = msKey;
+                          NativeAudio.dlog("MediaSession", msKey);
+                      }
                       boolean effective = isPlaying
                           && (nativeAudio == null || waitingCard || nativeAudio.anyPlaying());
                       int state = effective
@@ -304,6 +313,15 @@ jobs:
                           if (folderLauncher != null) folderLauncher.launch(null);
                       });
                   }
+                  @JavascriptInterface
+                  public String getVersion() {
+                      try {
+                          return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+                      } catch (Exception e) {
+                          return "";
+                      }
+                  }
+
                   @JavascriptInterface
                   public void setTimerWake(final long atMs, final boolean keepAwake) {
                       runOnUiThread(() -> applyTimerWake(atMs, keepAwake));
@@ -614,7 +632,7 @@ jobs:
                   String line = new java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(new java.util.Date())
                       + " [N] " + tag + " " + msg;
                   LOGS.addLast(line);
-                  while (LOGS.size() > 400) LOGS.removeFirst();
+                  while (LOGS.size() > 2000) LOGS.removeFirst();
                   android.util.Log.i("CSB", line);
               }
 
@@ -851,12 +869,17 @@ jobs:
                   Track t = tracks.get(pid);
                   if (t == null) return false;
                   t.position = 0;
-                  if (!open(pid, t)) return false;
+                  dlog("ChainStart", "song=" + pid + " (native next-track) vol=" + t.volume);
+                  if (!open(pid, t)) { dlog("ChainStart", "song=" + pid + " open FAILED"); return false; }
+                  // सामान्य play() जैसा ही: Foreground Service, Audio Focus, Volume
+                  if (foregroundGuard != null) foregroundGuard.run();
+                  if (!hasFocus) requestFocus();
                   try {
                       if (t.player.getCurrentPosition() > 0) {
                           t.pendingSeek = 0;
                           t.player.seekTo(0);
                       }
+                      t.player.setVolume(t.volume, t.volume);
                       t.player.start();
                   } catch (IllegalStateException e) {
                       close(t);
@@ -864,7 +887,21 @@ jobs:
                   }
                   markPlaying(t);
                   trim(pid);
+                  dlog("ChainStart", "song=" + pid + " started isPlaying=" + safeIsPlaying(t) + " focus=" + hasFocus);
+                  handler.postDelayed(() -> verifyPlaying(pid), 1200);
                   return true;
+              }
+
+              // JS अपनाए हुए (Native-शुरू) गीत की आवाज़ पक्की करे
+              @JavascriptInterface
+              public synchronized void ensureAudible(String pid) {
+                  Track t = tracks.get(pid);
+                  if (t == null || t.player == null) { dlog("EnsureAudible", "song=" + pid + " no player"); return; }
+                  if (foregroundGuard != null) foregroundGuard.run();
+                  requestFocus();
+                  try { t.player.setVolume(t.volume, t.volume); } catch (IllegalStateException e) { }
+                  dlog("EnsureAudible", "song=" + pid + " vol=" + t.volume + " playing=" + safeIsPlaying(t) + " focus=" + hasFocus);
+                  handler.postDelayed(() -> verifyPlaying(pid), 1200);
               }
 
               private void markPlaying(Track t) {
@@ -1340,5 +1377,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ChannelSoundboard-v20-APK
+          name: ChannelSoundboard-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
