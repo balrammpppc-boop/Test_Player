@@ -1,38 +1,45 @@
-# FIX_NOTES v24 — लंबे Timer के बाद Lockscreen/Background में असली आवाज़
+# FIX_NOTES v25 — चार सुधार
 
-## Root Cause Analysis (कोड पढ़कर; असली फ़ोन पर पुष्टि बाकी)
-1. **Card "Playing" पर आवाज़ नहीं** — `playChannel()` Timer से बिना बने Player पर चलता था: उसे पहले
-   `await createOrGetPlayer()` (IndexedDB/WebView) से गुज़रना पड़ता था, जो Background/Lockscreen में लंबे इंतज़ार के बाद
-   अटक सकता है। पर `playChannel` की पहली पंक्ति ही Card को "Playing" कर देती थी (Android Card की Progress भी अपने आप बढ़ती है)।
-   ऐप खुलने पर JS चल पड़ता और गीत बजने लगता। Native Player तब तक शुरू ही नहीं हुआ था।
-2. Native `play()` में Audio Focus पुराने `hasFocus` flag पर निर्भर था; Foreground Service की गारंटी नहीं; शुरू होने के बाद जाँच नहीं।
-3. MediaSession की स्थिति JS के दावे से बनती थी, असली Player से नहीं।
-4. (पिछला संस्करण) `Math.min(dt,5)` वाली गिनती, Start-Timer का absolute समय न होना, Doze में Alarm न होना।
+## Debug Log का विश्लेषण (ईमानदारी से)
+साथ में आया लॉग (15:07–15:19) में केवल `Visibility hidden/visible`, `Resync` और `TimerWake keepAwake=false at=0 fgs=false` हैं।
+उसमें कोई Timer नहीं लगा था (`at=0`, `keepAwake=false`), कोई गीत नहीं बजा, कोई `PlayCommand`/`ChainStart`/`FocusGranted` नहीं।
+इसलिए **इस लॉग से दूसरे गीत के मौन रहने का कारण निकालना संभव नहीं**। कारण "पक्का" नहीं बताया जा सकता।
+(इसी लॉग से इतना पता चला: ऐप खुलने पर Resync सही चल रहा है और Timer न होने पर Service/WakeLock नहीं रहता।)
 
-## समाधान
-**Timer → Native तक भरोसेमंद आदेश**
-* Timer लगते ही उसके गीत का Player पहले से बनता है (Prewarm), इसलिए Timer पर `playChannel` का *synchronous* रास्ता चलता है।
-* **Native Timer-Start**: `scheduleStart(pid, endAt)` — Native (100ms Tick + AlarmManager वेक-अप) JS के बिना भी समय आने पर गीत शुरू कर देता है;
-  JS बाद में उसे "adopt" करता है (दूसरा Player नहीं बनता)। Timer हटाने/बदलने पर `cancelStarts()`।
-* Absolute `endAt`, Stop-Timer में बीता समय सही गिनना, `setTimerWake` + `setExactAndAllowWhileIdle` (पिछले संस्करण से बरकरार)।
+## 1. Timer के बाद Continue में आगे के गीत
+जाँच में मिला अंतर: सामान्य `play()` में Foreground Service + Audio Focus + Volume + जाँच थी, पर Native का
+**अगला-गीत (chain) `startFromBeginning()` इनमें से कुछ नहीं करता था** और JS "adopt" पथ में आवाज़ की कोई पुष्टि नहीं थी।
+Timer से शुरू हुआ गीत सामान्य `play()` से चलता था, जबकि बाद के गीत सिर्फ़ chain से — इसलिए अंतर यहीं संभव है।
+बदलाव: chain-start में Foreground Service + Audio Focus + `setVolume` + 1.2s बाद `verifyPlaying()` + विस्तृत Log (`ChainStart`);
+नया `ensureAudible(pid)` जिसे JS हर adopt पर बुलाता है (Log: `AdoptNative`, `EnsureAudible vol=... playing=... focus=...`)।
+परीक्षण (Mock Engine): Timer के बाद 5 गीत क्रम से बजे, adopt पर `ensureAudible` चला।
+**यह कारण-पुष्टि नहीं, एहतियाती सुधार है।** असली फ़ोन पर फिर भी मौन रहे तो Help → Debug Log की पंक्तियाँ
+(`ChainStart`, `EnsureAudible vol=`, `VerifyOutput musicActive= streamVol=`) भेजें — उन्हीं से कारण तय होगा।
 
-**Audio Focus / Foreground Service / MediaSession**
-* हर `play()` पर पहले Foreground Service (`ensureForegroundService`), फिर Audio Focus (नया दावा; मिलने तक कुछ पुनःप्रयास)।
-* `start()` के 1.2s बाद `verifyPlaying()`: Player/`isMusicActive`/Stream Volume जाँचकर, न बजे तो फिर कोशिश, नहीं तो JS को `error`।
-* MediaSession "Playing" केवल तब जब Native Player सच में बज रहा हो; JS `healNativePlayback` मौन Player को दोबारा चालू करता है।
-* ऐप खुलने (visibilitychange) पर Resync: गीतों/Timer/Card की स्थिति दोबारा जाँची जाती है।
-* Card Dismiss वाला पिछला सुधार (Play/Pause/Stop अलग, Auto-next बंद) सुरक्षित।
+## 2. Timer Countdown का रंग
+`.tm-ind` अब `--accent` पर निर्भर नहीं: गहरे नीले-काले पिल (#0b1220) पर पीला (#fde047), कंट्रास्ट 14.2:1।
+Dark/Light/Blue/Green × तीन अलग Selected Color = 12 संयोजन परीक्षित।
 
-**Debug Log** (हर पंक्ति में Timestamp, Song/Page ID): Timer Scheduled/Triggered/Expired, Native Play Command, Focus Requested/Granted/NOT-granted/Lost/Regained,
-Player Started, Verify Output (playerPlaying/musicActive/streamVol), MediaSession State, Foreground Service, Alarm Wake।
-देखने का तरीका: **Settings → Help → Debug Log** (Refresh/Copy) या Logcat tag `CSB`।
+## 3. "Lower song during clip"
+पहले: `keep=(1-pct/100)²` (वर्ग) — इसलिए अपेक्षा से अलग घटाव। अब: Setting = Clip के समय गीत का स्तर
+(0% = शांत, 100% = बिना बदलाव), सीधा Gain पर। Clip खत्म होने पर पुराना स्तर बहाल। पुराने सेव मान एक बार नए अर्थ में बदलते हैं
+(50 → 25) ताकि पुराना वास्तविक व्यवहार बना रहे। Slider के नीचे अर्थ-टिप्पणी (12 भाषाएँ)।
+परीक्षण: Fader/Gain 0/30/50/100% पर 0.00/0.24/0.40/0.80 (आधार 0.80) और बहाली।
 
-## परीक्षण (Playwright + Mock Engine; NativeAudio javac+stubs से compile)
-t26 (9/9): Prewarm, Native scheduleStart, Page-Start लक्ष्य, Clear पर cancel, 2 घंटे के अंतराल के बाद असली Playback, Native-शुरू गीत का adopt, Debug Log।
-t25 13/13 (Card Dismiss), t24 18/18 (5m–5h Timer/Multi-timer), t23 54/54, t20 39/39, t21 7/7, t22 A/B/C, t7, t9 — सब पास।
+## 4. Current Version
+एक ही स्रोत: `package.json "version"` → CI में Gradle `versionName/versionCode` → Native `getVersion()` → Settings में
+`Current Version: v25` (समाप्त होने वाले `.0` हटाकर; 24.1.0 → v24.1)। वेब में केवल fallback स्थिरांक।
+APK artifact का नाम अब Version-रहित (`ChannelSoundboard-APK`)।
 
-## ईमानदार सीमाएँ — ये असली फ़ोन पर परखने बाकी हैं
-* Lockscreen / Display बंद / Doze में असली आवाज़ — यहाँ संभव नहीं; इसलिए सफल घोषित नहीं करता।
-* MainActivity का Java यहाँ compile नहीं हुआ (NativeAudio हुआ)।
-* असली कारण अगर कुछ और निकले तो Debug Log (Help → Debug Log) से पता चलेगा: कौन-सी पंक्ति (PlayCommand/FocusGranted/PlayerStarted/VerifyOutput) नहीं आई।
-* Audio Focus न मिलने पर भी (कॉल जैसी स्थिति छोड़कर) गीत शुरू होता है और Log में `FocusNOTGranted` दिखता है।
+## परीक्षण परिणाम (Mock Engine/Playwright; NativeAudio javac+stubs)
+t27 27/27 (नए चार सुधार), t26 9/9, t25 13/13, t24 18/18, t23 54/54, t21 7/7, t20 39/39, t22 A/B/C, t7, t9 — सब पास।
+
+## जो नहीं हुआ / असली फ़ोन पर बाकी
+* **APK यहाँ नहीं बनी** (यहाँ Android SDK/Gradle/नेटवर्क नहीं); GitHub Actions से बनेगी। MainActivity यहाँ compile नहीं हुआ।
+* 10/20/30/60 मिनट Timer, Lock/Background में पूरी Playlist, और Clip के समय असली आवाज़ का स्तर — **फ़ोन पर परखना बाकी**।
+
+
+## v25.1 — Debug Log सुधार
+- Native Debug Log में `MediaSession ...` लाइन हर सेकंड लिखी जा रही थी; 400 लाइन की सीमा ~7 मिनट में भर जाती थी और ज़रूरी लाइनें (PlayCommand, Focus*, ChainStart, VerifyOutput) मिट जाती थीं।
+- अब MediaSession लाइन केवल स्थिति/गाने के बदलने पर लिखी जाती है और Native लॉग की सीमा 2000 लाइन है।
+- असत्यापित: असली फ़ोन पर परीक्षण बाकी।
