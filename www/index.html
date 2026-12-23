@@ -962,7 +962,7 @@ for (const k of Object.keys(I18N)) for (const key in I18N_EXTRA.en) if (!(key in
 for (const k of Object.keys(I18N)) { I18N[k].currentVersion = {"en": "Current Version", "hi": "वर्तमान संस्करण (Current Version)", "ne": "हालको संस्करण", "ur": "موجودہ ورژن", "zh": "当前版本", "es": "Versión actual", "ar": "الإصدار الحالي", "fr": "Version actuelle", "bn": "বর্তমান সংস্করণ", "pt": "Versão atual", "id": "Versi saat ini", "ru": "Текущая версия"}[k] || {"en": "Current Version", "hi": "वर्तमान संस्करण (Current Version)", "ne": "हालको संस्करण", "ur": "موجودہ ورژن", "zh": "当前版本", "es": "Versión actual", "ar": "الإصدار الحالي", "fr": "Version actuelle", "bn": "বর্তমান সংস্করণ", "pt": "Versão atual", "id": "Versi saat ini", "ru": "Текущая версия"}.en; I18N[k].duckHint = {"en": "Song volume while a clip plays (0% = silent, 100% = unchanged)", "hi": "Clip बजते समय गीत का Volume (0% = शांत, 100% = बिना बदलाव)", "ne": "क्लिप बज्दा गीतको भोल्युम (0% = शान्त, 100% = अपरिवर्तित)", "ur": "کلپ چلتے وقت گیت کی آواز (0% = خاموش، 100% = بغیر تبدیلی)", "zh": "播放片段时歌曲的音量（0% = 静音，100% = 不变）", "es": "Volumen de la canción mientras suena un clip (0% = silencio, 100% = sin cambio)", "ar": "مستوى صوت الأغنية أثناء تشغيل المقطع (0% = صامت، 100% = بلا تغيير)", "fr": "Volume du morceau pendant un clip (0 % = muet, 100 % = inchangé)", "bn": "ক্লিপ বাজার সময় গানের ভলিউম (0% = নীরব, 100% = অপরিবর্তিত)", "pt": "Volume da música durante o clipe (0% = mudo, 100% = sem alteração)", "id": "Volume lagu saat klip diputar (0% = senyap, 100% = tidak berubah)", "ru": "Громкость песни во время клипа (0% = тишина, 100% = без изменений)"}[k] || {"en": "Song volume while a clip plays (0% = silent, 100% = unchanged)", "hi": "Clip बजते समय गीत का Volume (0% = शांत, 100% = बिना बदलाव)", "ne": "क्लिप बज्दा गीतको भोल्युम (0% = शान्त, 100% = अपरिवर्तित)", "ur": "کلپ چلتے وقت گیت کی آواز (0% = خاموش، 100% = بغیر تبدیلی)", "zh": "播放片段时歌曲的音量（0% = 静音，100% = 不变）", "es": "Volumen de la canción mientras suena un clip (0% = silencio, 100% = sin cambio)", "ar": "مستوى صوت الأغنية أثناء تشغيل المقطع (0% = صامت، 100% = بلا تغيير)", "fr": "Volume du morceau pendant un clip (0 % = muet, 100 % = inchangé)", "bn": "ক্লিপ বাজার সময় গানের ভলিউম (0% = নীরব, 100% = অপরিবর্তিত)", "pt": "Volume da música durante o clipe (0% = mudo, 100% = sem alteração)", "id": "Volume lagu saat klip diputar (0% = senyap, 100% = tidak berubah)", "ru": "Громкость песни во время клипа (0% = тишина, 100% = без изменений)"}.en; }
 
 // ===== ऐप का Current Version: एक ही स्रोत (package.json "version" -> Gradle versionName -> Native getVersion()) =====
-const APP_VERSION_WEB_FALLBACK = '25.0.0'; // सिर्फ़ ब्राउज़र/वेब में (Android में Native से असली Build Version आता है)
+const APP_VERSION_WEB_FALLBACK = '26.0.0'; // सिर्फ़ ब्राउज़र/वेब में (Android में Native से असली Build Version आता है)
 function appVersionName() {
   try {
     const L = window.AndroidLockscreen;
@@ -1138,7 +1138,24 @@ const MAX_CHAIN = 50;
 let chainToken = 0;
 let chainQueued = false;
 
+// आगे के गीतों की फ़ाइलें Android में पहले से पहुँचा दें (स्क्रीन चालू रहते), ताकि Lockscreen में अगला गीत तुरंत बने
+var warmBusy = false;
+async function warmNativeFiles() {
+  if (!nativeEngine || warmBusy || document.hidden) return;
+  warmBusy = true;
+  try {
+    const pg = getActivePage();
+    const list = ((pg && pg.channels) || []).slice(0, 40);
+    for (const c of list) {
+      if (document.hidden) break;
+      if (c && c.fileId && !nativeSynced.has(c.fileId)) await ensureNativeFile(c.fileId);
+    }
+  } catch (e) {}
+  warmBusy = false;
+}
+
 function scheduleChains() {
+  setTimeout(() => warmNativeFiles(), 300);
   if (!nativeEngine || chainQueued) return;
   chainQueued = true;
   queueMicrotask(() => { chainQueued = false; refreshChains().catch(() => {}); });
@@ -1267,7 +1284,7 @@ async function createAudio(fileId, url) {
       return player;
     }
   }
-  return new Audio(url);
+  return new Audio(url || await getCachedAudioUrl(fileId));
 }
 
 // ==================== WEB AUDIO ENGINE & EQ ====================
@@ -1598,8 +1615,10 @@ function createOrGetPlayer(ch) {
 
 async function buildPlayer(ch) {
   await ensureAudioContext();
-  const url = await getCachedAudioUrl(ch.fileId);
-  if (!url) {
+  // फ़ाइल Android में पहले से हो तो IndexedDB की प्रतीक्षा नहीं (Background/Lockscreen में WebView यहाँ रुक जाता था)
+  const fastNative = !!nativeEngine && nativeSynced.has(ch.fileId) && nativeEngine.fileSize(ch.fileId) > 0;
+  const url = fastNative ? '' : await getCachedAudioUrl(ch.fileId);
+  if (url === null) {
     showToast(t('tFileMissing'));
     return null;
   }
@@ -2533,14 +2552,18 @@ function checkActiveTracksCompletion(nowMs = Date.now()) {
         const nextCh = takeAfterEnd(chId) || getNextChannelInSequence(chId);
         if (nextCh) {
           rt.crossfadeTriggered = true;
-          rt.stopping = true;
-          rt.removeOnStop = !!ch.autoRemove;
-          if (rt.audio.isNative) nativeEngine.unlink(rt.audio.pid);
-          stopClip(rt);
-          playChannel(nextCh.id, { isCrossfade: true, fromId: chId, fadeSec: cf });
-          if (cf > 0) {
-            fadeChannel(rt, ch, rt.fadeMultiplier, 0, cf, () => stopChannel(chId, 0));
-          }
+          // अगला गीत पहले पूरी तरह तैयार हो, तभी link हटाकर Crossfade शुरू (Background में chain टूटे नहीं)
+          createOrGetPlayer(nextCh).then(() => {
+            if (players.get(chId) !== rt || !rt.isPlaying || rt.stopping) return;
+            rt.stopping = true;
+            rt.removeOnStop = !!ch.autoRemove;
+            if (rt.audio.isNative) nativeEngine.unlink(rt.audio.pid);
+            stopClip(rt);
+            playChannel(nextCh.id, { isCrossfade: true, fromId: chId, fadeSec: cf });
+            if (cf > 0) {
+              fadeChannel(rt, ch, rt.fadeMultiplier, 0, cf, () => stopChannel(chId, 0));
+            }
+          }).catch(() => { rt.crossfadeTriggered = false; });
           continue;
         }
       }
