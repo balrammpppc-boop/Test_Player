@@ -43,3 +43,16 @@ t27 27/27 (नए चार सुधार), t26 9/9, t25 13/13, t24 18/18, t23
 - Native Debug Log में `MediaSession ...` लाइन हर सेकंड लिखी जा रही थी; 400 लाइन की सीमा ~7 मिनट में भर जाती थी और ज़रूरी लाइनें (PlayCommand, Focus*, ChainStart, VerifyOutput) मिट जाती थीं।
 - अब MediaSession लाइन केवल स्थिति/गाने के बदलने पर लिखी जाती है और Native लॉग की सीमा 2000 लाइन है।
 - असत्यापित: असली फ़ोन पर परीक्षण बाकी।
+
+
+## v26 — Debug Log (15:32–15:45) का विश्लेषण और सुधार
+**लॉग से निष्कर्ष:** Timer ठीक चला (15:35:02, देरी 20ms, Native Start, Focus मिला, VerifyOutput सही)। पर 15:37:50 पर दूसरे गीत का `PlayChannel playerReady=false hidden=true` आया और उसके बाद Native `PlayCommand` सीधे 15:44:25 (स्क्रीन खुलने पर) आया। यानी ~6.5 मिनट गीत तैयार ही नहीं हुआ। कारण (अनुमान, लॉग से मेल खाता): Background में WebView का IndexedDB (`getAudioBlob`) रुक जाता है, इसलिए `buildPlayer` अटका और Native chain (links) बन नहीं पाई।
+**सुधार:**
+1. `buildPlayer`: फ़ाइल Android में पहले से हो तो IndexedDB की प्रतीक्षा नहीं (fast path)।
+2. `warmNativeFiles()`: स्क्रीन चालू रहते पेज के गीतों की फ़ाइलें Android में पहले से पहुँचा दी जाती हैं।
+3. Crossfade ब्लॉक: अगला channel `createOrGetPlayer` से तैयार होने के बाद ही `unlink`+`playChannel`+fade (आपका बदलाव 4)।
+4. PlaybackService: `if (!wakeLock.isHeld()) acquire()`; release `try/catch` में, `wakeLock = null` (बदलाव 1)।
+5. MainActivity.onDestroy: `tickHandler.removeCallbacksAndMessages(null)` (बदलाव 2)।
+6. NativeAudio: `releaseAll()` में `handler.removeCallbacksAndMessages(null)`; `complete()` में अगला Track न मिले तो `ChainMissing` लॉग और JS को recovery संकेत (बदलाव 3)।
+7. नया: ऐप अपने आप बंद होने का कारण पकड़ने को — अगली बार खुलने पर Debug Log में `PreviousCrash` (exception stack) और `PreviousExit` (Android का बताया कारण: OOM/क्रैश/kill) दिखेगा।
+**असत्यापित:** "4-5 गीत के बाद ऐप बंद" का कारण इस लॉग में नहीं है (लॉग में क्रैश नहीं); नए PreviousExit/PreviousCrash से पता चलेगा। MainActivity की compile और असली फ़ोन परीक्षण बाकी हैं।

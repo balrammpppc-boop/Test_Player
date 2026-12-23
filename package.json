@@ -1,6 +1,6 @@
 {
   "name": "channel-soundboard",
-  "version": "25.0.0",
+  "version": "26.0.0",
   "description": "Channel Soundboard Mobile App - Swami Anand Balram",
   "main": "www/index.html",
   "scripts": {
