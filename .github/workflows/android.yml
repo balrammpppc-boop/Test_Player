@@ -48,6 +48,7 @@ jobs:
           import android.app.NotificationManager;
           import android.app.PendingIntent;
           import android.app.AlarmManager;
+          import android.app.ActivityManager;
           import android.content.Context;
           import android.content.Intent;
           import android.os.Build;
@@ -94,6 +95,7 @@ jobs:
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   instance = this;
+                  installCrashDiagnostics();
 
                   if (Build.VERSION.SDK_INT >= 33
                           && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -475,9 +477,40 @@ jobs:
                   }
               }
 
+              // ऐप अपने आप बंद होने का कारण अगली बार Debug Log में दिखाने के लिए
+              private void installCrashDiagnostics() {
+                  try {
+                      final android.content.SharedPreferences sp = getSharedPreferences("csb_diag", MODE_PRIVATE);
+                      String prev = sp.getString("crash", null);
+                      if (prev != null) {
+                          NativeAudio.dlog("PreviousCrash", prev);
+                          sp.edit().remove("crash").apply();
+                      }
+                      if (Build.VERSION.SDK_INT >= 30) {
+                          ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+                          java.util.List<android.app.ApplicationExitInfo> infos = am.getHistoricalProcessExitReasons(null, 0, 3);
+                          for (android.app.ApplicationExitInfo i : infos) {
+                              NativeAudio.dlog("PreviousExit", "at=" + new java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.US).format(new java.util.Date(i.getTimestamp()))
+                                  + " reason=" + i.getReason() + " importance=" + i.getImportance() + " desc=" + i.getDescription());
+                          }
+                      }
+                      final Thread.UncaughtExceptionHandler old = Thread.getDefaultUncaughtExceptionHandler();
+                      Thread.setDefaultUncaughtExceptionHandler((th, ex) -> {
+                          try {
+                              sp.edit().putString("crash", new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date())
+                                  + " thread=" + th.getName() + " " + android.util.Log.getStackTraceString(ex)).commit();
+                          } catch (Throwable ignored) { }
+                          if (old != null) old.uncaughtException(th, ex);
+                      });
+                  } catch (Throwable t) {
+                      android.util.Log.w("CSB", "diag", t);
+                  }
+              }
+
               @Override
               public void onDestroy() {
                   if (instance == this) instance = null;
+                  tickHandler.removeCallbacksAndMessages(null);
                   hideCard();
                   if (nativeAudio != null) nativeAudio.releaseAll();
                   if (mediaSession != null) {
@@ -536,23 +569,36 @@ jobs:
                       wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "csb:playback");
                       wakeLock.setReferenceCounted(false);
                   }
-                  if (keepCpuAwake) {
-                      wakeLock.acquire();
-                  } else if (wakeLock.isHeld()) {
-                      wakeLock.release();
+                  try {
+                      if (keepCpuAwake) {
+                          if (!wakeLock.isHeld()) wakeLock.acquire();
+                      } else if (wakeLock.isHeld()) {
+                          wakeLock.release();
+                      }
+                  } catch (Exception e) {
+                      android.util.Log.w("PlaybackService", "wakeLock", e);
                   }
+              }
+
+              private void releaseWakeLock() {
+                  try {
+                      if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
+                  } catch (Exception e) {
+                      android.util.Log.w("PlaybackService", "wakeLock release", e);
+                  }
+                  wakeLock = null;
               }
 
               void shutDown() {
                   instance = null;
-                  if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
+                  releaseWakeLock();
                   stopForeground(true);
                   stopSelf();
               }
 
               @Override
               public void onDestroy() {
-                  if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
+                  releaseWakeLock();
                   if (instance == this) instance = null;
                   super.onDestroy();
               }
@@ -854,6 +900,11 @@ jobs:
                       t.playing = false;
                       t.position = t.duration;
                       String nextId = links.get(pid);
+                      if (nextId != null && tracks.get(nextId) == null) {
+                          // अगला Track trim/release हो चुका: JS को बताएँ, वही दोबारा बनाकर बजाएगा
+                          dlog("ChainMissing", "from=" + pid + " next=" + nextId + " -> JS recovery");
+                          nextId = null;
+                      }
                       if (nextId != null && startFromBeginning(nextId)) {
                           started = nextId;
                           // उसके बाद वाला गीत पहले से तैयार रखें
@@ -1081,7 +1132,7 @@ jobs:
                   tracks.clear();
                   links.clear();
                   startAt.clear();
-                  handler.removeCallbacks(watchdog);
+                  handler.removeCallbacksAndMessages(null);
                   watching = false;
                   abandonFocus();
               }
