@@ -529,6 +529,13 @@
   .brand-card .brand-note { margin-top: 6px; padding: 6px 8px; border-radius: 8px; border: 1px dashed var(--border); font-size: 11.5px; color: var(--muted); line-height: 1.45; }
   .brand-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .brand-shortcuts .help-open { margin-top: 0; font-size: 11.5px; padding: 6px 10px; }
+  /* ===== v28: In-App Update Modal ===== */
+  .upd-meta { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .upd-meta b { color: var(--text); }
+  .upd-notes { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; max-height: 140px; overflow-y: auto; }
+  .upd-bar { width: 100%; height: 10px; background: var(--slider-track); border-radius: 6px; overflow: hidden; margin-top: 6px; }
+  .upd-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s ease; }
+  .upd-safe { font-size: 11.5px; color: #22c55e; line-height: 1.45; border: 1px solid rgba(34,197,94,0.35); background: rgba(34,197,94,0.08); border-radius: 8px; padding: 6px 8px; }
 </style>
 </head>
 <body>
@@ -975,10 +982,33 @@ let afterEndSeq = migrateV20();
 const I18N_EXTRA = {"en": {"display": "Display", "audio": "Audio", "pageTime": "Page play time", "help": "Help", "back": "Back", "creatorRole": "Creator", "howInstall": "How to Install?", "howUse": "How to Use (Full Guide)", "reqMobile": "Required Mobile Settings", "btnBattery": "Open Battery settings", "btnBatterySaver": "Open Battery Saver settings", "btnAppInfo": "Open App info", "btnAutostart": "Open Auto start settings", "btnNotif": "Open Notification settings", "debugLog": "Debug Log", "refreshLog": "Refresh", "copyLog": "Copy", "stopper": "STOPPER", "stopperOn": "STOPPER: ON", "indRepeat": "REPEAT (This Song)", "indRepeatOn": "REPEAT: ON", "tStopperOn": "STOPPER ON — playback will stop after this song finishes", "tStopperOff": "STOPPER OFF", "tStopperDone": "STOPPED after STOPPER song: {name}", "tIndRepeatOn": "Individual REPEAT ON — only this song will repeat", "tIndRepeatOff": "Individual REPEAT OFF", "selectBrand": "Select Mobile Brand (11 New Brands)", "brandTip": "Tap your mobile brand to view exact Battery, Background, Auto Start & Permission steps."}, "hi": {"display": "डिस्प्ले", "audio": "ऑडियो", "pageTime": "पेज बजने का समय", "help": "सहायता (Help)", "back": "वापस", "creatorRole": "निर्माता (Creator)", "howInstall": "इंस्टॉल कैसे करें?", "howUse": "कैसे उपयोग करें (पूरी गाइड)", "reqMobile": "ज़रूरी मोबाइल सेटिंग्स", "btnBattery": "Battery सेटिंग खोलें", "btnBatterySaver": "Battery Saver खोलें", "btnAppInfo": "ऐप की जानकारी खोलें", "btnAutostart": "Auto start सेटिंग खोलें", "btnNotif": "Notification सेटिंग खोलें", "debugLog": "डीबग लॉग", "refreshLog": "रीफ़्रेश", "copyLog": "कॉपी", "stopper": "STOPPER", "stopperOn": "STOPPER: ON", "indRepeat": "REPEAT (यह गीत)", "indRepeatOn": "REPEAT: ON", "tStopperOn": "STOPPER ON — यह गीत पूरा होने पर playback बंद होगा", "tStopperOff": "STOPPER OFF", "tStopperDone": "STOPPER गीत पूरा होने के बाद रुका: {name}", "tIndRepeatOn": "Individual REPEAT ON — केवल यही गीत बार-बार बजेगा", "tIndRepeatOff": "Individual REPEAT OFF", "selectBrand": "मोबाइल ब्रांड चुनें (11 नए ब्रांड)", "brandTip": "अपने मोबाइल ब्रांड पर क्लिक करें — उस ब्रांड की Battery, Background, Auto Start और Permissions गाइड खुलेगी।"}, "ne": {"display": "डिस्प्ले", "audio": "अडियो", "pageTime": "पेज बज्ने समय", "help": "सहायता", "back": "पछाडि", "creatorRole": "निर्माता"}, "ur": {"display": "ڈسپلے", "audio": "آڈیو", "pageTime": "صفحے کا چلنے کا وقت", "help": "مدد", "back": "واپس", "creatorRole": "تخلیق کار"}, "zh": {"display": "显示", "audio": "音频", "pageTime": "页面播放时间", "help": "帮助", "back": "返回", "creatorRole": "创作者"}, "es": {"display": "Pantalla", "audio": "Audio", "pageTime": "Tiempo de reproducción de página", "help": "Ayuda", "back": "Atrás", "creatorRole": "Creador"}, "ar": {"display": "العرض", "audio": "الصوت", "pageTime": "وقت تشغيل الصفحة", "help": "مساعدة", "back": "رجوع", "creatorRole": "المنشئ"}, "fr": {"display": "Affichage", "audio": "Audio", "pageTime": "Temps de lecture des pages", "help": "Aide", "back": "Retour", "creatorRole": "Créateur"}, "bn": {"display": "ডিসপ্লে", "audio": "অডিও", "pageTime": "পেজ চলার সময়", "help": "সাহায্য", "back": "ফিরে যান", "creatorRole": "নির্মাতা"}, "pt": {"display": "Tela", "audio": "Áudio", "pageTime": "Tempo de reprodução da página", "help": "Ajuda", "back": "Voltar", "creatorRole": "Criador"}, "id": {"display": "Tampilan", "audio": "Audio", "pageTime": "Waktu putar halaman", "help": "Bantuan", "back": "Kembali", "creatorRole": "Pembuat"}, "ru": {"display": "Экран", "audio": "Аудио", "pageTime": "Время воспроизведения страниц", "help": "Справка", "back": "Назад", "creatorRole": "Автор"}};
 for (const k in I18N_EXTRA) Object.assign(I18N[k], I18N_EXTRA[k]);
 for (const k of Object.keys(I18N)) for (const key in I18N_EXTRA.en) if (!(key in I18N[k])) I18N[k][key] = I18N_EXTRA.en[key];
+const I18N_UPD = {
+  en: {
+    checkUpdate: 'Check for Updates', updTitle: 'New Update Available', updNow: 'Update Now', updLater: 'Later',
+    updCancel: 'Cancel', updInstallNow: 'Install Now', updDownloading: 'Downloading & verifying update (SHA-256)...',
+    updUpToDate: 'You are already on the latest version ({v})', updChecking: 'Checking for updates...',
+    updNoUrl: 'Online update URL is not configured in this build.', updWebOnly: 'In-app APK updates work inside the Android app.',
+    updSafeNote: 'Do not uninstall the old app — all your songs, playlists & settings stay safe.',
+    updNeedPerm: 'Please allow "Install unknown apps" for Channel Soundboard, then return and tap Install Now.',
+    updLaunching: 'Opening Android installer...', updFailed: 'Update failed: {m}', updSize: 'Size', updNotes: "What's new"
+  },
+  hi: {
+    checkUpdate: 'अपडेट जाँचें (Check for Updates)', updTitle: 'नया अपडेट उपलब्ध है', updNow: 'अभी अपडेट करें', updLater: 'बाद में',
+    updCancel: 'रद्द करें', updInstallNow: 'अभी इंस्टॉल करें', updDownloading: 'अपडेट डाउनलोड और सुरक्षा जाँच (SHA-256) हो रही है...',
+    updUpToDate: 'आप पहले से नवीनतम संस्करण ({v}) पर हैं', updChecking: 'अपडेट जाँचा जा रहा है...',
+    updNoUrl: 'इस build में Online Update URL सेट नहीं है।', updWebOnly: 'इन-ऐप APK अपडेट केवल Android ऐप में काम करता है।',
+    updSafeNote: 'पुराना ऐप uninstall न करें — आपके सभी गीत, Playlists और Settings सुरक्षित रहेंगे।',
+    updNeedPerm: 'कृपया Channel Soundboard को "Install unknown apps" अनुमति दें, फिर वापस आकर "अभी इंस्टॉल करें" दबाएँ।',
+    updLaunching: 'Android installer खुल रहा है...', updFailed: 'अपडेट विफल: {m}', updSize: 'आकार', updNotes: 'क्या नया है'
+  }
+};
+for (const k of Object.keys(I18N)) Object.assign(I18N[k], k === 'hi' ? I18N_UPD.hi : I18N_UPD.en);
 for (const k of Object.keys(I18N)) { I18N[k].currentVersion = {"en": "Current Version", "hi": "वर्तमान संस्करण (Current Version)", "ne": "हालको संस्करण", "ur": "موجودہ ورژن", "zh": "当前版本", "es": "Versión actual", "ar": "الإصدار الحالي", "fr": "Version actuelle", "bn": "বর্তমান সংস্করণ", "pt": "Versão atual", "id": "Versi saat ini", "ru": "Текущая версия"}[k] || {"en": "Current Version", "hi": "वर्तमान संस्करण (Current Version)", "ne": "हालको संस्करण", "ur": "موجودہ ورژن", "zh": "当前版本", "es": "Versión actual", "ar": "الإصدار الحالي", "fr": "Version actuelle", "bn": "বর্তমান সংস্করণ", "pt": "Versão atual", "id": "Versi saat ini", "ru": "Текущая версия"}.en; I18N[k].duckHint = {"en": "Song volume while a clip plays (0% = silent, 100% = unchanged)", "hi": "Clip बजते समय गीत का Volume (0% = शांत, 100% = बिना बदलाव)", "ne": "क्लिप बज्दा गीतको भोल्युम (0% = शान्त, 100% = अपरिवर्तित)", "ur": "کلپ چلتے وقت گیت کی آواز (0% = خاموش، 100% = بغیر تبدیلی)", "zh": "播放片段时歌曲的音量（0% = 静音，100% = 不变）", "es": "Volumen de la canción mientras suena un clip (0% = silencio, 100% = sin cambio)", "ar": "مستوى صوت الأغنية أثناء تشغيل المقطع (0% = صامت، 100% = بلا تغيير)", "fr": "Volume du morceau pendant un clip (0 % = muet, 100 % = inchangé)", "bn": "ক্লিপ বাজার সময় গানের ভলিউম (0% = নীরব, 100% = অপরিবর্তিত)", "pt": "Volume da música durante o clipe (0% = mudo, 100% = sem alteração)", "id": "Volume lagu saat klip diputar (0% = senyap, 100% = tidak berubah)", "ru": "Громкость песни во время клипа (0% = тишина, 100% = без изменений)"}[k] || {"en": "Song volume while a clip plays (0% = silent, 100% = unchanged)", "hi": "Clip बजते समय गीत का Volume (0% = शांत, 100% = बिना बदलाव)", "ne": "क्लिप बज्दा गीतको भोल्युम (0% = शान्त, 100% = अपरिवर्तित)", "ur": "کلپ چلتے وقت گیت کی آواز (0% = خاموش، 100% = بغیر تبدیلی)", "zh": "播放片段时歌曲的音量（0% = 静音，100% = 不变）", "es": "Volumen de la canción mientras suena un clip (0% = silencio, 100% = sin cambio)", "ar": "مستوى صوت الأغنية أثناء تشغيل المقطع (0% = صامت، 100% = بلا تغيير)", "fr": "Volume du morceau pendant un clip (0 % = muet, 100 % = inchangé)", "bn": "ক্লিপ বাজার সময় গানের ভলিউম (0% = নীরব, 100% = অপরিবর্তিত)", "pt": "Volume da música durante o clipe (0% = mudo, 100% = sem alteração)", "id": "Volume lagu saat klip diputar (0% = senyap, 100% = tidak berubah)", "ru": "Громкость песни во время клипа (0% = тишина, 100% = без изменений)"}.en; }
 
 // ===== ऐप का Current Version: एक ही स्रोत (package.json "version" -> Gradle versionName -> Native getVersion()) =====
-const APP_VERSION_WEB_FALLBACK = '26.0.0'; // सिर्फ़ ब्राउज़र/वेब में (Android में Native से असली Build Version आता है)
+const APP_VERSION_WEB_FALLBACK = '28.0.0'; // सिर्फ़ ब्राउज़र/वेब में (Android में Native से असली Build Version आता है)
+// GitHub Actions build के समय इस URL को स्वतः RELEASES_REPO या वर्तमान repo के version.json से भरता है
+const APP_UPDATE_URL = '__CSB_UPDATE_URL__';
 function appVersionName() {
   try {
     const L = window.AndroidLockscreen;
@@ -6574,10 +6604,13 @@ function settingsMenu() {
       <button data-go="display">🎨 ${escHtml(t('display'))}</button>
       <button data-go="ptime">🕒 ${escHtml(t('pageTime'))}</button>
       <button data-go="help">❓ ${escHtml(t('help'))}</button>
+      <button id="btnCheckUpdate">🔄 ${escHtml(t('checkUpdate'))}</button>
     </div>
   `);
   wrap.querySelector('#setPhoto').src = CREATOR_PHOTO;
   wrap.querySelectorAll('[data-go]').forEach(b => b.onclick = () => settingsView(b.dataset.go));
+  const updBtn = wrap.querySelector('#btnCheckUpdate');
+  if (updBtn) updBtn.onclick = () => checkAppUpdate(true);
   openModal(t('settingsTitle'), wrap, [{ label: t('close'), cls: 'active', onClick: closeModal }]);
 }
 function settingsBack() { return { label: '← ' + t('back'), onClick: settingsMenu }; }
@@ -6839,6 +6872,8 @@ document.getElementById('masterSlider').oninput = (e) => {
   updateLeftControls();
   updateBackgroundKeepAlive();
   setTimeout(() => backfillMissingWaveforms(), 1200);
+  // केवल ऐप खुलने पर (cold launch) एक बार ही GitHub Releases अपडेट की जाँच करें
+  setTimeout(() => checkAppUpdate(false), 2500);
 
   if (nativeEngine) {
     applyAudioSettings();
@@ -6871,6 +6906,129 @@ document.getElementById('masterSlider').oninput = (e) => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 })();
+
+// ==================== LAUNCH-ONLY ONLINE UPDATE CHECKER (GitHub Releases) ====================
+let launchUpdateChecked = false;
+let pendingUpdateInfo = null;
+let updateModalActive = false;
+
+function resolveUpdateUrl() {
+  const u = String(APP_UPDATE_URL || '').trim();
+  if (!u || u === '__CSB_UPDATE_URL__' || !u.startsWith('https://')) return '';
+  return u;
+}
+
+function fmtBytesMB(bytes) {
+  const n = Number(bytes) || 0;
+  if (n <= 0) return '';
+  return (n / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function checkAppUpdate(manual = false) {
+  const updater = window.AndroidUpdater || null;
+  if (!updater || typeof updater.checkForUpdate !== 'function') {
+    if (manual) showToast(t('updWebOnly'));
+    return;
+  }
+  const url = resolveUpdateUrl();
+  if (!url) {
+    if (manual) showToast(t('updNoUrl'));
+    return;
+  }
+  if (!manual) {
+    if (launchUpdateChecked) return;
+    launchUpdateChecked = true;
+    try { if (updater.cleanupOldUpdates) updater.cleanupOldUpdates(); } catch (e) {}
+  } else {
+    showToast(t('updChecking'));
+  }
+  try {
+    updater.checkForUpdate(url, !!manual);
+  } catch (e) {
+    if (manual) showToast(t('updFailed', { m: e.message || 'error' }));
+  }
+}
+
+function showUpdateAvailableModal(info) {
+  pendingUpdateInfo = info;
+  updateModalActive = true;
+  const verLabel = 'v' + String(info.version || '').replace(/(\.0)+$/, '');
+  const sizeStr = fmtBytesMB(info.sizeBytes);
+  const notesStr = String(info.notes || '').trim();
+  const wrap = dlgEl(`
+    <div class="upd-meta">
+      ${escHtml(t('currentVersion'))}: <b>${escHtml(appVersionLabel())}</b> → <b>${escHtml(verLabel)}</b>${sizeStr ? `<br>${escHtml(t('updSize'))}: <b>${escHtml(sizeStr)}</b>` : ''}
+    </div>
+    ${notesStr ? `<div><b>${escHtml(t('updNotes'))}:</b><div class="upd-notes">${escHtml(notesStr)}</div></div>` : ''}
+    <div class="upd-safe">✔ ${escHtml(t('updSafeNote'))}</div>
+  `, 8);
+  openModal('🔄 ' + t('updTitle'), wrap, [
+    { label: t('updLater'), onClick: () => { updateModalActive = false; closeModal(); } },
+    { label: '⬇ ' + t('updNow'), cls: 'active', onClick: () => startUpdateDownload(info) }
+  ]);
+}
+
+function startUpdateDownload(info) {
+  const updater = window.AndroidUpdater;
+  if (!updater || !info || !info.apkUrl) return;
+  const wrap = dlgEl(`
+    <div style="font-size:13px;font-weight:700;" id="updStatusTxt">${escHtml(t('updDownloading'))}</div>
+    <div class="upd-bar"><div class="upd-fill" id="updFill"></div></div>
+    <div id="updPctTxt" style="font-size:12px;color:var(--muted);text-align:center;">0%</div>
+    <div class="upd-safe">✔ ${escHtml(t('updSafeNote'))}</div>
+  `, 8);
+  updateModalActive = true;
+  openModal('🔄 ' + t('updTitle'), wrap, [
+    { label: t('updCancel'), onClick: () => { try { updater.cancelDownload(); } catch (e) {} updateModalActive = false; closeModal(); } }
+  ]);
+  try {
+    updater.downloadAndInstall(String(info.apkUrl), String(info.sha256 || ''), Number(info.sizeBytes || 0));
+  } catch (e) {
+    showToast(t('updFailed', { m: e.message || 'error' }));
+  }
+}
+
+window.onUpdateEvent = function (rawJson) {
+  let ev;
+  try { ev = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson; } catch (e) { return; }
+  if (!ev || !ev.status) return;
+  if (ev.status === 'available') {
+    const backdropOpen = document.getElementById('modalBackdrop')?.classList.contains('open');
+    if (backdropOpen && !ev.manual) return;
+    showUpdateAvailableModal(ev);
+  } else if (ev.status === 'uptodate') {
+    if (ev.manual) showToast(t('updUpToDate', { v: appVersionLabel() }));
+  } else if (ev.status === 'progress') {
+    const pct = Math.max(0, Math.min(100, Number(ev.percent) || 0));
+    const fill = document.getElementById('updFill');
+    const txt = document.getElementById('updPctTxt');
+    if (fill) fill.style.width = pct + '%';
+    if (txt) {
+      const rec = fmtBytesMB(ev.received);
+      const tot = fmtBytesMB(ev.total);
+      txt.textContent = tot ? `${pct}% (${rec} / ${tot})` : `${pct}%`;
+    }
+  } else if (ev.status === 'need_permission') {
+    const updater = window.AndroidUpdater;
+    const wrap = dlgEl(`
+      <div style="font-size:13px;line-height:1.5;">${escHtml(t('updNeedPerm'))}</div>
+      <div class="upd-safe">✔ ${escHtml(t('updSafeNote'))}</div>
+    `, 8);
+    openModal('🔄 ' + t('updTitle'), wrap, [
+      { label: t('updLater'), onClick: () => { updateModalActive = false; closeModal(); } },
+      { label: t('updInstallNow'), cls: 'active', onClick: () => { try { updater && updater.retryPendingInstall(); } catch (e) {} } }
+    ]);
+  } else if (ev.status === 'installing') {
+    showToast(t('updLaunching'));
+    updateModalActive = false;
+    closeModal();
+  } else if (ev.status === 'error') {
+    if (ev.manual || updateModalActive) {
+      showToast(t('updFailed', { m: ev.message || 'network' }));
+      if (updateModalActive) { updateModalActive = false; closeModal(); }
+    }
+  }
+};
 </script>
 </body>
 </html>
