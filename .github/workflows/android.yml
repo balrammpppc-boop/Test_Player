@@ -95,10 +95,15 @@ jobs:
         env:
           UPDATE_URL: ${{ steps.meta.outputs.update_url }}
         run: |
+          run: |
+          mkdir -p /tmp/www_src
+          cp www/index.html www/manifest.webmanifest www/sw.js /tmp/www_src/
           rm -rf www
           mkdir -p www
-          cp manifest.webmanifest sw.js www/
-          cp index.html www/index.html
+          cp /tmp/www_src/manifest.webmanifest /tmp/www_src/sw.js www/
+          cp /tmp/www_src/index.html www/index.html
+          npm install --no-save javascript-obfuscator@4
+          node - << 'NODE'
           npm install --no-save javascript-obfuscator@4
           node - << 'NODE'
           const fs = require('fs');
