@@ -6914,7 +6914,7 @@ let updateModalActive = false;
 
 function resolveUpdateUrl() {
   const u = String(APP_UPDATE_URL || '').trim();
-  if (!u || u === '__CSB_UPDATE_URL__' || !u.startsWith('https://')) return '';
+  if (!u || !u.startsWith('https://')) return '';
   return u;
 }
 
