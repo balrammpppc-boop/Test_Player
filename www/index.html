@@ -515,6 +515,20 @@
   .ptable { width: 100%; border-collapse: collapse; font-size: 12px; }
   .ptable th, .ptable td { border-bottom: 1px solid var(--border); padding: 4px 6px; text-align: start; }
   #modalFooter button { text-transform: uppercase; }
+  /* ===== v21: Independent Song Controls & Mobile Brand Selector ===== */
+  .dlg-btns > button.stopper-on { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .dlg-btns > button.indrep-on { background: #16a34a; color: #fff; border-color: #15803d; }
+  .ch-flag-stop { display: inline-block; background: rgba(239,68,68,0.18); color: #ef4444; border: 1px solid rgba(239,68,68,0.55); border-radius: 6px; padding: 0 4px; margin: 1px 1px; font-weight: 800; font-size: 9.5px; }
+  .ch-flag-rep { display: inline-block; background: rgba(34,197,94,0.18); color: #22c55e; border: 1px solid rgba(34,197,94,0.55); border-radius: 6px; padding: 0 4px; margin: 1px 1px; font-weight: 800; font-size: 9.5px; }
+  .brand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin: 8px 0; }
+  .modal .brand-btn { padding: 8px 6px; font-size: 12px; font-weight: 700; text-align: center; border-radius: 10px; background: var(--card); color: var(--text); border: 1px solid var(--border); cursor: pointer; }
+  .modal .brand-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .brand-card { border: 1px solid var(--accent); border-radius: 10px; padding: 8px 10px; margin: 8px 0 12px; background: var(--card); }
+  .brand-card h4 { margin: 4px 0 6px; font-size: 13.5px; color: var(--accent); }
+  .brand-card .help-sub { margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .brand-card .brand-note { margin-top: 6px; padding: 6px 8px; border-radius: 8px; border: 1px dashed var(--border); font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  .brand-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .brand-shortcuts .help-open { margin-top: 0; font-size: 11.5px; padding: 6px 10px; }
 </style>
 </head>
 <body>
@@ -948,6 +962,8 @@ function migrateV20() {
       c.autoRemove = !!c.autoRemove;
       c.afterEnd = !!c.afterEnd;
       c.afterEndSeq = Number(c.afterEndSeq) || 0;
+      c.stopper = !!c.stopper;
+      c.indRepeat = !!c.indRepeat;
       maxSeq = Math.max(maxSeq, c.afterEndSeq);
       if (!c.timer || typeof c.timer !== 'object') c.timer = null;
       delete c.startTime; delete c.stopTime; delete c.startTimeDue; delete c.stopTimeDue;
@@ -956,7 +972,7 @@ function migrateV20() {
   return maxSeq;
 }
 let afterEndSeq = migrateV20();
-const I18N_EXTRA = {"en": {"display": "Display", "audio": "Audio", "pageTime": "Page play time", "help": "Help", "back": "Back", "creatorRole": "Creator", "howInstall": "How to Install?", "howUse": "How to Use (Full Guide)", "reqMobile": "Required Mobile Settings", "btnBattery": "Open Battery settings", "btnAppInfo": "Open App info", "btnAutostart": "Open Auto start settings", "btnNotif": "Open Notification settings", "debugLog": "Debug Log", "refreshLog": "Refresh", "copyLog": "Copy"}, "hi": {"display": "डिस्प्ले", "audio": "ऑडियो", "pageTime": "पेज बजने का समय", "help": "सहायता (Help)", "back": "वापस", "creatorRole": "निर्माता (Creator)", "howInstall": "इंस्टॉल कैसे करें?", "howUse": "कैसे उपयोग करें (पूरी गाइड)", "reqMobile": "ज़रूरी मोबाइल सेटिंग्स", "btnBattery": "Battery सेटिंग खोलें", "btnAppInfo": "ऐप की जानकारी खोलें", "btnAutostart": "Auto start सेटिंग खोलें", "btnNotif": "Notification सेटिंग खोलें", "debugLog": "डीबग लॉग", "refreshLog": "रीफ़्रेश", "copyLog": "कॉपी"}, "ne": {"display": "डिस्प्ले", "audio": "अडियो", "pageTime": "पेज बज्ने समय", "help": "सहायता", "back": "पछाडि", "creatorRole": "निर्माता"}, "ur": {"display": "ڈسپلے", "audio": "آڈیو", "pageTime": "صفحے کا چلنے کا وقت", "help": "مدد", "back": "واپس", "creatorRole": "تخلیق کار"}, "zh": {"display": "显示", "audio": "音频", "pageTime": "页面播放时间", "help": "帮助", "back": "返回", "creatorRole": "创作者"}, "es": {"display": "Pantalla", "audio": "Audio", "pageTime": "Tiempo de reproducción de página", "help": "Ayuda", "back": "Atrás", "creatorRole": "Creador"}, "ar": {"display": "العرض", "audio": "الصوت", "pageTime": "وقت تشغيل الصفحة", "help": "مساعدة", "back": "رجوع", "creatorRole": "المنشئ"}, "fr": {"display": "Affichage", "audio": "Audio", "pageTime": "Temps de lecture des pages", "help": "Aide", "back": "Retour", "creatorRole": "Créateur"}, "bn": {"display": "ডিসপ্লে", "audio": "অডিও", "pageTime": "পেজ চলার সময়", "help": "সাহায্য", "back": "ফিরে যান", "creatorRole": "নির্মাতা"}, "pt": {"display": "Tela", "audio": "Áudio", "pageTime": "Tempo de reprodução da página", "help": "Ajuda", "back": "Voltar", "creatorRole": "Criador"}, "id": {"display": "Tampilan", "audio": "Audio", "pageTime": "Waktu putar halaman", "help": "Bantuan", "back": "Kembali", "creatorRole": "Pembuat"}, "ru": {"display": "Экран", "audio": "Аудио", "pageTime": "Время воспроизведения страниц", "help": "Справка", "back": "Назад", "creatorRole": "Автор"}};
+const I18N_EXTRA = {"en": {"display": "Display", "audio": "Audio", "pageTime": "Page play time", "help": "Help", "back": "Back", "creatorRole": "Creator", "howInstall": "How to Install?", "howUse": "How to Use (Full Guide)", "reqMobile": "Required Mobile Settings", "btnBattery": "Open Battery settings", "btnBatterySaver": "Open Battery Saver settings", "btnAppInfo": "Open App info", "btnAutostart": "Open Auto start settings", "btnNotif": "Open Notification settings", "debugLog": "Debug Log", "refreshLog": "Refresh", "copyLog": "Copy", "stopper": "STOPPER", "stopperOn": "STOPPER: ON", "indRepeat": "REPEAT (This Song)", "indRepeatOn": "REPEAT: ON", "tStopperOn": "STOPPER ON — playback will stop after this song finishes", "tStopperOff": "STOPPER OFF", "tStopperDone": "STOPPED after STOPPER song: {name}", "tIndRepeatOn": "Individual REPEAT ON — only this song will repeat", "tIndRepeatOff": "Individual REPEAT OFF", "selectBrand": "Select Mobile Brand (11 New Brands)", "brandTip": "Tap your mobile brand to view exact Battery, Background, Auto Start & Permission steps."}, "hi": {"display": "डिस्प्ले", "audio": "ऑडियो", "pageTime": "पेज बजने का समय", "help": "सहायता (Help)", "back": "वापस", "creatorRole": "निर्माता (Creator)", "howInstall": "इंस्टॉल कैसे करें?", "howUse": "कैसे उपयोग करें (पूरी गाइड)", "reqMobile": "ज़रूरी मोबाइल सेटिंग्स", "btnBattery": "Battery सेटिंग खोलें", "btnBatterySaver": "Battery Saver खोलें", "btnAppInfo": "ऐप की जानकारी खोलें", "btnAutostart": "Auto start सेटिंग खोलें", "btnNotif": "Notification सेटिंग खोलें", "debugLog": "डीबग लॉग", "refreshLog": "रीफ़्रेश", "copyLog": "कॉपी", "stopper": "STOPPER", "stopperOn": "STOPPER: ON", "indRepeat": "REPEAT (यह गीत)", "indRepeatOn": "REPEAT: ON", "tStopperOn": "STOPPER ON — यह गीत पूरा होने पर playback बंद होगा", "tStopperOff": "STOPPER OFF", "tStopperDone": "STOPPER गीत पूरा होने के बाद रुका: {name}", "tIndRepeatOn": "Individual REPEAT ON — केवल यही गीत बार-बार बजेगा", "tIndRepeatOff": "Individual REPEAT OFF", "selectBrand": "मोबाइल ब्रांड चुनें (11 नए ब्रांड)", "brandTip": "अपने मोबाइल ब्रांड पर क्लिक करें — उस ब्रांड की Battery, Background, Auto Start और Permissions गाइड खुलेगी।"}, "ne": {"display": "डिस्प्ले", "audio": "अडियो", "pageTime": "पेज बज्ने समय", "help": "सहायता", "back": "पछाडि", "creatorRole": "निर्माता"}, "ur": {"display": "ڈسپلے", "audio": "آڈیو", "pageTime": "صفحے کا چلنے کا وقت", "help": "مدد", "back": "واپس", "creatorRole": "تخلیق کار"}, "zh": {"display": "显示", "audio": "音频", "pageTime": "页面播放时间", "help": "帮助", "back": "返回", "creatorRole": "创作者"}, "es": {"display": "Pantalla", "audio": "Audio", "pageTime": "Tiempo de reproducción de página", "help": "Ayuda", "back": "Atrás", "creatorRole": "Creador"}, "ar": {"display": "العرض", "audio": "الصوت", "pageTime": "وقت تشغيل الصفحة", "help": "مساعدة", "back": "رجوع", "creatorRole": "المنشئ"}, "fr": {"display": "Affichage", "audio": "Audio", "pageTime": "Temps de lecture des pages", "help": "Aide", "back": "Retour", "creatorRole": "Créateur"}, "bn": {"display": "ডিসপ্লে", "audio": "অডিও", "pageTime": "পেজ চলার সময়", "help": "সাহায্য", "back": "ফিরে যান", "creatorRole": "নির্মাতা"}, "pt": {"display": "Tela", "audio": "Áudio", "pageTime": "Tempo de reprodução da página", "help": "Ajuda", "back": "Voltar", "creatorRole": "Criador"}, "id": {"display": "Tampilan", "audio": "Audio", "pageTime": "Waktu putar halaman", "help": "Bantuan", "back": "Kembali", "creatorRole": "Pembuat"}, "ru": {"display": "Экран", "audio": "Аудио", "pageTime": "Время воспроизведения страниц", "help": "Справка", "back": "Назад", "creatorRole": "Автор"}};
 for (const k in I18N_EXTRA) Object.assign(I18N[k], I18N_EXTRA[k]);
 for (const k of Object.keys(I18N)) for (const key in I18N_EXTRA.en) if (!(key in I18N[k])) I18N[k][key] = I18N_EXTRA.en[key];
 for (const k of Object.keys(I18N)) { I18N[k].currentVersion = {"en": "Current Version", "hi": "वर्तमान संस्करण (Current Version)", "ne": "हालको संस्करण", "ur": "موجودہ ورژن", "zh": "当前版本", "es": "Versión actual", "ar": "الإصدار الحالي", "fr": "Version actuelle", "bn": "বর্তমান সংস্করণ", "pt": "Versão atual", "id": "Versi saat ini", "ru": "Текущая версия"}[k] || {"en": "Current Version", "hi": "वर्तमान संस्करण (Current Version)", "ne": "हालको संस्करण", "ur": "موجودہ ورژن", "zh": "当前版本", "es": "Versión actual", "ar": "الإصدار الحالي", "fr": "Version actuelle", "bn": "বর্তমান সংস্করণ", "pt": "Versão atual", "id": "Versi saat ini", "ru": "Текущая версия"}.en; I18N[k].duckHint = {"en": "Song volume while a clip plays (0% = silent, 100% = unchanged)", "hi": "Clip बजते समय गीत का Volume (0% = शांत, 100% = बिना बदलाव)", "ne": "क्लिप बज्दा गीतको भोल्युम (0% = शान्त, 100% = अपरिवर्तित)", "ur": "کلپ چلتے وقت گیت کی آواز (0% = خاموش، 100% = بغیر تبدیلی)", "zh": "播放片段时歌曲的音量（0% = 静音，100% = 不变）", "es": "Volumen de la canción mientras suena un clip (0% = silencio, 100% = sin cambio)", "ar": "مستوى صوت الأغنية أثناء تشغيل المقطع (0% = صامت، 100% = بلا تغيير)", "fr": "Volume du morceau pendant un clip (0 % = muet, 100 % = inchangé)", "bn": "ক্লিপ বাজার সময় গানের ভলিউম (0% = নীরব, 100% = অপরিবর্তিত)", "pt": "Volume da música durante o clipe (0% = mudo, 100% = sem alteração)", "id": "Volume lagu saat klip diputar (0% = senyap, 100% = tidak berubah)", "ru": "Громкость песни во время клипа (0% = тишина, 100% = без изменений)"}[k] || {"en": "Song volume while a clip plays (0% = silent, 100% = unchanged)", "hi": "Clip बजते समय गीत का Volume (0% = शांत, 100% = बिना बदलाव)", "ne": "क्लिप बज्दा गीतको भोल्युम (0% = शान्त, 100% = अपरिवर्तित)", "ur": "کلپ چلتے وقت گیت کی آواز (0% = خاموش، 100% = بغیر تبدیلی)", "zh": "播放片段时歌曲的音量（0% = 静音，100% = 不变）", "es": "Volumen de la canción mientras suena un clip (0% = silencio, 100% = sin cambio)", "ar": "مستوى صوت الأغنية أثناء تشغيل المقطع (0% = صامت، 100% = بلا تغيير)", "fr": "Volume du morceau pendant un clip (0 % = muet, 100 % = inchangé)", "bn": "ক্লিপ বাজার সময় গানের ভলিউম (0% = নীরব, 100% = অপরিবর্তিত)", "pt": "Volume da música durante o clipe (0% = mudo, 100% = sem alteração)", "id": "Volume lagu saat klip diputar (0% = senyap, 100% = tidak berubah)", "ru": "Громкость песни во время клипа (0% = тишина, 100% = без изменений)"}.en; }
@@ -1172,22 +1188,42 @@ async function refreshChains() {
     const played = new Set(shufflePlayedSet);
     let current = root;
     for (let i = 0; i < MAX_CHAIN; i++) {
+      const curFound = findChannel(current.chId);
+      const curCh = curFound?.channel;
+      if (!curCh) break;
+      // Individual REPEAT: केवल यही गीत बार-बार (Native self-loop)
+      if (curCh.indRepeat) {
+        links.set(current.audio.pid, current.audio.pid);
+        publish();
+        break;
+      }
+      // STOPPER: यह गीत पूरा होने पर Native यहीं रुक जाएगा (अगला link नहीं)
+      if (curCh.stopper) {
+        break;
+      }
       // क्रम अगले पेज में पहुँचे, तो वहाँ उस पेज का mode लागू होगा
       const mode = endModeOf(current.chId);
       const q = afterEndList(current.chId).find(c => !played.has(c.id));
-      if (!q) {
-        if (mode === 'repeat') {
-          links.set(current.audio.pid, current.audio.pid);
-          publish();
-        }
-        if (mode !== 'continue') break;
-      }
-      const step = q ? { ch: q } : pickNext(current.chId, played, current.plannedNext);
+      if (!q && mode !== 'continue' && mode !== 'repeat') break;
+      const step = q ? { ch: q } : pickNext(current.chId, played, current.plannedNext, { wrapPage: mode === 'repeat' });
       current.plannedNext = step?.ch.id || null;
       if (!step) break;
       const nextRt = await createOrGetPlayer(step.ch);
       if (token !== chainToken) return;
-      if (!nextRt || !nextRt.audio.isNative || links.has(nextRt.audio.pid)) break;
+      if (!nextRt || !nextRt.audio.isNative) break;
+      // Global Repeat में आख़िरी गीत वापस पहले/शुरुआती गीत से जुड़कर चक्र पूरा करे
+      if (links.has(nextRt.audio.pid)) {
+        if (mode === 'repeat' && step.ch.id !== current.chId) {
+          if (!nextRt.isPlaying) {
+            nextRt.duckFactor = 1;
+            nextRt.fadeMultiplier = 1;
+            updateChannelGain(step.ch, nextRt, true);
+          }
+          links.set(current.audio.pid, nextRt.audio.pid);
+          publish();
+        }
+        break;
+      }
       if (!nextRt.isPlaying) {
         nextRt.duckFactor = 1;
         nextRt.fadeMultiplier = 1;
@@ -1195,6 +1231,7 @@ async function refreshChains() {
       }
       links.set(current.audio.pid, nextRt.audio.pid);
       publish();
+      if (step.ch.id === current.chId) break;
       played.add(step.ch.id);
       current = nextRt;
     }
@@ -1553,45 +1590,297 @@ function getMediaDurationFast(file) {
     };
     a.onloadedmetadata = () => done(a.duration);
     a.onerror = () => done(0);
-    setTimeout(() => done(0), 1200);
+    setTimeout(() => done(0), 5000);
     a.src = url;
   });
 }
 
-async function computeWaveformPeaksBackground(chId, blob) {
+// ==================== WAVEFORM GENERATION (All Durations: 1s to 2h+, Memory-Safe) ====================
+const WF_SAMPLES = 240;
+const WF_MAX_FULL_DECODE_BYTES = 12 * 1024 * 1024; // 12 MB
+const WF_MAX_FULL_DECODE_SEC = 15 * 60; // 15 min
+const waveformInFlight = new Set();
+const waveformMissingBlob = new Set();
+
+function isValidPeaks(peaks) {
+  return Array.isArray(peaks) && peaks.length >= 16 && peaks.some(v => Number.isFinite(v) && v > 0);
+}
+
+function normalizePeaks(rawPeaks) {
+  if (!rawPeaks || !rawPeaks.length) return null;
+  let maxVal = 0;
+  for (let i = 0; i < rawPeaks.length; i++) {
+    const v = Number(rawPeaks[i]) || 0;
+    if (v > maxVal) maxVal = v;
+  }
+  if (maxVal <= 0) {
+    // शांत / बिल्कुल silent ऑडियो के लिए भी साफ़ baseline बार दिखे
+    return rawPeaks.map(() => 0.08);
+  }
+  const scale = maxVal < 0.85 ? (0.92 / maxVal) : (1 / maxVal);
+  return rawPeaks.map(v => {
+    const n = Math.max(0, Math.min(1, (Number(v) || 0) * scale));
+    // हल्का dynamic curve ताकि धीमी आवाज़ वाली फ़ाइलें भी साफ़ दिखाई दें
+    return Number(Math.max(0.06, Math.min(1, Math.pow(n, 0.85))).toFixed(3));
+  });
+}
+
+async function tryWavStreamingPeaks(blob, samples = WF_SAMPLES) {
   try {
-    if (!blob || blob.size > 20 * 1024 * 1024) return;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    const tmpCtx = new AC();
-    const arrBuf = await blob.arrayBuffer();
-    const audioBuf = await tmpCtx.decodeAudioData(arrBuf);
-    const raw = audioBuf.getChannelData(0);
-    const samples = 240;
-    const blockSize = Math.max(1, Math.floor(raw.length / samples));
+    if (blob.size < 44) return null;
+    const headBuf = await blob.slice(0, Math.min(blob.size, 65536)).arrayBuffer();
+    const dv = new DataView(headBuf);
+    const str = (off, len) => {
+      let s = '';
+      for (let i = 0; i < len && off + i < dv.byteLength; i++) s += String.fromCharCode(dv.getUint8(off + i));
+      return s;
+    };
+    if (str(0, 4) !== 'RIFF' || str(8, 4) !== 'WAVE') return null;
+    let offset = 12;
+    let audioFormat = 1, numChannels = 1, bitsPerSample = 16;
+    let dataOffset = -1, dataSize = 0;
+    while (offset + 8 <= dv.byteLength) {
+      const id = str(offset, 4);
+      const size = dv.getUint32(offset + 4, true);
+      if (id === 'fmt ' && offset + 24 <= dv.byteLength) {
+        audioFormat = dv.getUint16(offset + 8, true);
+        numChannels = Math.max(1, dv.getUint16(offset + 10, true));
+        bitsPerSample = dv.getUint16(offset + 22, true);
+      } else if (id === 'data') {
+        dataOffset = offset + 8;
+        dataSize = Math.min(size || (blob.size - dataOffset), blob.size - dataOffset);
+        break;
+      }
+      offset += 8 + size + (size % 2);
+    }
+    if (dataOffset < 0 || dataSize <= 0) return null;
+    const bytesPerSample = Math.max(1, Math.floor(bitsPerSample / 8));
+    const frameSize = bytesPerSample * numChannels;
+    if (frameSize <= 0) return null;
+    const totalFrames = Math.floor(dataSize / frameSize);
+    if (totalFrames <= 0) return null;
+
     const peaks = [];
+    const maxFramesPerWindow = 1024;
     for (let i = 0; i < samples; i++) {
+      const startFrame = Math.floor((i * totalFrames) / samples);
+      const endFrame = Math.max(startFrame + 1, Math.floor(((i + 1) * totalFrames) / samples));
+      const framesToRead = Math.min(maxFramesPerWindow, endFrame - startFrame);
+      const byteStart = dataOffset + startFrame * frameSize;
+      const byteLen = Math.min(framesToRead * frameSize, blob.size - byteStart);
+      if (byteLen < frameSize) { peaks.push(0); continue; }
+      const buf = await blob.slice(byteStart, byteStart + byteLen).arrayBuffer();
+      const v = new DataView(buf);
       let max = 0;
-      const start = i * blockSize;
-      const end = Math.min(raw.length, start + blockSize);
-      for (let j = start; j < end; j += 24) {
-        const val = Math.abs(raw[j] || 0);
-        if (val > max) max = val;
+      const readCount = Math.floor(buf.byteLength / frameSize);
+      const frameStep = Math.max(1, Math.floor(readCount / 256));
+      for (let f = 0; f < readCount; f += frameStep) {
+        const base = f * frameSize;
+        for (let ch = 0; ch < Math.min(2, numChannels); ch++) {
+          const p = base + ch * bytesPerSample;
+          let amp = 0;
+          if (audioFormat === 3 && bytesPerSample === 4 && p + 4 <= v.byteLength) {
+            amp = Math.abs(v.getFloat32(p, true));
+          } else if (bytesPerSample === 1 && p + 1 <= v.byteLength) {
+            amp = Math.abs(v.getUint8(p) - 128) / 128;
+          } else if (bytesPerSample === 2 && p + 2 <= v.byteLength) {
+            amp = Math.abs(v.getInt16(p, true)) / 32768;
+          } else if (bytesPerSample === 3 && p + 3 <= v.byteLength) {
+            let val = v.getUint8(p) | (v.getUint8(p + 1) << 8) | (v.getUint8(p + 2) << 16);
+            if (val & 0x800000) val |= ~0xFFFFFF;
+            amp = Math.abs(val) / 8388608;
+          } else if (bytesPerSample === 4 && p + 4 <= v.byteLength) {
+            amp = Math.abs(v.getInt32(p, true)) / 2147483648;
+          }
+          if (Number.isFinite(amp) && amp > max) max = amp;
+        }
       }
       peaks.push(Math.min(1, max));
     }
-    try { tmpCtx.close(); } catch (e) {}
+    return normalizePeaks(peaks);
+  } catch (e) {
+    return null;
+  }
+}
+
+async function detectAudioBodyOffset(blob) {
+  try {
+    const head = new Uint8Array(await blob.slice(0, Math.min(blob.size, 16)).arrayBuffer());
+    // ID3v2 tag header (MP3) — skip tag size so peaks represent actual audio data
+    if (head.length >= 10 && head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33) {
+      const sz = ((head[6] & 0x7f) << 21) | ((head[7] & 0x7f) << 14) | ((head[8] & 0x7f) << 7) | (head[9] & 0x7f);
+      const off = 10 + sz;
+      if (off > 0 && off < blob.size * 0.5) return off;
+    }
+  } catch (e) {}
+  return 0;
+}
+
+async function computeStreamingEnergyPeaks(blob, samples = WF_SAMPLES) {
+  const startOffset = await detectAudioBodyOffset(blob);
+  const bodySize = Math.max(0, blob.size - startOffset);
+  if (bodySize < 256) return normalizePeaks(new Array(samples).fill(0.2));
+
+  // प्रत्येक window में छोटा slice पढ़ें (अधिकतम ~3.8 MB कुल RAM — 2 घंटे / 1 GB फ़ाइल में भी सुरक्षित!)
+  const sliceLen = Math.max(128, Math.min(16384, Math.floor(bodySize / samples)));
+  const raw = [];
+  for (let i = 0; i < samples; i++) {
+    const pos = startOffset + Math.floor((i * (bodySize - sliceLen)) / Math.max(1, samples - 1));
+    const end = Math.min(blob.size, pos + sliceLen);
+    if (end <= pos) { raw.push(0); continue; }
+    const buf = new Uint8Array(await blob.slice(pos, end).arrayBuffer());
+    // Consecutive byte delta + deviation energy (silence frames are flat/repetitive -> low score)
+    let sumDelta = 0;
+    let nonZero = 0;
+    let prev = buf[0] || 0;
+    const step = Math.max(1, Math.floor(buf.length / 2048));
+    let count = 0;
+    for (let j = step; j < buf.length; j += step) {
+      const cur = buf[j];
+      if (cur !== 0 && cur !== 255) nonZero++;
+      sumDelta += Math.abs(cur - prev);
+      prev = cur;
+      count++;
+    }
+    const meanDelta = count > 0 ? sumDelta / count : 0;
+    const activeRatio = count > 0 ? nonZero / count : 0;
+    raw.push(meanDelta * activeRatio);
+    // लंबे ऑडियो के दौरान UI thread को सांस लेने दें
+    if (i > 0 && i % 40 === 0) await new Promise(r => setTimeout(r, 0));
+  }
+
+  // 3-tap smoothing ताकि बार प्राकृतिक और compact दिखें
+  const smooth = raw.map((_, i) => {
+    const a = raw[Math.max(0, i - 1)];
+    const b = raw[i];
+    const c = raw[Math.min(raw.length - 1, i + 1)];
+    return (a + b * 2 + c) / 4;
+  });
+
+  const sorted = [...smooth].sort((a, b) => a - b);
+  const lo = sorted[Math.floor(sorted.length * 0.05)] || 0;
+  const hi = sorted[Math.floor(sorted.length * 0.95)] || lo;
+  if (hi - lo < 0.5) {
+    // लगभग समान/CBR साइलेंट फ़ाइल
+    const base = hi > 1 ? 0.35 : 0.10;
+    return smooth.map(() => base);
+  }
+  return smooth.map(v => {
+    const t = Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
+    return Number((0.12 + 0.84 * Math.pow(t, 0.9)).toFixed(3));
+  });
+}
+
+async function computeWaveformPeaksBackground(chId, blob) {
+  if (!chId || !blob || !blob.size || waveformInFlight.has(chId)) return;
+  waveformInFlight.add(chId);
+  try {
+    const found0 = findChannel(chId);
+    const knownDur = found0?.channel?.duration || 0;
+    let peaks = null;
+    let decodedDur = 0;
+
+    // Tier 1: छोटी / मध्यम ऑडियो फ़ाइलों के लिए सटीक PCM decode
+    if (blob.size <= WF_MAX_FULL_DECODE_BYTES && (knownDur <= 0 || knownDur <= WF_MAX_FULL_DECODE_SEC)) {
+      let tmpCtx = null;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          tmpCtx = new AC();
+          const arrBuf = await blob.arrayBuffer();
+          const audioBuf = await tmpCtx.decodeAudioData(arrBuf);
+          decodedDur = audioBuf.duration || 0;
+          const ch0 = audioBuf.getChannelData(0);
+          const ch1 = audioBuf.numberOfChannels > 1 ? audioBuf.getChannelData(1) : null;
+          const total = ch0.length;
+          const samples = total < WF_SAMPLES ? Math.max(32, Math.min(WF_SAMPLES, total)) : WF_SAMPLES;
+          const rawPeaks = [];
+          for (let i = 0; i < samples; i++) {
+            const start = Math.floor((i * total) / samples);
+            const end = Math.max(start + 1, Math.floor(((i + 1) * total) / samples));
+            const winLen = end - start;
+            // छोटी फ़ाइलों में एक भी sample न छूटे; बड़ी में अधिकतम 512 नमूने प्रति bar
+            const step = winLen <= 1024 ? 1 : Math.max(1, Math.floor(winLen / 512));
+            let max = 0;
+            for (let j = start; j < end; j += step) {
+              let val = Math.abs(ch0[j] || 0);
+              if (ch1) {
+                const v2 = Math.abs(ch1[j] || 0);
+                if (v2 > val) val = v2;
+              }
+              if (val > max) max = val;
+            }
+            rawPeaks.push(Math.min(1, max));
+          }
+          peaks = normalizePeaks(rawPeaks);
+        }
+      } catch (e) {
+        peaks = null;
+      } finally {
+        if (tmpCtx) { try { tmpCtx.close(); } catch (e) {} }
+      }
+    }
+
+    // Tier 2a: बड़ी WAV फ़ाइलें (1–2+ घंटे, सैकड़ों MB/GB) के लिए streaming PCM peaks
+    if (!peaks) {
+      peaks = await tryWavStreamingPeaks(blob, WF_SAMPLES);
+    }
+
+    // Tier 2b: बड़ी या unsupported compressed फ़ाइलें (MP3, M4A, AAC, OGG, FLAC, Opus...) के लिए streaming energy envelope
+    if (!peaks) {
+      peaks = await computeStreamingEnergyPeaks(blob, WF_SAMPLES);
+    }
 
     const found = findChannel(chId);
-    if (found) {
+    if (found && isValidPeaks(peaks)) {
       found.channel.peaks = peaks;
-      if ((!found.channel.duration || found.channel.duration <= 0) && audioBuf.duration > 0) {
-        found.channel.duration = audioBuf.duration;
+      if ((!found.channel.duration || found.channel.duration <= 0) && decodedDur > 0) {
+        found.channel.duration = decodedDur;
       }
       saveState();
       renderChannels();
       drawWaveform();
     }
-  } catch (e) {}
+  } catch (e) {
+  } finally {
+    waveformInFlight.delete(chId);
+  }
+}
+
+async function ensureWaveformPeaks(chId) {
+  if (!chId || waveformInFlight.has(chId) || waveformMissingBlob.has(chId)) return;
+  const found = findChannel(chId);
+  if (!found || isValidPeaks(found.channel.peaks)) return;
+  try {
+    const blob = await getAudioBlob(found.channel.fileId);
+    if (blob && blob.size > 0) {
+      await computeWaveformPeaksBackground(chId, blob);
+    } else {
+      waveformMissingBlob.add(chId);
+    }
+  } catch (e) {
+    waveformMissingBlob.add(chId);
+  }
+}
+
+let wfBackfillBusy = false;
+async function backfillMissingWaveforms() {
+  if (wfBackfillBusy || document.hidden) return;
+  wfBackfillBusy = true;
+  try {
+    const pg = getActivePage();
+    if (!pg) return;
+    for (const ch of pg.channels) {
+      if (document.hidden) break;
+      if (!isValidPeaks(ch.peaks)) {
+        await ensureWaveformPeaks(ch.id);
+        await new Promise(r => setTimeout(r, 80));
+      }
+    }
+  } catch (e) {
+  } finally {
+    wfBackfillBusy = false;
+  }
 }
 
 // ==================== PLAYBACK ENGINE ====================
@@ -1676,6 +1965,15 @@ async function buildPlayer(ch) {
   };
 
   try { audio.load(); } catch (e) {}
+  audio.addEventListener('loadedmetadata', () => {
+    const f = findChannel(ch.id);
+    if (f && (!f.channel.duration || f.channel.duration <= 0) && isFinite(audio.duration) && audio.duration > 0) {
+      f.channel.duration = audio.duration;
+      saveState();
+      renderChannels();
+      drawWaveform();
+    }
+  });
   audio.addEventListener('ended', () => handleTrackEnded(ch.id));
   audio.addEventListener('playing', () => resetWallClock(rt));
   audio.addEventListener('seeking', () => resetWallClock(rt));
@@ -1905,9 +2203,10 @@ async function playChannel(chId, opts = {}) {
     if (audioCtx && audioCtx.state !== 'running') {
       audioCtx.resume().then(() => syncAllChannelsOutputRouting()).catch(() => {});
     }
-    if (endModeOf(chId) === 'continue') {
-      const upcoming = getNextChannelInSequence(chId, true);
-      if (upcoming && !players.has(upcoming.id)) {
+    const chEndMode = endModeOf(chId);
+    if (!ch.stopper && !ch.indRepeat && (chEndMode === 'continue' || chEndMode === 'repeat')) {
+      const upcoming = getNextChannelInSequence(chId, true, { wrapPage: chEndMode === 'repeat' });
+      if (upcoming && upcoming.id !== chId && !players.has(upcoming.id)) {
         createOrGetPlayer(upcoming).catch(() => {});
       }
     }
@@ -1923,13 +2222,19 @@ async function playChannel(chId, opts = {}) {
 
   const rt = await createOrGetPlayer(ch);
   if (!rt) return;
+  if ((!ch.duration || ch.duration <= 0) && rt.audio && isFinite(rt.audio.duration) && rt.audio.duration > 0) {
+    ch.duration = rt.audio.duration;
+    saveState();
+  }
+  if (!isValidPeaks(ch.peaks)) ensureWaveformPeaks(ch.id);
 
   prepareAndStartPlayerSync(ch, rt, chId, opts);
 
   // Immediately pre-warm next track player while audio session is active (crucial for short/silent tracks!)
-  if (endModeOf(chId) === 'continue') {
-    const upcoming = getNextChannelInSequence(chId, true);
-    if (upcoming && !players.has(upcoming.id)) {
+  const chEndMode2 = endModeOf(chId);
+  if (!ch.stopper && !ch.indRepeat && (chEndMode2 === 'continue' || chEndMode2 === 'repeat')) {
+    const upcoming = getNextChannelInSequence(chId, true, { wrapPage: chEndMode2 === 'repeat' });
+    if (upcoming && upcoming.id !== chId && !players.has(upcoming.id)) {
       createOrGetPlayer(upcoming).catch(() => {});
     }
   }
@@ -2100,11 +2405,14 @@ function removeChannelNow(chId) {
 }
 
 // क्रम में अगला गीत (बिना कुछ बदले)
-function pickNext(currentChId, played, planned = null) {
+// opts.wrapPage = true (Global Repeat Mode): केवल Current Page पर ही Last Song के बाद First Song पर वापस जाए
+function pickNext(currentChId, played, planned = null, opts = {}) {
+  const wrapPage = !!opts.wrapPage;
   const found = findChannel(currentChId);
   if (!found) return null;
   const { page } = found;
   const ok = c => !c.onlyAtTime && !(c.timer && c.timer.armed && c.timer.action === 'start') && c.id !== currentChId;
+  const okWrap = c => !c.onlyAtTime && !(c.timer && c.timer.armed && c.timer.action === 'start');
   const random = list => {
     if (!list.length) return null;
     return list.find(c => c.id === planned) || list[Math.floor(Math.random() * list.length)];
@@ -2113,11 +2421,20 @@ function pickNext(currentChId, played, planned = null) {
   let next = null;
   if (state.shuffle) {
     next = random(page.channels.filter(c => ok(c) && !played.has(c.id)));
+    if (!next && wrapPage) {
+      page.channels.forEach(c => played.delete(c.id));
+      next = random(page.channels.filter(ok)) || page.channels.find(okWrap) || null;
+    }
   } else {
     const idx = page.channels.findIndex(c => c.id === currentChId);
     next = page.channels.slice(idx + 1).find(ok) || null;
+    if (!next && wrapPage) {
+      next = page.channels.slice(0, idx).find(ok) || page.channels.find(okWrap) || null;
+    }
   }
   if (next) return { ch: next, page };
+
+  if (wrapPage) return null;
 
   if (state.pageMode === 'continue') {
     const pIdx = state.pages.findIndex(p => p.id === page.id);
@@ -2141,9 +2458,13 @@ function showPageOf(fromChId, page) {
   renderChannels();
 }
 
-function getNextChannelInSequence(currentChId, peekOnly = false) {
-  const step = pickNext(currentChId, new Set(shufflePlayedSet), players.get(currentChId)?.plannedNext);
+function getNextChannelInSequence(currentChId, peekOnly = false, opts = {}) {
+  const workedSet = new Set(shufflePlayedSet);
+  const step = pickNext(currentChId, workedSet, players.get(currentChId)?.plannedNext, opts);
   if (!step) return null;
+  if (!peekOnly && opts.wrapPage && state.shuffle) {
+    shufflePlayedSet = workedSet;
+  }
   if (!peekOnly) showPageOf(currentChId, step.page);
   return step.ch;
 }
@@ -2153,8 +2474,9 @@ function handleTrackEnded(chId, adoptedChId = null) {
   const rt0 = players.get(chId);
   const auto = !!(f0 && f0.channel.autoRemove);
   const viaStop = !!(rt0 && (rt0.stopping || (rt0.endedHandled && !adoptedChId)));
+  const indRep = !!(f0 && f0.channel.indRepeat);
   handleTrackEndedCore(chId, adoptedChId);
-  if (auto && !viaStop && adoptedChId !== chId) removeChannelNow(chId);
+  if (auto && !viaStop && !indRep && adoptedChId !== chId) removeChannelNow(chId);
 }
 
 function handleTrackEndedCore(chId, adoptedChId = null) {
@@ -2193,6 +2515,47 @@ function handleTrackEndedCore(chId, adoptedChId = null) {
     found.channel.clips.forEach(c => c.played = false);
   }
 
+  // 1) Individual REPEAT: केवल यही गीत बार-बार (अन्य songs नहीं चलेंगे)
+  if (found && found.channel.indRepeat) {
+    if (rt) {
+      prepareAndStartPlayerSync(found.channel, rt, chId, { manual: false });
+      updateMediaSession(found.channel, rt);
+      updateBackgroundKeepAlive();
+      renderChannels();
+      updateLeftControls();
+    } else {
+      playChannel(chId, { manual: false });
+    }
+    return;
+  }
+
+  // 2) Individual STOPPER: यह गीत पूरा बजने के बाद playback पूरी तरह बंद, और STOPPER अपने आप OFF
+  if (found && found.channel.stopper) {
+    found.channel.stopper = false;
+    saveState();
+    if (nativeEngine) { try { nativeEngine.setLinks(''); } catch (e) {} }
+    chainToken++;
+    const othersAfterStop = Array.from(players.values()).filter(p => p.isPlaying && !p.stopping);
+    if (primaryTrackId === chId) {
+      primaryTrackId = othersAfterStop.length ? othersAfterStop[0].chId : null;
+    }
+    if (rt) {
+      try { rt.audio.currentTime = 0; } catch (e) {}
+    }
+    if (!othersAfterStop.length && window.AndroidLockscreen && typeof window.AndroidLockscreen.updateCard === 'function') {
+      lsUpdateCard(found.channel.name, 'Channel Soundboard - Swami Anand Balram', false, 0, Math.round((found.channel.duration || 0) * 1000));
+    }
+    if (!othersAfterStop.length && 'mediaSession' in navigator) {
+      try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
+    }
+    showToast(t('tStopperDone', { name: found.channel.name }));
+    updateBackgroundKeepAlive();
+    renderChannels();
+    updateLeftControls();
+    drawWaveform();
+    return;
+  }
+
   // कतार वाला गीत सबसे पहले
   const queued = takeAfterEnd(chId);
   if (queued) {
@@ -2208,11 +2571,19 @@ function handleTrackEndedCore(chId, adoptedChId = null) {
     return;
   }
 
+  // 3) Global Repeat Mode: Current Page के सभी गीत क्रमशः बार-बार (Last Song -> First Song)
   if (endModeOf(chId) === 'repeat') {
+    const nextRepeatCh = getNextChannelInSequence(chId, false, { wrapPage: true });
+    if (nextRepeatCh && nextRepeatCh.id !== chId) {
+      playChannel(nextRepeatCh.id, { manual: false });
+      return;
+    }
     if (found && rt) {
       prepareAndStartPlayerSync(found.channel, rt, chId, { manual: false });
       updateMediaSession(found.channel, rt);
       updateBackgroundKeepAlive();
+      renderChannels();
+      updateLeftControls();
     } else {
       playChannel(chId, { manual: false });
     }
@@ -2524,10 +2895,11 @@ function checkActiveTracksCompletion(nowMs = Date.now()) {
       }
     }
 
-    if (dur > 0 && (dur - cur) <= 5.0 && (dur - cur) > 0.15 && endModeOf(chId) === 'continue' && !rt._nextPrewarmed) {
+    const curEndMode = endModeOf(chId);
+    if (!ch.stopper && !ch.indRepeat && dur > 0 && (dur - cur) <= 5.0 && (dur - cur) > 0.15 && (curEndMode === 'continue' || curEndMode === 'repeat') && !rt._nextPrewarmed) {
       rt._nextPrewarmed = true;
-      const preNext = getNextChannelInSequence(chId, true);
-      if (preNext && !players.has(preNext.id)) {
+      const preNext = getNextChannelInSequence(chId, true, { wrapPage: curEndMode === 'repeat' });
+      if (preNext && preNext.id !== chId && !players.has(preNext.id)) {
         createOrGetPlayer(preNext).catch(() => {});
       }
     }
@@ -2544,7 +2916,7 @@ function checkActiveTracksCompletion(nowMs = Date.now()) {
       continue;
     }
 
-    if (endModeOf(chId) === 'continue' && !rt.crossfadeTriggered && dur > 0 &&
+    if (!ch.stopper && !ch.indRepeat && curEndMode === 'continue' && !rt.crossfadeTriggered && dur > 0 &&
         (!rt.audio.isNative || state.settings.crossfadeSec > 0)) {
       const cf = Math.min(state.settings.crossfadeSec, dur / 3);
       const triggerBefore = cf > 0 ? cf : 0.3;
@@ -2899,12 +3271,17 @@ function waveTargetId() {
 
 function drawWaveform() {
   const rect = wfCanvas.getBoundingClientRect();
-  if (wfCanvas.width !== rect.width || wfCanvas.height !== rect.height) {
-    wfCanvas.width = rect.width;
-    wfCanvas.height = rect.height;
+  const w = Math.round(rect.width);
+  const h = Math.round(rect.height);
+  if (w <= 0 || h <= 0) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cw = Math.round(w * dpr);
+  const chPx = Math.round(h * dpr);
+  if (wfCanvas.width !== cw || wfCanvas.height !== chPx) {
+    wfCanvas.width = cw;
+    wfCanvas.height = chPx;
   }
-  const w = wfCanvas.width;
-  const h = wfCanvas.height;
+  wfCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   wfCtx.clearRect(0, 0, w, h);
 
   const id = waveTargetId();
@@ -2929,12 +3306,25 @@ function drawWaveform() {
   document.getElementById('wfTitle').textContent = ch.name;
 
   const peaks = ch.peaks;
-  if (peaks && peaks.length > 0) {
-    const barW = w / peaks.length;
-    for (let i = 0; i < peaks.length; i++) {
-      const pct = i / peaks.length;
+  if (isValidPeaks(peaks)) {
+    // हमेशा उपलब्ध width के अंदर compact रूप से fit हो (10 sec हो या 2+ घंटे)
+    const barCount = Math.min(peaks.length, Math.max(48, Math.floor(w / 2)));
+    const barW = w / barCount;
+    for (let i = 0; i < barCount; i++) {
+      let peak = 0;
+      if (barCount === peaks.length) {
+        peak = Number(peaks[i]) || 0;
+      } else {
+        const s = Math.floor((i * peaks.length) / barCount);
+        const e = Math.max(s + 1, Math.floor(((i + 1) * peaks.length) / barCount));
+        for (let k = s; k < e; k++) {
+          const pv = Number(peaks[k]) || 0;
+          if (pv > peak) peak = pv;
+        }
+      }
+      const pct = i / barCount;
       wfCtx.fillStyle = pct <= progress ? '#f5b400' : '#4a5568';
-      const barH = Math.max(3, peaks[i] * (h - 16));
+      const barH = Math.max(3, Math.min(1, peak) * (h - 16));
       wfCtx.fillRect(i * barW, (h - barH) / 2, Math.max(1, barW - 0.6), barH);
     }
   } else {
@@ -2942,6 +3332,7 @@ function drawWaveform() {
     wfCtx.fillRect(0, h / 2 - 4, w, 8);
     wfCtx.fillStyle = '#f5b400';
     wfCtx.fillRect(0, h / 2 - 4, w * progress, 8);
+    ensureWaveformPeaks(ch.id);
   }
   // स्थिति-चिह्न (marker): चुनी हुई/चल रही जगह
   const mx = Math.round(progress * w);
@@ -3395,7 +3786,7 @@ function renderChannels() {
     faderWrap.append(sliderBox, volTxt);
     faderWrap.title = t('selTip');
     // Double-click / double-tap: गीत चुनें और उसका waveform दिखाएँ
-    const selectThis = () => { selectedChId = ch.id; markSelectedStrip(); drawWaveform(); };
+    const selectThis = () => { selectedChId = ch.id; markSelectedStrip(); drawWaveform(); ensureWaveformPeaks(ch.id); };
     faderWrap.addEventListener('dblclick', selectThis);
     let lastTap = 0, lx = 0, ly = 0;
     faderWrap.addEventListener('pointerup', (e) => {
@@ -3427,6 +3818,20 @@ function renderChannels() {
       flags.appendChild(sp);
     }
     if (ch.afterEnd) flags.appendChild(document.createTextNode(' ⏭'));
+    if (ch.indRepeat) {
+      const rp = document.createElement('span');
+      rp.className = 'ch-flag-rep';
+      rp.title = t('indRepeatOn');
+      rp.textContent = '🔂 REP';
+      flags.appendChild(rp);
+    }
+    if (ch.stopper) {
+      const st = document.createElement('span');
+      st.className = 'ch-flag-stop';
+      st.title = t('stopperOn');
+      st.textContent = '🛑 STOP';
+      flags.appendChild(st);
+    }
 
     const dragHandle = document.createElement('div');
     dragHandle.className = 'ch-drag-handle';
@@ -3546,6 +3951,8 @@ async function addSongFiles(files, skipped, fromFolder) {
         autoRemove: false,
         afterEnd: false,
         afterEndSeq: 0,
+        stopper: false,
+        indRepeat: false,
         timer: null
       }
     });
@@ -3583,6 +3990,7 @@ document.getElementById('replaceFileInput').addEventListener('change', async (e)
   found.channel.name = file.name.replace(/\.[^/.]+$/, '');
   found.channel.duration = dur;
   found.channel.peaks = null;
+  waveformMissingBlob.delete(found.channel.id);
 
   saveState();
   renderChannels();
@@ -5265,6 +5673,258 @@ HELP_TEXT.ru = {
       <h4>Будильники и напоминания / Exact Alarm</h4>
       <p>Приложение получает это разрешение автоматически — ничего делать не нужно. Оно используется, чтобы разбудить телефон (даже при выключенном экране или в режиме Doze) в заданное время таймера, поэтому таймер на 30 минут, 1 час или 10 часов сработает вовремя. Пока таймер ожидает, приложение также удерживает процессор активным (с уведомлением), поэтому выполните настройки батареи/фона выше.</p>`
 };
+// ==================== 11 NEW MOBILE BRANDS (Required Mobile Settings) ====================
+const NEW_MOBILE_BRANDS = [
+  {
+    id: 'google', name: 'Google', ui: 'Pixel UI', shortcuts: ['battery', 'appinfo', 'notif', 'batterysaver'],
+    hi: {
+      battery: ['<b>Android 12/13:</b> Settings → Apps → See all apps → Channel Soundboard → Battery → <b>Unrestricted</b> चुनें।', '<b>Android 14/15:</b> Settings → Apps → Channel Soundboard → App battery usage → "Allow background usage" के <b>टेक्स्ट</b> पर टैप करें → <b>Unrestricted</b> चुनें।'],
+      background: ['Settings → Apps → Channel Soundboard → App battery usage → <b>Allow background usage</b> चालू रखें और Battery Saver बंद रखें।'],
+      autostart: 'Google Pixel (Stock Android) में अलग Auto Start सेटिंग नहीं होती। <b>Unrestricted</b> चुनने से ऐप बैकग्राउंड में चलता रहता है।',
+      perms: ['Notifications → <b>Allow notifications</b> चालू करें।', 'Unused apps / <b>"Pause app activity if unused"</b> को OFF करें।', 'Alarms & reminders → Allowed (ऐप को अपने आप मिलता है)।'],
+      recent: 'Recent Apps में ऐप को Lock करने का विकल्प नहीं होता; गीत चलते समय ऐप कार्ड को ऊपर swipe करके बंद न करें।',
+      shortcutNote: 'ऊपर के Direct Shortcut बटन सीधे Android के मानक Battery, App Info, Notifications और Battery Saver पेज खोलते हैं। अगर Android 14/15 पर सीधा Unrestricted न दिखे, तो App Info → App battery usage से manually चुनें।'
+    },
+    en: {
+      battery: ['<b>Android 12/13:</b> Settings → Apps → See all apps → Channel Soundboard → Battery → choose <b>Unrestricted</b>.', '<b>Android 14/15:</b> Settings → Apps → Channel Soundboard → App battery usage → tap the <b>"Allow background usage"</b> label → select <b>Unrestricted</b>.'],
+      background: ['Settings → Apps → Channel Soundboard → App battery usage → keep <b>Allow background usage</b> ON and turn Battery Saver OFF during playback.'],
+      autostart: 'Google Pixel (Stock Android) has no separate Auto Start toggle. Setting battery usage to <b>Unrestricted</b> handles background operation.',
+      perms: ['Notifications → turn <b>Allow notifications</b> ON.', 'Turn OFF <b>"Pause app activity if unused"</b>.', 'Alarms & reminders → Allowed (granted automatically).'],
+      recent: 'Pixel has no Lock-in-Recents button; avoid swiping the app away while audio is playing.',
+      shortcutNote: 'The Direct Shortcut buttons open standard Android Battery, App Info, Notifications, and Battery Saver screens. On Android 14/15, open App Info → App battery usage to pick Unrestricted manually.'
+    }
+  },
+  {
+    id: 'motorola', name: 'Motorola', ui: 'My UX / Hello UI', shortcuts: ['battery', 'appinfo', 'notif', 'batterysaver'],
+    hi: {
+      battery: ['<b>Android 12/13:</b> Settings → Apps → Channel Soundboard → Battery → <b>Unrestricted</b> चुनें।', '<b>Android 14/15:</b> Settings → Apps → Channel Soundboard → App battery usage → "Allow background usage" टेक्स्ट पर टैप करें → <b>Unrestricted</b> चुनें।'],
+      background: ['Settings → Battery → <b>Battery Saver</b> OFF करें और जहाँ <b>Adaptive Battery / Background usage</b> दिखे, वहाँ इस ऐप को प्रतिबंध से बाहर रखें।'],
+      autostart: 'सामान्य Motorola My UX / Hello UI में अलग Auto Start मेनू नहीं होता। (कुछ पुराने या अन्य क्षेत्रीय मॉडल में App management → Auto-launch दिख सकता है — वहाँ ON करें।)',
+      perms: ['Notifications → <b>Allow notifications</b> (Lock screen सहित) ON करें।', '<b>Manage app if unused / Pause app activity</b> OFF करें।'],
+      recent: 'Recent Apps से Channel Soundboard को swipe करके बंद न करें ताकि Background playback न रुके।',
+      shortcutNote: 'मानक Battery, App Info, Notifications और Battery Saver शॉर्टकट उपलब्ध हैं। Android version के अनुसार नाम "Battery" या "App battery usage" हो सकता है।'
+    },
+    en: {
+      battery: ['<b>Android 12/13:</b> Settings → Apps → Channel Soundboard → Battery → select <b>Unrestricted</b>.', '<b>Android 14/15:</b> Settings → Apps → Channel Soundboard → App battery usage → tap the "Allow background usage" label → select <b>Unrestricted</b>.'],
+      background: ['Settings → Battery → turn <b>Battery Saver</b> OFF. If <b>Adaptive Battery / Background usage</b> appears, keep this app unrestricted.'],
+      autostart: 'Standard Motorola My UX / Hello UI has no separate Auto Start menu. (If an Auto-launch option exists on your model under App management, enable it.)',
+      perms: ['Notifications → enable <b>Allow notifications</b> (including Lock screen).', 'Turn OFF <b>Manage app if unused / Pause app activity</b>.'],
+      recent: 'Avoid swiping Channel Soundboard out of Recent Apps during playback.',
+      shortcutNote: 'Standard Battery, App Info, Notifications, and Battery Saver shortcuts are provided. Menu wording may vary between "Battery" and "App battery usage" across Android versions.'
+    }
+  },
+  {
+    id: 'honor', name: 'Honor', ui: 'MagicOS / Magic UI', shortcuts: ['battery', 'appinfo', 'notif', 'batterysaver'],
+    hi: {
+      battery: ['Settings → Apps → Apps → Channel Soundboard → Power usage details → <b>App launch</b> खोलें।', '<b>"Manage automatically"</b> को OFF करें और तीनों विकल्प manually ON करें: <b>Auto-launch</b>, <b>Secondary launch</b>, और <b>Run in background</b>।', 'साथ ही Settings → Apps → Special access → Battery optimization → All apps → Channel Soundboard → <b>Don\'t allow</b> चुनें (Android version के अनुसार पथ बदल सकता है)।'],
+      background: ['Settings → Battery → More battery settings → <b>Stay connected when device sleeps</b> (जहाँ उपलब्ध हो) ON करें और Power Saving mode OFF रखें।'],
+      autostart: 'Honor में Auto Start <b>App launch → Manage manually → Auto-launch ON</b> से नियंत्रित होता है।',
+      perms: ['Notifications → <b>Allow notifications</b> (Lock screen व Banner) चालू करें।', 'Pause app activity if unused → OFF करें।'],
+      recent: 'Recent Apps खोलें → Channel Soundboard के कार्ड को <b>नीचे खींचें (pull down)</b> → ताले (Lock) का आइकन दिखने लगेगा।',
+      shortcutNote: 'MagicOS का App launch / Manage manually पेज अलग-अलग version में बदलता है, इसलिए इसका कोई सार्वभौमिक Direct Shortcut नहीं दिया गया है। ऊपर के बटन App Info / Battery खोलते हैं; वहाँ से App launch manually सेट करें।'
+    },
+    en: {
+      battery: ['Settings → Apps → Apps → Channel Soundboard → Power usage details → open <b>App launch</b>.', 'Turn <b>"Manage automatically"</b> OFF, then manually turn ON: <b>Auto-launch</b>, <b>Secondary launch</b>, and <b>Run in background</b>.', 'Also check Settings → Apps → Special access → Battery optimization → All apps → Channel Soundboard → <b>Don\'t allow</b> (path varies by MagicOS version).'],
+      background: ['Settings → Battery → More battery settings → enable <b>Stay connected when device sleeps</b> (if available) and keep Power Saving mode OFF.'],
+      autostart: 'On Honor, Auto Start is inside <b>App launch → Manage manually → Auto-launch ON</b>.',
+      perms: ['Notifications → enable <b>Allow notifications</b> (Lock screen & Banner).', 'Turn OFF <b>Pause app activity if unused</b>.'],
+      recent: 'Open Recent Apps → <b>pull the Channel Soundboard card down</b> until a Lock icon appears.',
+      shortcutNote: 'No universal OEM shortcut exists for MagicOS App launch across versions. Use the standard App Info / Battery shortcuts above and navigate to App launch manually.'
+    }
+  },
+  {
+    id: 'nothing', name: 'Nothing', ui: 'Nothing OS', shortcuts: ['battery', 'appinfo', 'notif', 'batterysaver'],
+    hi: {
+      battery: ['<b>Nothing OS (Android 13/14/15):</b> Settings → Apps → All apps → Channel Soundboard → App battery usage (या Battery) खोलें।', 'Android 14/15 में <b>"Allow background usage"</b> टेक्स्ट पर टैप करें → <b>Unrestricted</b> चुनें।'],
+      background: ['Settings → Battery → <b>Battery Saver</b> OFF करें। अगर Sleep Standby Optimization / Adaptive Battery हो, तो Channel Soundboard को प्रतिबंध से बाहर रखें।'],
+      autostart: 'Nothing OS लगभग Stock Android जैसा है — इसमें अलग Auto Start स्विच नहीं होता। <b>Unrestricted</b> सेटिंग पर्याप्त होती है।',
+      perms: ['Notifications → <b>Allow notifications</b> ON करें।', '<b>Pause app activity if unused</b> OFF करें।'],
+      recent: 'नए Nothing OS संस्करणों में Recent Apps → ऐप आइकन/मेनू → <b>Lock / Keep open</b> चुनें।',
+      shortcutNote: 'ऊपर के Direct Shortcut बटन सीधे Battery, App Info, Notifications और Battery Saver खोलते हैं।'
+    },
+    en: {
+      battery: ['<b>Nothing OS (Android 13/14/15):</b> Settings → Apps → All apps → Channel Soundboard → App battery usage (or Battery).', 'On Android 14/15, tap the <b>"Allow background usage"</b> label → choose <b>Unrestricted</b>.'],
+      background: ['Settings → Battery → turn <b>Battery Saver</b> OFF. If Sleep Standby Optimization or Adaptive Battery is present, keep Channel Soundboard unrestricted.'],
+      autostart: 'Nothing OS is near-stock Android and has no separate Auto Start toggle. <b>Unrestricted</b> covers background execution.',
+      perms: ['Notifications → enable <b>Allow notifications</b>.', 'Turn OFF <b>Pause app activity if unused</b>.'],
+      recent: 'On newer Nothing OS versions, open Recent Apps → app icon/menu → <b>Lock / Keep open</b>.',
+      shortcutNote: 'The Direct Shortcut buttons above open standard Android Battery, App Info, Notifications, and Battery Saver screens.'
+    }
+  },
+  {
+    id: 'infinix', name: 'Infinix', ui: 'XOS', shortcuts: ['battery', 'appinfo', 'notif', 'batterysaver'],
+    hi: {
+      battery: ['Settings → <b>Power Marathon</b> (या Battery) → Battery settings / App battery optimization → Channel Soundboard → <b>Don\'t optimize / Unrestricted</b> चुनें।', 'Power Boost / Advanced Settings में इस ऐप को aggressive cleanup से बाहर रखें।'],
+      background: ['Settings → App management → App list → Channel Soundboard → Battery → <b>Allow background activity / Unrestricted</b> चालू करें।'],
+      autostart: '<b>Phone Master</b> ऐप खोलें → Toolbox → <b>Auto-start management</b> → Channel Soundboard को <b>ON</b> करें। (कुछ XOS संस्करणों में: Settings → App management → Special app access → Auto-start।)',
+      perms: ['Notifications → <b>Allow notifications</b> (Lock screen व Banner सहित) ON करें।', 'Pause app activity if unused → OFF करें।'],
+      recent: 'Recent Apps खोलें → Channel Soundboard कार्ड पर <b>Lock (ताला)</b> आइकन दबाएँ या कार्ड को नीचे खींचें।',
+      shortcutNote: 'XOS के Phone Master / Auto-start का आंतरिक रास्ता अलग-अलग मॉडल पर बदलता है, इसलिए उसके लिए कोई fabricated shortcut नहीं जोड़ा गया है। Standard बटन Battery / App Info खोलते हैं; Auto-start को Phone Master से manually ON करें।'
+    },
+    en: {
+      battery: ['Settings → <b>Power Marathon</b> (or Battery) → Battery settings / App battery optimization → Channel Soundboard → choose <b>Don\'t optimize / Unrestricted</b>.', 'Inside Power Boost / Advanced Settings, exclude this app from background cleanup.'],
+      background: ['Settings → App management → App list → Channel Soundboard → Battery → enable <b>Allow background activity / Unrestricted</b>.'],
+      autostart: 'Open <b>Phone Master</b> → Toolbox → <b>Auto-start management</b> → switch Channel Soundboard <b>ON</b>. (On some XOS versions: Settings → App management → Special app access → Auto-start.)',
+      perms: ['Notifications → enable <b>Allow notifications</b> (Lock screen & Banner).', 'Turn OFF <b>Pause app activity if unused</b>.'],
+      recent: 'Open Recent Apps → tap the <b>Lock</b> icon or pull down the Channel Soundboard card.',
+      shortcutNote: 'XOS Phone Master / Auto-start paths vary by model, so no unverified OEM intent is used. Use the standard shortcuts above and turn Auto-start ON manually in Phone Master.'
+    }
+  },
+  {
+    id: 'tecno', name: 'Tecno', ui: 'HiOS', shortcuts: ['battery', 'appinfo', 'notif', 'batterysaver'],
+    hi: {
+      battery: ['Settings → <b>Battery Lab</b> (या Battery) → Battery Optimization / Power saving settings → Channel Soundboard → <b>Don\'t optimize / Unrestricted</b> चुनें।'],
+      background: ['Settings → Battery Lab → Advanced settings → App power management → <b>Allow background running</b> ON करें। साथ ही App info → Battery → Unrestricted चुनें।'],
+      autostart: '<b>Phone Master</b> ऐप → Toolbox → <b>Auto-start management</b> → Channel Soundboard को <b>ON</b> करें। (कुछ HiOS संस्करणों में: Settings → App management → Auto-start।)',
+      perms: ['Notifications → <b>Allow notifications</b> (Lock screen व Floating) चालू करें।', 'Pause app activity if unused → OFF करें।'],
+      recent: 'Recent Apps खोलें → कार्ड को नीचे खींचें या <b>Lock</b> आइकन दबाकर Channel Soundboard को पिन करें।',
+      shortcutNote: 'HiOS Battery Lab और Phone Master के लिए कोई सार्वभौमिक Android Intent नहीं है, इसलिए इन्हें ऊपर दिए गए चरणों से manually खोलें। Standard Battery / App Info / Notification शॉर्टकट ऊपर उपलब्ध हैं।'
+    },
+    en: {
+      battery: ['Settings → <b>Battery Lab</b> (or Battery) → Battery Optimization / Power saving settings → Channel Soundboard → choose <b>Don\'t optimize / Unrestricted</b>.'],
+      background: ['Settings → Battery Lab → Advanced settings → App power management → allow background running. Also set App info → Battery → Unrestricted.'],
+      autostart: 'Open <b>Phone Master</b> → Toolbox → <b>Auto-start management</b> → toggle Channel Soundboard <b>ON</b>. (On some HiOS versions: Settings → App management → Auto-start.)',
+      perms: ['Notifications → enable <b>Allow notifications</b> (Lock screen & Floating).', 'Turn OFF <b>Pause app activity if unused</b>.'],
+      recent: 'Open Recent Apps → pull the card down or tap the <b>Lock</b> icon on Channel Soundboard.',
+      shortcutNote: 'No universal Android intent exists for HiOS Battery Lab / Phone Master, so please navigate to them manually. Standard Battery / App Info / Notification shortcuts work above.'
+    }
+  },
+  {
+    id: 'itel', name: 'Itel', ui: 'Itel OS', shortcuts: ['battery', 'appinfo', 'notif', 'batterysaver'],
+    hi: {
+      battery: ['Settings → Battery (या Power Master / Battery Lab) → Battery optimization → All apps → Channel Soundboard → <b>Don\'t optimize / Unrestricted</b> चुनें।'],
+      background: ['Settings → Apps & notifications → Channel Soundboard → Battery → <b>Allow background activity / Unrestricted</b> (Android 14/15 में "Allow background usage" → Unrestricted) चालू करें।'],
+      autostart: 'जहाँ उपलब्ध हो: Phone Master / Smart Panel या Settings → App management → <b>Auto-start management</b> → Channel Soundboard <b>ON</b> करें। (Itel Android Go मॉडल में सामान्यतः Auto-start विकल्प नहीं होता।)',
+      perms: ['Notifications → <b>Allow notifications</b> ON करें।', 'Pause app activity if unused → OFF करें।'],
+      recent: 'यदि आपके Itel OS में <b>Lock</b> आइकन उपलब्ध हो तो Recent Apps में ऐप कार्ड को Lock करें; वरना गीत चलते समय Clear All न दबाएँ।',
+      shortcutNote: 'Itel OS और Android Go मॉडल में मेन्यू नाम बदल सकते हैं। ऊपर के Direct Shortcut बटन सीधे मानक Android Settings पेज खोलते हैं।'
+    },
+    en: {
+      battery: ['Settings → Battery (or Power Master / Battery Lab) → Battery optimization → All apps → Channel Soundboard → choose <b>Don\'t optimize / Unrestricted</b>.'],
+      background: ['Settings → Apps & notifications → Channel Soundboard → Battery → enable <b>Allow background activity / Unrestricted</b> (Android 14/15: App battery usage → Allow background usage → Unrestricted).'],
+      autostart: 'If available: Phone Master / Smart Panel or Settings → App management → <b>Auto-start management</b> → switch Channel Soundboard <b>ON</b>. (Itel Android Go phones usually do not include Auto-start.)',
+      perms: ['Notifications → enable <b>Allow notifications</b>.', 'Turn OFF <b>Pause app activity if unused</b>.'],
+      recent: 'If your Itel OS version shows a <b>Lock</b> icon in Recent Apps, lock Channel Soundboard; otherwise avoid tapping Clear All during playback.',
+      shortcutNote: 'Menu labels vary between Itel OS and Android Go models. The Direct Shortcut buttons above open standard Android settings screens.'
+    }
+  },
+  {
+    id: 'lava', name: 'Lava', ui: 'Clean Android', shortcuts: ['battery', 'appinfo', 'notif', 'batterysaver'],
+    hi: {
+      battery: ['Settings → Apps → See all apps → Channel Soundboard → App battery usage (या Battery) → <b>Unrestricted</b> चुनें।', 'Android 14/15 पर <b>"Allow background usage"</b> टेक्स्ट पर टैप करके <b>Unrestricted</b> चुनें।'],
+      background: ['Settings → Battery → <b>Battery Saver</b> OFF करें।', 'कुछ MediaTek आधारित Lava मॉडल में Settings में <b>DuraSpeed</b> विकल्प होता है — यदि दिखे तो DuraSpeed को <b>OFF</b> करें या Channel Soundboard को allow list में जोड़ें।'],
+      autostart: 'Lava के Clean Android में अलग Auto Start मेनू नहीं होता। <b>Unrestricted</b> + DuraSpeed से बाहर रखने पर ऐप विश्वसनीय रूप से चलता है।',
+      perms: ['Notifications → <b>Allow notifications</b> ON करें।', 'Pause app activity if unused → OFF करें।'],
+      recent: 'गीत चलते समय Recent Apps से Channel Soundboard को swipe करके बंद न करें।',
+      shortcutNote: 'ऊपर के बटन मानक Android Battery, App Info, Notifications और Battery Saver पेज सीधे खोलते हैं। यदि DuraSpeed दिखे तो Settings सर्च बार में "DuraSpeed" लिखकर manually खोलें।'
+    },
+    en: {
+      battery: ['Settings → Apps → See all apps → Channel Soundboard → App battery usage (or Battery) → choose <b>Unrestricted</b>.', 'On Android 14/15, tap the <b>"Allow background usage"</b> label to select <b>Unrestricted</b>.'],
+      background: ['Settings → Battery → turn <b>Battery Saver</b> OFF.', 'Some MediaTek Lava models include <b>DuraSpeed</b> — if present, turn DuraSpeed <b>OFF</b> or whitelist Channel Soundboard.'],
+      autostart: 'Clean Android on Lava has no separate Auto Start menu. <b>Unrestricted</b> (plus excluding from DuraSpeed if present) keeps playback reliable.',
+      perms: ['Notifications → enable <b>Allow notifications</b>.', 'Turn OFF <b>Pause app activity if unused</b>.'],
+      recent: 'Do not swipe Channel Soundboard away from Recent Apps while playing.',
+      shortcutNote: 'The buttons above open standard Android Battery, App Info, Notifications, and Battery Saver pages. If DuraSpeed exists on your phone, search "DuraSpeed" in Settings manually.'
+    }
+  },
+  {
+    id: 'asus', name: 'Asus', ui: 'ZenUI / ROG UI', shortcuts: ['battery', 'appinfo', 'notif', 'batterysaver'],
+    hi: {
+      battery: ['Settings → Apps & notifications → See all apps → Channel Soundboard → Battery → <b>Unrestricted</b> चुनें (Android 14/15 में App battery usage → Allow background usage → Unrestricted)।'],
+      background: ['Settings → Battery → <b>PowerMaster</b> खोलें → Battery mode को <b>Balanced / Dynamic</b> रखें (Ultra Durable नहीं)।', 'PowerMaster में "Clean up in suspend" विकल्प बंद रखें ताकि स्क्रीन लॉक पर गीत न रुके।'],
+      autostart: 'Settings → Advanced / Mobile Manager / <b>PowerMaster → Auto-start Manager</b> → Channel Soundboard को <b>ON</b> करें।',
+      perms: ['Notifications → <b>Allow notifications</b> ON करें।', 'Pause app activity if unused → OFF करें।'],
+      recent: 'Recent Apps खोलें → Channel Soundboard के कार्ड पर <b>Lock (ताला)</b> आइकन दबाएँ।',
+      shortcutNote: 'PowerMaster / Auto-start Manager का रास्ता ZenUI/ROG UI संस्करणों में बदलता है, इसलिए इसे manually खोलें। ऊपर के शॉर्टकट मानक Battery / App Info / Notifications खोलते हैं।'
+    },
+    en: {
+      battery: ['Settings → Apps & notifications → See all apps → Channel Soundboard → Battery → select <b>Unrestricted</b> (Android 14/15: App battery usage → Allow background usage → Unrestricted).'],
+      background: ['Settings → Battery → open <b>PowerMaster</b> → use <b>Balanced / Dynamic</b> mode (not Ultra Durable).', 'Disable "Clean up in suspend" inside PowerMaster so lockscreen playback stays alive.'],
+      autostart: 'Settings → Advanced / Mobile Manager / <b>PowerMaster → Auto-start Manager</b> → turn Channel Soundboard <b>ON</b>.',
+      perms: ['Notifications → enable <b>Allow notifications</b>.', 'Turn OFF <b>Pause app activity if unused</b>.'],
+      recent: 'Open Recent Apps → tap the <b>Lock</b> icon on the Channel Soundboard card.',
+      shortcutNote: 'PowerMaster / Auto-start Manager paths vary across ZenUI/ROG UI versions, so open them manually. The shortcuts above open standard Battery / App Info / Notifications screens.'
+    }
+  },
+  {
+    id: 'sony', name: 'Sony', ui: 'Xperia UI', shortcuts: ['battery', 'appinfo', 'notif', 'batterysaver'],
+    hi: {
+      battery: ['Settings → Apps → Channel Soundboard → App battery usage (या Battery) → <b>Unrestricted</b> चुनें (Android 14/15 में "Allow background usage" टेक्स्ट पर टैप करके Unrestricted चुनें)।'],
+      background: ['Settings → Battery → <b>STAMINA mode</b> को OFF रखें (क्योंकि STAMINA mode बैकग्राउंड ऑडियो और Timer को सीमित कर सकता है)।'],
+      autostart: 'Sony Xperia UI में अलग Auto Start सेटिंग नहीं होती। <b>Unrestricted</b> और STAMINA mode OFF रखना पर्याप्त है।',
+      perms: ['Notifications → <b>Allow notifications</b> ON करें।', 'Pause app activity if unused → OFF करें।'],
+      recent: 'प्लेबैक के दौरान Recent Apps से Channel Soundboard को बंद / Force stop न करें।',
+      shortcutNote: 'ऊपर के शॉर्टकट सीधे मानक Android Battery, App Info, Notifications और Battery Saver पेज खोलते हैं। STAMINA mode Settings → Battery में मिलेगा।'
+    },
+    en: {
+      battery: ['Settings → Apps → Channel Soundboard → App battery usage (or Battery) → select <b>Unrestricted</b> (Android 14/15: tap the "Allow background usage" label → Unrestricted).'],
+      background: ['Settings → Battery → keep <b>STAMINA mode</b> OFF during playback (STAMINA mode can restrict background audio and timers).'],
+      autostart: 'Sony Xperia UI has no separate Auto Start toggle. Keeping the app <b>Unrestricted</b> with STAMINA mode OFF is sufficient.',
+      perms: ['Notifications → enable <b>Allow notifications</b>.', 'Turn OFF <b>Pause app activity if unused</b>.'],
+      recent: 'Avoid closing or force-stopping Channel Soundboard while audio is playing.',
+      shortcutNote: 'The shortcuts above open standard Android Battery, App Info, Notifications, and Battery Saver screens. Find STAMINA mode manually under Settings → Battery.'
+    }
+  },
+  {
+    id: 'zte', name: 'ZTE', ui: 'MyOS / Stock', shortcuts: ['battery', 'appinfo', 'notif', 'batterysaver'],
+    hi: {
+      battery: ['Settings → Battery → Battery optimization / Power saving → Channel Soundboard → <b>Don\'t optimize / Unrestricted</b> चुनें।'],
+      background: ['Settings → Apps → Channel Soundboard → Battery → <b>Allow background activity / Unrestricted</b>।', 'MyOS मॉडल में: Settings → Battery → App power management / Background app control → Allow background running चालू करें और <b>"Auto-close after screen lock"</b> OFF करें।'],
+      autostart: 'ZTE MyOS / nubia में: Settings → Apps → <b>App auto-start / Auto-start management</b> (या Power Manager → Auto-start) → Channel Soundboard <b>ON</b> करें। (Stock ZTE मॉडल में अलग Auto-start मेनू नहीं होता।)',
+      perms: ['Notifications → <b>Allow notifications</b> (Lock screen व Banner) चालू करें।', 'Pause app activity if unused → OFF करें।'],
+      recent: 'Recent Apps खोलें → कार्ड को नीचे खींचें या <b>Lock</b> आइकन दबाकर Channel Soundboard को लॉक करें।',
+      shortcutNote: 'MyOS Power Manager और Auto-start स्क्रीन मॉडल के अनुसार बदलती हैं, इसलिए उनके लिए कोई fabricated intent नहीं दिया गया है। मानक शॉर्टकट ऊपर उपलब्ध हैं; Power Manager manually खोलें।'
+    },
+    en: {
+      battery: ['Settings → Battery → Battery optimization / Power saving → Channel Soundboard → select <b>Don\'t optimize / Unrestricted</b>.'],
+      background: ['Settings → Apps → Channel Soundboard → Battery → <b>Allow background activity / Unrestricted</b>.', 'On MyOS: Settings → Battery → App power management / Background app control → Allow background running and turn OFF <b>"Auto-close after screen lock"</b>.'],
+      autostart: 'On ZTE MyOS / nubia: Settings → Apps → <b>App auto-start / Auto-start management</b> (or Power Manager → Auto-start) → toggle Channel Soundboard <b>ON</b>. (Stock ZTE models have no separate Auto-start list.)',
+      perms: ['Notifications → enable <b>Allow notifications</b> (Lock screen & Banner).', 'Turn OFF <b>Pause app activity if unused</b>.'],
+      recent: 'Open Recent Apps → pull the card down or tap the <b>Lock</b> icon on Channel Soundboard.',
+      shortcutNote: 'MyOS Power Manager / Auto-start paths vary by model, so no unverified intent is used. Use the standard shortcuts above and open Power Manager manually.'
+    }
+  }
+];
+
+function brandCardHtml(brandId) {
+  const b = NEW_MOBILE_BRANDS.find(x => x.id === brandId);
+  if (!b) return '';
+  const lang = curLang() === 'hi' ? 'hi' : 'en';
+  const info = b[lang] || b.en;
+  const hi = lang === 'hi';
+  const hasNativeOpen = !!(window.AndroidLockscreen && typeof window.AndroidLockscreen.openSettings === 'function');
+  const btnMap = { battery: 'btnBattery', appinfo: 'btnAppInfo', notif: 'btnNotif', batterysaver: 'btnBatterySaver' };
+  const scBtns = hasNativeOpen
+    ? `<div class="brand-shortcuts">${b.shortcuts.map(k => `<button class="help-open" data-open="${k}">${escHtml(t(btnMap[k]))}</button>`).join('')}</div>`
+    : `<div class="brand-note">${hi ? 'ब्राउज़र मोड में Direct Settings Shortcut काम नहीं करता — Android APK में ये बटन सीधे Settings खोलेंगे। अभी नीचे दिए गए Manual Steps फॉलो करें।' : 'Direct Settings Shortcuts work inside the Android APK. In browser mode, follow the manual steps below.'}</div>`;
+  return `<div class="brand-card">
+    <h4>📱 ${escHtml(b.name)} (${escHtml(b.ui)})</h4>
+    <div class="help-sub">${hi ? '1. Battery Optimization' : '1. Battery Optimization'}</div>
+    <ul>${info.battery.map(x => `<li>${x}</li>`).join('')}</ul>
+    <div class="help-sub">${hi ? '2. Background Activity' : '2. Background Activity'}</div>
+    <ul>${info.background.map(x => `<li>${x}</li>`).join('')}</ul>
+    <div class="help-sub">${hi ? '3. Auto Start / Startup Manager' : '3. Auto Start / Startup Manager'}</div>
+    <p>${info.autostart}</p>
+    <div class="help-sub">${hi ? '4. आवश्यक Permissions' : '4. Required Permissions'}</div>
+    <ul>${info.perms.map(x => `<li>${x}</li>`).join('')}</ul>
+    <div class="help-sub">${hi ? '5. Recent Apps (Lock / Keep Open)' : '5. Recent Apps (Lock / Keep Open)'}</div>
+    <p>${info.recent}</p>
+    ${scBtns}
+    <div class="brand-note">ℹ️ ${info.shortcutNote}</div>
+  </div>`;
+}
+
+function brandSelectorSectionHtml() {
+  return `<div class="help-item">
+    <h4>📱 ${escHtml(t('selectBrand'))}</h4>
+    <p>${escHtml(t('brandTip'))}</p>
+    <div class="brand-grid">
+      ${NEW_MOBILE_BRANDS.map(b => `<button type="button" class="brand-btn" data-brand="${b.id}">${escHtml(b.name)}</button>`).join('')}
+    </div>
+    <div id="brandGuideSlot"></div>
+  </div>`;
+}
+
 function mobItem(n, title, purpose, steps, brands, openKind) {
   const btnKey = { battery: 'btnBattery', appinfo: 'btnAppInfo', autostart: 'btnAutostart', notif: 'btnNotif' }[openKind];
   const btn = (openKind && window.AndroidLockscreen && typeof window.AndroidLockscreen.openSettings === 'function')
@@ -5273,10 +5933,170 @@ function mobItem(n, title, purpose, steps, brands, openKind) {
     <p>${purpose}</p><ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol>
     <ul>${brands.map(x => `<li>${x}</li>`).join('')}</ul>${btn}</div>`;
 }
+function helpNewFeaturesGuideHtml(lang) {
+  const hi = lang === 'hi';
+  const brandGuideItems = NEW_MOBILE_BRANDS.map((b, i) => {
+    const info = b[hi ? 'hi' : 'en'] || b.en;
+    if (hi) {
+      return `<div class="help-item">
+        <h4>${i + 1}. ${escHtml(b.name)} (${escHtml(b.ui)})</h4>
+        <ol>
+          <li><b>Brand Selection:</b> ⚙ Settings → Help → <b>Required Mobile Settings</b> → <b>${escHtml(b.name)}</b> बटन दबाएँ।</li>
+          <li><b>Battery Optimization:</b> ${info.battery.join(' ')}</li>
+          <li><b>Background Activity:</b> ${info.background.join(' ')}</li>
+          <li><b>Auto Start:</b> ${info.autostart}</li>
+          <li><b>Required Permissions:</b> ${info.perms.join(' ')}</li>
+          <li><b>Direct Settings Shortcut / Manual Navigation:</b> ${info.shortcutNote}</li>
+        </ol>
+      </div>`;
+    }
+    return `<div class="help-item">
+      <h4>${i + 1}. ${escHtml(b.name)} (${escHtml(b.ui)})</h4>
+      <ol>
+        <li><b>Brand Selection:</b> ⚙ Settings → Help → <b>Required Mobile Settings</b> → tap the <b>${escHtml(b.name)}</b> button.</li>
+        <li><b>Battery Optimization:</b> ${info.battery.join(' ')}</li>
+        <li><b>Background Activity:</b> ${info.background.join(' ')}</li>
+        <li><b>Auto Start:</b> ${info.autostart}</li>
+        <li><b>Required Permissions:</b> ${info.perms.join(' ')}</li>
+        <li><b>Direct Settings Shortcut / Manual Navigation:</b> ${info.shortcutNote}</li>
+      </ol>
+    </div>`;
+  }).join('');
+
+  if (hi) {
+    return `
+      <h4>12. Global Repeat Mode (अपडेटेड End बटन)</h4>
+      <p><b>Global Repeat Mode क्या है?</b> बाएँ पैनल के मौजूदा <b>End बटन</b> पर तीन मोड होते हैं: <b>⏹ Stop</b>, <b>🔁 Repeat (Global Repeat Mode)</b>, और <b>⏭ Continue</b>। अब जब <b>🔁 Repeat</b> ON होता है, तो केवल <b>Current Page</b> पर उपलब्ध सभी songs एक-एक करके क्रमशः लगातार बजते हैं।</p>
+      <ul>
+        <li><b>ON / OFF कैसे करें:</b> बाएँ पैनल में <b>End बटन</b> को तब तक दबाएँ जब तक उस पर <b>🔁 Repeat</b> न दिखने लगे। बंद करने के लिए दोबारा दबाकर Stop या Continue चुनें।</li>
+        <li><b>उदाहरण (10 songs):</b> यदि Current Page पर 10 गीत हैं, तो क्रम होगा: <b>Song 1 → Song 2 → ... → Song 10 → Song 1 → Song 2 → ...</b> (लगातार जारी रहेगा)।</li>
+        <li><b>Last Song के बाद First Song:</b> आख़िरी गीत समाप्त होते ही playback अपने आप पहले गीत से शुरू हो जाता है — किसी दूसरे पेज पर नहीं जाता।</li>
+        <li><b>Background / Lock Screen और Timer:</b> यह Background और Lock Screen playback में भी काम करता है। पहले की Timer, Stop और Continue सुविधाएँ बिल्कुल अपरिवर्तित रहती हैं।</li>
+      </ul>
+
+      <h4>13. Individual Song STOPPER (हर गीत की Settings में नया बटन)</h4>
+      <p><b>STOPPER क्या करता है?</b> जिस गीत पर आप STOPPER ON करते हैं, उस गीत तक के सभी पिछले गीत सामान्य क्रम में बजते हैं और <b>STOPPER वाला गीत पूरा होने के बाद</b> playback अपने आप पूरी तरह बंद हो जाता है।</p>
+      <ol>
+        <li>उस गीत के <b>नाम पर टैप</b> करके <b>Song Settings</b> खोलें।</li>
+        <li><b>🛑 STOPPER</b> बटन दबाकर उसे ON करें (बटन लाल होकर <b>✔ 🛑 STOPPER: ON</b> दिखेगा और गीत पट्टी पर <b>🛑 STOP</b> चिह्न दिखेगा)।</li>
+        <li>बंद करने के लिए उसी बटन को दोबारा दबाएँ।</li>
+      </ol>
+      <ul>
+        <li><b>उदाहरण (20 songs):</b> मान लें Page पर 20 गीत हैं और <b>Song No. 12</b> पर STOPPER ON है → <b>Song 1 → Song 2 → ... → Song 11 → Song 12 → STOP।</b> Song No. 13 से 20 तक कोई गीत नहीं बजेगा।</li>
+        <li><b>चलता गीत तुरंत नहीं रुकता:</b> यदि कोई गीत अभी बज रहा है और आप उस पर STOPPER ON करते हैं, तो वह गीत पूरा बजेगा और समाप्त होने पर ही बंद होगा।</li>
+        <li><b>अपने आप OFF (Auto-OFF):</b> एक बार STOPPER गीत पूरा बजकर playback बंद हो जाने के बाद, उस गीत का STOPPER अपने आप OFF हो जाता है।</li>
+        <li><b>Independent Setting:</b> हर गीत का STOPPER अलग और स्वतंत्र होता है — इसे बदलने से Global Repeat या Individual REPEAT की setting नहीं बदलती।</li>
+      </ul>
+
+      <h4>14. Individual Song REPEAT (हर गीत की Settings में दूसरा नया बटन)</h4>
+      <p><b>Individual REPEAT कैसे काम करता है?</b> जिस एक गीत पर यह ON होता है, <b>केवल वही गीत बार-बार</b> बजता रहता है — जब तक आप खुद इसे OFF न कर दें।</p>
+      <ol>
+        <li>उस गीत के <b>नाम पर टैप</b> करके <b>Song Settings</b> खोलें।</li>
+        <li><b>🔂 REPEAT (यह गीत)</b> बटन दबाकर ON करें (बटन हरा होकर <b>✔ 🔂 REPEAT: ON</b> दिखेगा और गीत पट्टी पर <b>🔂 REP</b> चिह्न दिखेगा)।</li>
+        <li>रोकने के लिए दोबारा दबाकर OFF करें।</li>
+      </ol>
+      <ul>
+        <li><b>उदाहरण:</b> यदि <b>Song No. 12</b> पर Individual REPEAT ON है → <b>Song 1 → Song 2 → ... → Song 11 → Song 12 → Song 12 → Song 12 → ...</b>।</li>
+        <li><b>अगले गीत क्यों नहीं बजते?</b> क्योंकि Individual REPEAT केवल चुने गए गीत को lock करके repeat करता है, इसलिए Song No. 13 और उसके आगे के गीत तब तक नहीं बजेंगे जब तक आप Individual REPEAT OFF नहीं करते।</li>
+        <li><b>तीनों Controls पूरी तरह स्वतंत्र हैं:</b></li>
+      </ul>
+      <table class="ptable">
+        <thead><tr><th>Control</th><th>काम</th></tr></thead>
+        <tbody>
+          <tr><td><b>Global Repeat (End बटन)</b></td><td>पूरे Current Page की playlist क्रम से बार-बार चलाना।</td></tr>
+          <tr><td><b>🛑 STOPPER (Song Settings)</b></td><td>Marked गीत पूरा होने पर playback बंद करना और फिर खुद OFF होना।</td></tr>
+          <tr><td><b>🔂 Individual REPEAT (Song Settings)</b></td><td>केवल selected गीत को बार-बार चलाना (OFF करने तक)।</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:12px;color:var(--muted);">नोट: एक बटन बदलने से दूसरे की saved setting नहीं बदलती। यदि किसी एक ही गीत पर गलती से Individual REPEAT और STOPPER दोनों ON हों, तो Individual REPEAT पहले लगातार चलेगा; जैसे ही आप Individual REPEAT OFF करेंगे, गीत खत्म होने पर STOPPER playback बंद कर देगा और खुद OFF हो जाएगा।</p>
+
+      <h4>15. Waveform Display (सभी Duration के ऑडियो — 10 सेकंड से 2+ घंटे तक)</h4>
+      <ul>
+        <li><b>Short और Long Audio दोनों समर्थित:</b> अब 10 सेकंड, 1 मिनट, 10 मिनट, 30 मिनट, 1 घंटा और 2 घंटे या उससे अधिक लंबी सभी supported audio फ़ाइलों का waveform दिखाई देता है।</li>
+        <li><b>Compact Auto-Scaling:</b> चाहे गीत 10 सेकंड का हो या 2 घंटे का, पूरा waveform उपलब्ध स्क्रीन चौड़ाई (display width) के अनुसार अपने आप compact होकर फिट हो जाता है — यह अनावश्यक रूप से लंबा नहीं होता।</li>
+        <li><b>Memory और CPU सुरक्षा:</b> छोटी फ़ाइलों का सटीक PCM decode होता है, जबकि बड़ी फ़ाइलों (1–2+ घंटे) के लिए streaming chunk-based गणना उपयोग होती है ताकि मोबाइल हैंग न हो और RAM सुरक्षित रहे।</li>
+        <li><b>Progress Indicator और Seek:</b> पीला (gold) हिस्सा बीता हुआ समय दिखाता है, ग्रे (grey) हिस्सा बचा हुआ ऑडियो, और सफ़ेद वर्टिकल लाइन वर्तमान जगह (playhead) दिखाती है। ऊपर दाएँ/बाएँ <b>HH:MM:SS</b> में बीता और बचा समय दिखता है। किसी भी जगह टैप या ऊँगली खींचकर (drag) सीधे वहाँ जा सकते हैं।</li>
+        <li><b>1–2 घंटे के गीत को कैसे समझें:</b> पूरा बार 00:00:00 से अंत (जैसे 02:00:00) तक पूरे गीत का संक्षिप्त नक्शा है। बीच में टैप करने पर आप सीधे लगभग 01:00:00 पर पहुँच जाते हैं।</li>
+      </ul>
+
+      <h4>16. Required Mobile Settings — 11 नए मोबाइल ब्रांड की पूरी गाइड</h4>
+      <p><b>Settings → Help → Required Mobile Settings</b> में ऊपर <b>11 नए मोबाइल ब्रांड</b> के अलग-अलग बटन जोड़े गए हैं। अपने ब्रांड पर क्लिक करके सीधे उसकी गाइड और मानक Direct Settings Shortcuts (Android APK में) इस्तेमाल करें:</p>
+      ${brandGuideItems}
+    `;
+  }
+
+  return `
+    <h4>12. Global Repeat Mode (Updated End Button)</h4>
+    <p><b>What is Global Repeat Mode?</b> The left panel's existing <b>End button</b> cycles through <b>⏹ Stop</b>, <b>🔁 Repeat (Global Repeat Mode)</b>, and <b>⏭ Continue</b>. When <b>🔁 Repeat</b> is ON, ALL songs on the <b>Current Page</b> play sequentially in an endless loop.</p>
+    <ul>
+      <li><b>How to turn ON/OFF:</b> Tap the <b>End button</b> on the left panel until it shows <b>🔁 Repeat</b>. Tap again to switch to Continue or Stop.</li>
+      <li><b>Example (10 songs):</b> If the Current Page has 10 songs: <b>Song 1 → Song 2 → ... → Song 10 → Song 1 → Song 2 → ...</b> continuously.</li>
+      <li><b>Last Song → First Song:</b> After the last song finishes, playback automatically restarts from the first song on the Current Page (without jumping to another page).</li>
+      <li><b>Background / Lock Screen & Timers:</b> Works in background and lock screen playback too. Existing timers, Continue mode, and Stop mode work unchanged.</li>
+    </ul>
+
+    <h4>13. Individual Song STOPPER (New Button in Song Settings)</h4>
+    <p><b>What does STOPPER do?</b> All songs before the marked song play in normal order, and once the <b>STOPPER song finishes completely</b>, playback stops automatically.</p>
+    <ol>
+      <li>Tap the song's <b>name</b> to open <b>Song Settings</b>.</li>
+      <li>Tap <b>🛑 STOPPER</b> to turn it ON (the button turns red: <b>✔ 🛑 STOPPER: ON</b> and the strip displays a <b>🛑 STOP</b> badge).</li>
+      <li>Tap the button again to turn it OFF manually.</li>
+    </ol>
+    <ul>
+      <li><b>Example (20 songs):</b> If <b>Song No. 12</b> has STOPPER ON → <b>Song 1 → Song 2 → ... → Song 11 → Song 12 → STOP.</b> Songs 13–20 will not play.</li>
+      <li><b>Does not interrupt immediately:</b> Turning STOPPER ON while a song is currently playing lets that song finish before stopping.</li>
+      <li><b>Auto-OFF after completion:</b> Once the STOPPER song finishes and playback stops, its STOPPER automatically turns OFF.</li>
+      <li><b>Independent per song:</b> Changing STOPPER never alters Global Repeat or Individual REPEAT settings.</li>
+    </ul>
+
+    <h4>14. Individual Song REPEAT (Second New Button in Song Settings)</h4>
+    <p><b>How does Individual REPEAT work?</b> Only the selected song repeats over and over until you turn Individual REPEAT OFF.</p>
+    <ol>
+      <li>Tap the song's <b>name</b> to open <b>Song Settings</b>.</li>
+      <li>Tap <b>🔂 REPEAT (This Song)</b> to turn it ON (the button turns green: <b>✔ 🔂 REPEAT: ON</b> and the strip shows a <b>🔂 REP</b> badge).</li>
+      <li>Tap again to turn it OFF.</li>
+    </ol>
+    <ul>
+      <li><b>Example:</b> If <b>Song No. 12</b> has Individual REPEAT ON → <b>Song 1 → Song 2 → ... → Song 11 → Song 12 → Song 12 → Song 12 → ...</b>.</li>
+      <li><b>Why later songs don't play:</b> Because Individual REPEAT locks playback to that single song, Song No. 13 and later songs will not play until you turn Individual REPEAT OFF.</li>
+      <li><b>Three independent controls:</b></li>
+    </ul>
+    <table class="ptable">
+      <thead><tr><th>Control</th><th>Function</th></tr></thead>
+      <tbody>
+        <tr><td><b>Global Repeat (End button)</b></td><td>Repeats the entire Current Page playlist in order.</td></tr>
+        <tr><td><b>🛑 STOPPER (Song Settings)</b></td><td>Stops playback after the marked song finishes, then auto-turns OFF.</td></tr>
+        <tr><td><b>🔂 Individual REPEAT (Song Settings)</b></td><td>Repeats only the selected song until turned OFF.</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12px;color:var(--muted);">Note: Changing one control never modifies the saved state of the other two. If both Individual REPEAT and STOPPER happen to be ON for the same song, Individual REPEAT keeps looping; once you turn Individual REPEAT OFF, STOPPER stops playback at the end of that pass and auto-turns OFF.</p>
+
+    <h4>15. Waveform Display (All Audio Durations — 10 Seconds to 2+ Hours)</h4>
+    <ul>
+      <li><b>Short & long files supported:</b> Waveforms now appear reliably for 10-second, 1-minute, 10-minute, 30-minute, 1-hour, and 2-hour+ supported audio files.</li>
+      <li><b>Compact auto-scaling:</b> Every song — even a 2-hour recording — scales automatically to fit inside the available display width cleanly.</li>
+      <li><b>Memory & CPU efficient:</b> Small/medium files use exact PCM decoding, while large files (1–2+ hours) use chunked streaming analysis so RAM and CPU stay low.</li>
+      <li><b>Progress indicator & seeking:</b> Gold bars show elapsed audio, grey bars show remaining audio, the white vertical line marks the current position, and <b>HH:MM:SS</b> displays elapsed and remaining time. Tap or drag anywhere on the waveform to seek.</li>
+      <li><b>Understanding 1–2 hour waveforms:</b> The entire width represents the full track from 00:00:00 to the end (e.g. 02:00:00). Tapping the middle jumps to roughly 01:00:00.</li>
+    </ul>
+
+    <h4>16. Required Mobile Settings — Full Guide for 11 New Brands</h4>
+    <p>In <b>Settings → Help → Required Mobile Settings</b>, you can now select any of the <b>11 new mobile brands</b> to view dedicated settings instructions and standard Direct Settings Shortcuts (inside the Android APK):</p>
+    ${brandGuideItems}
+  `;
+}
+
 function helpBody(kind) {
   const lang = curLang();
   const pack = HELP_TEXT[lang] || HELP_TEXT.en;
-  return pack[kind]();
+  const html = pack[kind]();
+  if (kind === 'mobile') {
+    return brandSelectorSectionHtml() + html;
+  }
+  if (kind === 'use') {
+    return html + helpNewFeaturesGuideHtml(lang === 'hi' ? 'hi' : 'en');
+  }
+  return html;
 }
 
 // ==================== MODALS ====================
@@ -5415,6 +6235,10 @@ function openChannelModal(ch) {
       <button id="mChDel" class="danger">${escHtml(t('del'))}</button>
     </div>
     <div class="dlg-btns"><button id="mChAfter" class="${ch.afterEnd ? 'on' : ''}">${ch.afterEnd ? '✔ ' : ''}${escHtml(t('startAfterEnd'))}</button></div>
+    <div class="dlg-btns">
+      <button id="mChStopper" class="${ch.stopper ? 'stopper-on' : ''}">${ch.stopper ? '✔ 🛑 ' + escHtml(t('stopperOn')) : '🛑 ' + escHtml(t('stopper'))}</button>
+      <button id="mChIndRepeat" class="${ch.indRepeat ? 'indrep-on' : ''}">${ch.indRepeat ? '✔ 🔂 ' + escHtml(t('indRepeatOn')) : '🔂 ' + escHtml(t('indRepeat'))}</button>
+    </div>
     <div class="dlg-row"><label>${escHtml(t('moveToPage'))}</label>
       <select id="mChPage">${state.pages.map(p => `<option value="${p.id}" ${p.id === home.id ? 'selected' : ''}>${escHtml(p.name)}</option>`).join('')}</select>
     </div>
@@ -5450,6 +6274,26 @@ function openChannelModal(ch) {
     q('#mChAfter').textContent = (ch.afterEnd ? '✔ ' : '') + t('startAfterEnd');
     renderChannels();
   };
+  q('#mChStopper').onclick = () => {
+    ch.stopper = !ch.stopper;
+    saveState();
+    scheduleChains();
+    const b = q('#mChStopper');
+    b.classList.toggle('stopper-on', ch.stopper);
+    b.textContent = ch.stopper ? '✔ 🛑 ' + t('stopperOn') : '🛑 ' + t('stopper');
+    showToast(ch.stopper ? t('tStopperOn') : t('tStopperOff'));
+    renderChannels();
+  };
+  q('#mChIndRepeat').onclick = () => {
+    ch.indRepeat = !ch.indRepeat;
+    saveState();
+    scheduleChains();
+    const b = q('#mChIndRepeat');
+    b.classList.toggle('indrep-on', ch.indRepeat);
+    b.textContent = ch.indRepeat ? '✔ 🔂 ' + t('indRepeatOn') : '🔂 ' + t('indRepeat');
+    showToast(ch.indRepeat ? t('tIndRepeatOn') : t('tIndRepeatOff'));
+    renderChannels();
+  };
   // Save: सिर्फ़ Move to Page (नई जगह गीत की कॉपी)
   q('#mChSave').onclick = async () => {
     const dstP = state.pages.find(p => p.id === q('#mChPage').value);
@@ -5468,7 +6312,7 @@ function openChannelModal(ch) {
       ...structuredClone(ch),
       id: newId('ch'), fileId: newFileId, clips: dupClips,
       silences: structuredClone(ch.silences || []).map(x => ({ ...x, id: newId('s') })),
-      afterEnd: false, afterEndSeq: 0, timer: null
+      afterEnd: false, afterEndSeq: 0, stopper: false, indRepeat: false, timer: null
     });
     showToast(t('tCopyAdded', { name: ch.name, page: dstP.name }));
     saveState(); closeModal(); renderChannels();
@@ -5663,7 +6507,7 @@ function openPageSettingsModal(page) {
       copyChannels.push({
         ...structuredClone(c), id: newId('ch'), fileId: newFileId, clips: dupClips,
         silences: structuredClone(c.silences || []).map(x => ({ ...x, id: newId('s') })),
-        timer: null, afterEnd: false, afterEndSeq: 0
+        timer: null, afterEnd: false, afterEndSeq: 0, stopper: false, indRepeat: false
       });
     }
     const newPage = { id: newId('page'), name: `${page.name} (copy)`, endMode: endModeOfPage(page), playedSec: 0, timer: null, channels: copyChannels };
@@ -5824,9 +6668,27 @@ function helpView(kind) {
   if (kind === 'debug') return debugLogView();
   const titles = { install: t('howInstall'), use: t('howUse'), mobile: t('reqMobile') };
   const wrap = dlgEl(`<div class="help-body">${helpBody(kind)}</div>`);
-  wrap.querySelectorAll('.help-open').forEach(b => b.onclick = () => {
-    try { window.AndroidLockscreen.openSettings(b.dataset.open); } catch (e) { console.warn('openSettings', e); }
-  });
+  const bindShortcuts = (root) => {
+    root.querySelectorAll('.help-open').forEach(b => b.onclick = () => {
+      try { window.AndroidLockscreen.openSettings(b.dataset.open); } catch (e) { console.warn('openSettings', e); }
+    });
+  };
+  bindShortcuts(wrap);
+  if (kind === 'mobile') {
+    const slot = wrap.querySelector('#brandGuideSlot');
+    const brandBtns = wrap.querySelectorAll('.brand-btn');
+    brandBtns.forEach(btn => {
+      btn.onclick = () => {
+        brandBtns.forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        if (slot) {
+          slot.innerHTML = brandCardHtml(btn.dataset.brand);
+          bindShortcuts(slot);
+          try { slot.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+        }
+      };
+    });
+  }
   openModal(titles[kind], wrap, [{ label: '← ' + t('back'), onClick: () => settingsView('help') }, { label: t('close'), cls: 'active', onClick: closeModal }]);
 }
 function debugLogView() {
@@ -5861,6 +6723,7 @@ document.getElementById('btnEndMode').onclick = () => {
   page.endMode = modes[(modes.indexOf(endModeOfPage(page)) + 1) % modes.length];
   showToast(t('tEndMode', { name: page.name, mode: { stop: t('endStop'), repeat: t('endRepeat'), continue: t('endContinue') }[page.endMode] }));
   saveState();
+  scheduleChains();
   renderPages();
 };
 
@@ -5941,7 +6804,8 @@ document.getElementById('btnPrev').onclick = () => {
 
 document.getElementById('btnNext').onclick = () => {
   if (!primaryTrackId) return;
-  const nxt = getNextChannelInSequence(primaryTrackId);
+  const wrapPage = endModeOf(primaryTrackId) === 'repeat';
+  const nxt = getNextChannelInSequence(primaryTrackId, false, { wrapPage });
   if (nxt) playChannel(nxt.id, { manual: false });
 };
 
@@ -5974,6 +6838,7 @@ document.getElementById('masterSlider').oninput = (e) => {
   renderChannels();
   updateLeftControls();
   updateBackgroundKeepAlive();
+  setTimeout(() => backfillMissingWaveforms(), 1200);
 
   if (nativeEngine) {
     applyAudioSettings();
