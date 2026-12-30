@@ -1,47 +1,59 @@
 [en]
-- The current song now comes into view on its page
-- Update notes now appear in your app language
+- .mpeg and .mpg audio files can now be added
+- A new install opens in English; your chosen language is kept
+- Smaller song numbers
 
 [ne]
-- पेजमा जाँदा बजिरहेको गीत अगाडि देखिन्छ
-- अपडेटको सूचना अब तपाईंको एपको भाषामा देखिन्छ
+- अब .mpeg र .mpg अडियो फाइल थप्न सकिन्छ
+- नयाँ install English मा खुल्छ; तपाईंले रोजेको भाषा कायम रहन्छ
+- गीतका नम्बर साना बनाइयो
 
 [hi]
-- पेज पर आते ही बज रहा गीत सामने दिखेगा
-- अपडेट की सूचना अब आपकी ऐप वाली भाषा में दिखेगी
+- अब .mpeg और .mpg audio फ़ाइलें जुड़ती हैं
+- नया install English में खुलता है; आपकी चुनी भाषा बनी रहती है
+- गीत के नंबर छोटे किए गए
 
 [ur]
-- صفحے پر آتے ہی چلتا ہوا گانا سامنے نظر آئے گا
-- اپ ڈیٹ کی اطلاع اب آپ کی ایپ کی زبان میں نظر آئے گی
+- اب .mpeg اور .mpg آڈیو فائلیں شامل ہو سکتی ہیں
+- نئی انسٹال انگریزی میں کھلتی ہے؛ آپ کی منتخب زبان برقرار رہتی ہے
+- گانوں کے نمبر چھوٹے کیے گئے
 
 [zh]
-- 进入页面时会自动显示正在播放的歌曲
-- 更新说明现在按应用语言显示
+- 现在可以添加 .mpeg 和 .mpg 音频文件
+- 新安装默认显示英文；已选择的语言保持不变
+- 歌曲编号改小
 
 [es]
-- La canción en curso ahora aparece a la vista en su página
-- Las notas de actualización se muestran en el idioma de la app
+- Ahora se pueden añadir audios .mpeg y .mpg
+- Una instalación nueva se abre en inglés; se conserva el idioma elegido
+- Números de canción más pequeños
 
 [ar]
-- تظهر الأغنية الجارية أمامك عند فتح صفحتها
-- ملاحظات التحديث تظهر الآن بلغة التطبيق
+- يمكن الآن إضافة ملفات .mpeg و .mpg الصوتية
+- التثبيت الجديد يفتح بالإنجليزية، ويبقى اختيارك للغة محفوظًا
+- أرقام الأغاني أصغر
 
 [fr]
-- Le morceau en cours s’affiche directement sur sa page
-- Les notes de mise à jour s’affichent dans la langue de l’application
+- Les fichiers audio .mpeg et .mpg peuvent maintenant être ajoutés
+- Une nouvelle installation s’ouvre en anglais ; la langue choisie est conservée
+- Numéros de morceau plus petits
 
 [bn]
-- পেজে গেলে চলমান গানটি সামনে দেখা যাবে
-- আপডেটের বিবরণ এখন অ্যাপের ভাষায় দেখা যাবে
+- এখন .mpeg ও .mpg অডিও ফাইল যোগ করা যায়
+- নতুন ইনস্টল ইংরেজিতে খোলে; আপনার বেছে নেওয়া ভাষা থাকে
+- গানের নম্বর ছোট করা হয়েছে
 
 [pt]
-- A música atual agora aparece na tela ao abrir a página
-- As notas de atualização aparecem no idioma do app
+- Agora é possível adicionar áudios .mpeg e .mpg
+- Uma nova instalação abre em inglês; o idioma escolhido é mantido
+- Números das músicas menores
 
 [id]
-- Lagu yang sedang diputar kini langsung terlihat di halamannya
-- Catatan pembaruan kini tampil dalam bahasa aplikasi
+- File audio .mpeg dan .mpg kini bisa ditambahkan
+- Instalasi baru terbuka dalam bahasa Inggris; bahasa pilihan Anda tetap
+- Nomor lagu diperkecil
 
 [ru]
-- Текущая песня теперь сразу видна на своей странице
-- Описание обновления показывается на языке приложения
+- Теперь можно добавлять аудиофайлы .mpeg и .mpg
+- Новая установка открывается на английском; выбранный язык сохраняется
+- Номера песен стали меньше
