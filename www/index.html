@@ -6605,6 +6605,7 @@ function settingsMenu() {
       <button data-go="ptime">🕒 ${escHtml(t('pageTime'))}</button>
       <button data-go="help">❓ ${escHtml(t('help'))}</button>
       <button id="btnCheckUpdate">🔄 ${escHtml(t('checkUpdate'))}</button>
+      <div style="font-size:11px;opacity:.7;">ऐप सुधारने के लिए उपयोग के आँकड़े (Google Analytics) जमा किए जाते हैं।</div>
     </div>
   `);
   wrap.querySelector('#setPhoto').src = CREATOR_PHOTO;
@@ -6909,6 +6910,17 @@ document.getElementById('masterSlider').oninput = (e) => {
 
 // ==================== LAUNCH-ONLY ONLINE UPDATE CHECKER (GitHub Releases) ====================
 let launchUpdateChecked = false;
+let updateCheckAnswered = false;
+
+// ऐप खुला रहते इंटरनेट आने पर, जवाब न मिला हो तो दोबारा जाँचें
+window.addEventListener('online', () => {
+  if (updateCheckAnswered || updateModalActive) return;
+  setTimeout(() => {
+    if (updateCheckAnswered || updateModalActive) return;
+    launchUpdateChecked = false;
+    checkAppUpdate(false);
+  }, 3000);
+});
 let pendingUpdateInfo = null;
 let updateModalActive = false;
 
@@ -6995,8 +7007,10 @@ window.onUpdateEvent = function (rawJson) {
   if (ev.status === 'available') {
     const backdropOpen = document.getElementById('modalBackdrop')?.classList.contains('open');
     if (backdropOpen && !ev.manual) return;
+    updateCheckAnswered = true;
     showUpdateAvailableModal(ev);
   } else if (ev.status === 'uptodate') {
+    updateCheckAnswered = true;
     if (ev.manual) showToast(t('updUpToDate', { v: appVersionLabel() }));
   } else if (ev.status === 'progress') {
     const pct = Math.max(0, Math.min(100, Number(ev.percent) || 0));
