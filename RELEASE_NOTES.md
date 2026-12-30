@@ -1,2 +1,3 @@
-Channel Soundboard v28.2.0
-- पिछली बार बजा गीत और उसका पेज अब याद रहता है
+Channel Soundboard v28.3.0
+- Repeat पर भी Crossfade
+- Settings में Creator का Contact नंबर
