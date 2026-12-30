@@ -3313,6 +3313,7 @@ function resyncNativePlayback() {
 document.addEventListener('visibilitychange', async () => {
   csbLog('Visibility', document.hidden ? 'hidden' : 'visible');
   if (!document.hidden) {
+    setTimeout(scrollToCurrentSong, 300);
     await ensureAudioContext();
     upgradePlayersToWebAudioIfRunning();
     skipExpiredClipSongsOnForeground();
@@ -3772,10 +3773,21 @@ function markSelectedStrip() {
   document.querySelectorAll('.channel-strip').forEach(el => el.classList.toggle('selected', el.dataset.chId === selectedChId));
 }
 
+// इस पेज पर बज रहा (नहीं तो आख़िरी बजा) गीत सामने लाएँ
+function scrollToCurrentSong() {
+  const box = document.getElementById('channelsContainer');
+  const lastId = getActivePage().lastId;
+  const el = box.querySelector('.channel-strip.playing') ||
+    (lastId && box.querySelector(`.channel-strip[data-ch-id="${lastId}"]`));
+  if (el) el.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+
 function renderChannels() {
   // drag के बीच सूची दोबारा न बने
   if (primaryTrackId && players.get(primaryTrackId)?.isPlaying && state.lastTrackId !== primaryTrackId) {
     state.lastTrackId = primaryTrackId;
+    const f = findChannel(primaryTrackId);
+    if (f) f.page.lastId = primaryTrackId; // हर पेज का आख़िरी गीत
     saveState();
   }
   let playedChanged = false;
@@ -3786,7 +3798,9 @@ function renderChannels() {
   if (playedChanged) saveState();
   if (dragActive) { renderPending = true; return; }
   const container = document.getElementById('channelsContainer');
-  const keepScroll = container.dataset.pageId === getActivePage().id ? container.scrollLeft : 0;
+  const pageChanged = container.dataset.pageId !== getActivePage().id;
+  const keepScroll = pageChanged ? 0 : container.scrollLeft;
+  if (pageChanged) requestAnimationFrame(scrollToCurrentSong);
   container.dataset.pageId = getActivePage().id;
   container.innerHTML = '';
   const page = getActivePage();
@@ -7036,12 +7050,25 @@ function checkAppUpdate(manual = false) {
   }
 }
 
+// Release notes में [en], [hi] ... वाले हिस्सों से ऐप की भाषा वाला हिस्सा
+function localizedNotes(raw) {
+  const parts = {};
+  let cur = null;
+  String(raw || '').split(/\r?\n/).forEach(line => {
+    const m = line.trim().match(/^\[([a-z]{2})\]$/);
+    if (m) { cur = m[1]; parts[cur] = []; }
+    else if (cur) parts[cur].push(line);
+  });
+  const pick = parts[curLang()] || parts.en;
+  return (pick ? pick.join('\n') : String(raw || '')).trim();
+}
+
 function showUpdateAvailableModal(info) {
   pendingUpdateInfo = info;
   updateModalActive = true;
   const verLabel = 'v' + String(info.version || '').replace(/(\.0)+$/, '');
   const sizeStr = fmtBytesMB(info.sizeBytes);
-  const notesStr = String(info.notes || '').trim();
+  const notesStr = localizedNotes(info.notes);
   const wrap = dlgEl(`
     <div class="upd-meta">
       ${escHtml(t('currentVersion'))}: <b>${escHtml(appVersionLabel())}</b> → <b>${escHtml(verLabel)}</b>${sizeStr ? `<br>${escHtml(t('updSize'))}: <b>${escHtml(sizeStr)}</b>` : ''}
