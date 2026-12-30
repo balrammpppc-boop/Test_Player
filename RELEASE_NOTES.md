@@ -1,3 +1,2 @@
-Channel Soundboard v28.3.0
-- Repeat पर भी Crossfade
-- Settings में Creator का Contact नंबर
+Channel Soundboard v28.4.0
+- हर गीत पर नंबर; बज चुके गीत का नंबर हरा
