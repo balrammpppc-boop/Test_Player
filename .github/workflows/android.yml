@@ -1954,6 +1954,7 @@ jobs:
               text = f.read()
 
           perms = [
+              'android.permission.ACCESS_NETWORK_STATE',
               'android.permission.WAKE_LOCK',
               'android.permission.MODIFY_AUDIO_SETTINGS',
               'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
@@ -2017,6 +2018,15 @@ jobs:
           grep -q "TimerWakeReceiver" "$MANIFEST"
           grep -q "CardDismissReceiver" "$MANIFEST"
           grep -q 'path="updates/"' "android/app/src/main/res/xml/file_paths.xml"
+
+      - name: Add Firebase Analytics
+        run: |
+          test -f google-services.json || { echo "::error::google-services.json is missing in repository root"; exit 1; }
+          cp google-services.json android/app/google-services.json
+          grep -q "com.google.gms:google-services" android/build.gradle
+          sed -i "0,/^dependencies {/s//dependencies {\n    implementation platform('com.google.firebase:firebase-bom:33.1.2')\n    implementation 'com.google.firebase:firebase-analytics'/" android/app/build.gradle
+          grep -q "firebase-analytics" android/app/build.gradle
+          sed -i 's#</application>#    <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />\n    </application>#' android/app/src/main/AndroidManifest.xml
 
       - name: Sync Capacitor & Build Signed Release APK
         env:
