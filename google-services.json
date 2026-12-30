@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "970597023498",
+    "project_id": "channel-soundboard",
+    "storage_bucket": "channel-soundboard.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:970597023498:android:c25722ec35449e39ce84f3",
+        "android_client_info": {
+          "package_name": "com.balramsevak.channelsoundboard"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBuDfqDcSv8v1j66r_Uhjkd12XO_EKCq7M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
