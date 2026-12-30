@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -478,6 +478,7 @@
   .channel-strip.selected { outline: 2px solid #4da3ff; outline-offset: 1px; }
   .ch-flags { font-size: 10px; font-weight: 700; color: var(--accent); text-align: center; flex-shrink: 0; line-height: 1.1; }
   .ch-time-row { font-size: 10px; }
+    .ch-num { font-size: 10px; }
   /* Countdown का रंग पेज/Selected Color (--accent) से स्वतंत्र: हर Theme और Active Tab पर साफ़ दिखे */
   .tm-ind { display: inline-block; background: #0b1220; color: #fde047; border: 1px solid rgba(253,224,71,.55);
     border-radius: 8px; padding: 0 6px; font-weight: 800; font-size: 11px; line-height: 1.5; letter-spacing: .2px; text-shadow: none; }
@@ -537,7 +538,7 @@
   .upd-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s ease; }
   .upd-safe { font-size: 11.5px; color: #22c55e; line-height: 1.45; border: 1px solid rgba(34,197,94,0.35); background: rgba(34,197,94,0.08); border-radius: 8px; padding: 6px 8px; }
   .channel-strip.last-played { outline: 3px dashed #ffb300; outline-offset: -3px; }
-  .ch-num { display: inline-block; min-width: 22px; margin-left: 6px; padding: 1px 4px; border-radius: 11px; border: 1px solid var(--border); font-size: 13px; font-weight: 800; letter-spacing: 0; }
+  .ch-num { display: inline-block; min-width: 16px; margin-left: 4px; padding: 0 3px; border-radius: 4px; font-size: 11px; line-height: 1.2; font-weight: 700; letter-spacing: 0; }
   .ch-num.done { background: #2e7d32; border-color: #2e7d32; color: #fff; }
   .ch-num.now { background: #ffb300; border-color: #ffb300; color: #000; }
 </style>
@@ -552,7 +553,7 @@
   </div>
 
   <!-- Track Title Banner -->
-  <div class="track-banner" id="wfTitle" data-i18n="noSong">कोई गीत नहीं चल रहा</div>
+  <div class="track-banner" id="wfTitle" data-i18n="noSong">No song playing</div>
 
   <!-- Workspace -->
   <div class="workspace">
@@ -603,10 +604,10 @@
   </div>
 </div>
 
-<input type="file" id="songFileInput" accept="audio/*" multiple style="display:none">
-<input type="file" id="replaceFileInput" accept="audio/*" style="display:none">
+<input type="file" id="songFileInput" accept="audio/*,video/mpeg,.mpeg,.mpg" multiple style="display:none">
+<input type="file" id="replaceFileInput" accept="audio/*,video/mpeg,.mpeg,.mpg" style="display:none">
 <input type="file" id="folderFileInput" webkitdirectory directory multiple style="display:none">
-<input type="file" id="clipFileInput" accept="audio/*" multiple style="display:none">
+<input type="file" id="clipFileInput" accept="audio/*,video/mpeg,.mpeg,.mpg" multiple style="display:none">
 
 <!-- Generic Modal -->
 <div class="modal-backdrop" id="modalBackdrop">
@@ -692,7 +693,7 @@ const DEFAULT_STATE = {
     theme: 'dark',
     eqPreset: 'Flat',
     bassDb: 0,
-    lang: 'hi'
+    lang: 'en'
   }
 };
 
@@ -962,7 +963,7 @@ const I18N = {
 function migrateV20() {
   let maxSeq = 0;
   state.settings = state.settings || {};
-  if (!state.settings.lang) state.settings.lang = 'hi';
+  if (!state.settings.lang) state.settings.lang = 'en';
   for (const p of state.pages) {
     p.playedSec = Number(p.playedSec) || 0;
     if (!p.timer || typeof p.timer !== 'object') p.timer = null;
@@ -1033,7 +1034,7 @@ const LANG_ORDER = ['en','ne','hi','ur','zh','es','ar','fr','bn','pt','id','ru']
 
 function curLang() {
   const l = state.settings && state.settings.lang;
-  return I18N[l] ? l : 'hi';
+  return I18N[l] ? l : 'en';
 }
 function t(key, vars) {
   const dict = I18N[curLang()];
@@ -3992,8 +3993,13 @@ document.getElementById('songFileInput').addEventListener('change', async (e) =>
 });
 
 // Add Folder (Web): फ़ोल्डर के सभी समर्थित audio जुड़ते हैं, बाकी छोड़ दिए जाते हैं
-const AUDIO_EXT = /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|weba|webm|amr|3gp|mp4|wma|mka)$/i;
+const AUDIO_EXT = /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|weba|webm|amr|3gp|mp4|wma|mka|mpeg|mpg)$/i;
+// .mpeg/.mpg नाम वाली फ़ाइलें अक्सर असल में MP3 होती हैं
+function asAudio(f) {
+  return /\.mpe?g$/i.test(f.name) ? new File([f], f.name, { type: 'audio/mpeg' }) : f;
+}
 function isAudioFile(f) {
+  if (/\.mpe?g$/i.test(f.name)) return true;
   if (f.type) return f.type.startsWith('audio/');
   return AUDIO_EXT.test(f.name);
 }
@@ -4037,7 +4043,7 @@ async function addSongFiles(files, skipped, fromFolder) {
   const newItems = [];
 
   for (let i = 0; i < files.length; i++) {
-    const file = files[i];
+    const file = asAudio(files[i]);
     const uid = `${baseNow}_${i}_${Math.random().toString(36).slice(2, 6)}`;
     const fileId = `file_${uid}`;
     const chId = `ch_${uid}`;
@@ -4082,8 +4088,9 @@ async function addSongFiles(files, skipped, fromFolder) {
 }
 
 document.getElementById('replaceFileInput').addEventListener('change', async (e) => {
-  const file = e.target.files?.[0];
-  if (!file || !replaceTargetChannelId) return;
+  const picked = e.target.files?.[0];
+  if (!picked || !replaceTargetChannelId) return;
+  const file = asAudio(picked);
   e.target.value = '';
   const found = findChannel(replaceTargetChannelId);
   if (!found) return;
@@ -6542,7 +6549,7 @@ function openSongsModal(ch) {
 let songsModalRender = null;
 
 document.getElementById('clipFileInput').addEventListener('change', async (e) => {
-  const files = Array.from(e.target.files || []).filter(isAudioFile);
+  const files = Array.from(e.target.files || []).filter(isAudioFile).map(asAudio);
   e.target.value = '';
   if (!files.length || !clipDraft) return;
   for (const f of files) {
@@ -6685,7 +6692,7 @@ function settingsMenu() {
       <button data-go="ptime">🕒 ${escHtml(t('pageTime'))}</button>
       <button data-go="help">❓ ${escHtml(t('help'))}</button>
       <button id="btnCheckUpdate">🔄 ${escHtml(t('checkUpdate'))}</button>
-      <div style="font-size:11px;opacity:.7;">ऐप सुधारने के लिए उपयोग के आँकड़े (Google Analytics) जमा किए जाते हैं।</div>
+      <div style="font-size:11px;opacity:.7;">${curLang() === 'hi' ? 'ऐप सुधारने के लिए उपयोग के आँकड़े (Google Analytics) जमा किए जाते हैं।' : 'Usage statistics (Google Analytics) are collected to improve the app.'}</div>
     </div>
   `);
   wrap.querySelector('#setPhoto').src = CREATOR_PHOTO;
@@ -6958,7 +6965,7 @@ document.getElementById('masterSlider').oninput = (e) => {
     const show = el => el && el.scrollIntoView({ block: 'nearest', inline: 'center' });
     show(document.querySelector('.page-tab.active'));
     show(document.querySelector('.channel-strip.last-played'));
-    if (last) showToast('पिछली बार: ' + last.page.name + ' – ' + last.channel.name);
+    if (last) showToast((curLang() === 'hi' ? 'पिछली बार: ' : 'Last played: ') + last.page.name + ' – ' + last.channel.name);
   }, 300);
   updateBackgroundKeepAlive();
   setTimeout(() => backfillMissingWaveforms(), 1200);
