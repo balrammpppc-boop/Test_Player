@@ -2005,7 +2005,7 @@ async function buildPlayer(ch) {
       drawWaveform();
     }
   });
-  audio.addEventListener('ended', () => handleTrackEnded(ch.id));
+  audio.addEventListener('ended', () => { if (!audio.retired) handleTrackEnded(ch.id); });
   audio.addEventListener('playing', () => resetWallClock(rt));
   audio.addEventListener('seeking', () => resetWallClock(rt));
   audio.addEventListener('timeupdate', () => checkActiveTracksCompletion(Date.now()));
@@ -2278,6 +2278,7 @@ async function playChannel(chId, opts = {}) {
 }
 
 function pauseChannel(chId) {
+  killRetiring(chId);
   const rt = players.get(chId);
   if (!rt) return;
   rt.audio.pause();
@@ -2299,7 +2300,36 @@ function pauseChannel(chId) {
   updateLeftControls();
 }
 
+const retiring = new Map(); // chId -> fade-out हो रहे पुराने player को तुरंत बंद करने वाला function
+function killRetiring(chId) { const kill = retiring.get(chId); if (kill) kill(); }
+
+async function selfCrossfade(chId, ch, oldRt, cf) {
+  const fresh = await buildPlayer(ch); // यह players में नया player रख देता है
+  const stale = !fresh || !oldRt.isPlaying || oldRt.stopping;
+  if (stale) {
+    players.set(chId, oldRt);
+    if (fresh) { fresh.audio.retired = true; if (fresh.audio.release) fresh.audio.release(); }
+    oldRt.crossfadeTriggered = false;
+    return;
+  }
+  killRetiring(chId);
+  oldRt.audio.retired = true;
+  if (oldRt.audio.isNative) nativeEngine.unlink(oldRt.audio.pid);
+  stopClip(oldRt);
+  playChannel(chId, { isCrossfade: true, fromId: chId, fadeSec: cf });
+  const kill = () => {
+    retiring.delete(chId);
+    cancelFade(oldRt);
+    oldRt.audio.pause();
+    if (oldRt.audio.release) oldRt.audio.release();
+    if (oldRt.chGain) oldRt.chGain.disconnect();
+  };
+  retiring.set(chId, kill);
+  fadeChannel(oldRt, ch, oldRt.fadeMultiplier, 0, cf, kill);
+}
+
 function stopChannel(chId, fadeSec = 0) {
+  killRetiring(chId);
   const found = findChannel(chId);
   const rt = players.get(chId);
   if (!rt) return;
@@ -2947,12 +2977,24 @@ function checkActiveTracksCompletion(nowMs = Date.now()) {
       continue;
     }
 
-    if (!ch.stopper && !ch.indRepeat && curEndMode === 'continue' && !rt.crossfadeTriggered && dur > 0 &&
-        (!rt.audio.isNative || state.settings.crossfadeSec > 0)) {
+    // Repeat (एक ही गीत) का crossfade: उसी गीत का दूसरा player ऊपर से शुरू
+    const loopsSelf = !ch.stopper && (ch.indRepeat || (curEndMode === 'repeat' &&
+      getNextChannelInSequence(chId, true, { wrapPage: true })?.id === chId));
+    if (loopsSelf && state.settings.crossfadeSec > 0 && !rt.crossfadeTriggered && rt.isPlaying && dur > 0) {
+      const cf = Math.min(state.settings.crossfadeSec, dur / 3);
+      if (dur - cur <= cf && dur - cur > 0.15) {
+        rt.crossfadeTriggered = true;
+        selfCrossfade(chId, ch, rt, cf).catch(() => { rt.crossfadeTriggered = false; });
+        continue;
+      }
+    }
+
+    if (!ch.stopper && !ch.indRepeat && (curEndMode === 'continue' || curEndMode === 'repeat') && !loopsSelf && !rt.crossfadeTriggered && dur > 0 &&
+        (curEndMode === 'continue' ? (!rt.audio.isNative || state.settings.crossfadeSec > 0) : state.settings.crossfadeSec > 0)) {
       const cf = Math.min(state.settings.crossfadeSec, dur / 3);
       const triggerBefore = cf > 0 ? cf : 0.3;
       if (dur - cur <= triggerBefore && dur - cur > 0.15) {
-        const nextCh = takeAfterEnd(chId) || getNextChannelInSequence(chId);
+        const nextCh = takeAfterEnd(chId) || getNextChannelInSequence(chId, false, { wrapPage: curEndMode === 'repeat' });
         if (nextCh) {
           rt.crossfadeTriggered = true;
           // अगला गीत पहले पूरी तरह तैयार हो, तभी link हटाकर Crossfade शुरू (Background में chain टूटे नहीं)
@@ -6596,6 +6638,7 @@ function settingsMenu() {
       <img class="set-photo" id="setPhoto" alt="Swami Anand Balram">
       <div class="set-name">Swami Anand Balram</div>
       <div class="set-role">${escHtml(t('creatorRole'))}</div>
+      <a href="tel:+9779804799179" style="display:inline-block;margin-top:4px;padding:4px;font-size:12px;color:inherit;text-decoration:underline;">Contact: +9779804799179</a>
     </div>
     <div class="set-info">
       <b>Channel Soundboard</b><br>
