@@ -536,6 +536,7 @@
   .upd-bar { width: 100%; height: 10px; background: var(--slider-track); border-radius: 6px; overflow: hidden; margin-top: 6px; }
   .upd-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s ease; }
   .upd-safe { font-size: 11.5px; color: #22c55e; line-height: 1.45; border: 1px solid rgba(34,197,94,0.35); background: rgba(34,197,94,0.08); border-radius: 8px; padding: 6px 8px; }
+  .channel-strip.last-played { outline: 3px dashed #ffb300; outline-offset: -3px; }
 </style>
 </head>
 <body>
@@ -3723,6 +3724,10 @@ function markSelectedStrip() {
 
 function renderChannels() {
   // drag के बीच सूची दोबारा न बने
+  if (primaryTrackId && players.get(primaryTrackId)?.isPlaying && state.lastTrackId !== primaryTrackId) {
+    state.lastTrackId = primaryTrackId;
+    saveState();
+  }
   if (dragActive) { renderPending = true; return; }
   const container = document.getElementById('channelsContainer');
   const keepScroll = container.dataset.pageId === getActivePage().id ? container.scrollLeft : 0;
@@ -3737,7 +3742,7 @@ function renderChannels() {
     cumulativeSec += (ch.duration || 0);
 
     const strip = document.createElement('div');
-    strip.className = 'channel-strip' + (isPlaying ? ' playing' : '') + (selectedChId === ch.id ? ' selected' : '');
+    strip.className = 'channel-strip' + (isPlaying ? ' playing' : '') + (selectedChId === ch.id ? ' selected' : '') + (!isPlaying && state.lastTrackId === ch.id ? ' last-played' : '');
     strip.dataset.idx = idx;
     strip.dataset.chId = ch.id;
 
@@ -6868,9 +6873,18 @@ document.getElementById('masterSlider').oninput = (e) => {
   await initDB();
   applyTheme();
   applyLanguage();
+  // पिछली बार बजे गीत वाला पेज खोलें
+  const last = state.lastTrackId ? findChannel(state.lastTrackId) : null;
+  if (last) state.activePageId = last.page.id;
   renderPages();
   renderChannels();
   updateLeftControls();
+  setTimeout(() => {
+    const show = el => el && el.scrollIntoView({ block: 'nearest', inline: 'center' });
+    show(document.querySelector('.page-tab.active'));
+    show(document.querySelector('.channel-strip.last-played'));
+    if (last) showToast('पिछली बार: ' + last.page.name + ' – ' + last.channel.name);
+  }, 300);
   updateBackgroundKeepAlive();
   setTimeout(() => backfillMissingWaveforms(), 1200);
   // केवल ऐप खुलने पर (cold launch) एक बार ही GitHub Releases अपडेट की जाँच करें
