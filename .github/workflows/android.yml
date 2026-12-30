@@ -1468,7 +1468,7 @@ jobs:
               public interface Js { void run(String js); }
 
               private static final String[] EXT = {
-                  ".mp3", ".wav", ".ogg", ".oga", ".m4a", ".aac", ".flac", ".opus", ".weba", ".webm", ".amr", ".3gp", ".mp4", ".wma", ".mka"
+                  ".mp3", ".wav", ".ogg", ".oga", ".m4a", ".aac", ".flac", ".opus", ".weba", ".webm", ".amr", ".3gp", ".mp4", ".wma", ".mka", ".mpeg", ".mpg"
               };
 
               private static boolean isAudio(String name, String mime) {
