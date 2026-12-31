@@ -546,7 +546,10 @@
   .sb-bar { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 13px; }
   .sb-title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .sb input[type=search] { padding: 9px; border-radius: 8px; border: 1px solid #555; background: #20242b; color: #fff; font-size: 14px; }
-  .sb-list { flex: 1; overflow-y: auto; }
+  .sb-list, .sb-folders { flex: 1; min-height: 0; overflow-y: auto; }
+  .sb-songs { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 8px; }
+  .sb.in-folder .sb-songs { display: flex; }
+  .sb.in-folder > .sb-choose, .sb.in-folder > .sb-folders, .sb:not(.in-folder) [data-a="back"] { display: none; }
   .sb-row { display: flex; gap: 10px; align-items: center; padding: 11px 4px; border-bottom: 1px solid #2c3038; font-size: 14px; }
   .sb-row span { flex: 1; word-break: break-word; }
   .sb-row small { color: #6fd58a; text-align: right; }
@@ -3983,7 +3986,7 @@ function renderChannels() {
   addSongSub.className = 'add-sub';
   addSongSub.innerHTML = `<span style="font-size:26px;">+</span><span>${escHtml(t('addSong'))}</span>`;
   addSongSub.onclick = () => {
-    if (window.AndroidLockscreen && typeof window.AndroidLockscreen.listSongFolder === 'function') openSongBrowser();
+    if (window.AndroidLockscreen && typeof window.AndroidLockscreen.songFolders === 'function') openSongBrowser();
     else document.getElementById('songFileInput').click();
   };
   const addFolderSub = document.createElement('div');
@@ -4009,18 +4012,23 @@ function openSongBrowser() {
   const L = SB_TEXT[curLang()] || SB_TEXT.en;
   const root = document.createElement('div');
   root.className = 'sb';
-  root.innerHTML = `<div class="sb-bar"><b class="sb-title">${L[10]}</b><button data-a="folder">📁 ${L[0]}</button><button data-a="close">✕</button></div>
-    <input type="search" placeholder="${L[2]}">
-    <div class="sb-bar"><label><input type="checkbox"> ${L[3]}</label><button data-a="all">${L[4]}</button><button data-a="system">${L[8]}</button></div>
-    <div class="sb-list"></div><button class="sb-add" data-a="add" disabled>${L[5].replace('{n}', 0)}</button>`;
+  root.innerHTML = `<div class="sb-bar"><button data-a="back">←</button><b class="sb-title"></b><button data-a="close">✕</button></div>
+    <button class="sb-choose" data-a="folder">📁 ${L[1]}</button><div class="sb-folders"></div><button class="sb-choose" data-a="system">${L[8]}</button>
+    <div class="sb-songs"><input type="search" placeholder="${L[2]}">
+    <div class="sb-bar"><label><input type="checkbox"> ${L[3]}</label><button data-a="all">${L[4]}</button></div>
+    <div class="sb-list"></div><button class="sb-add" data-a="add" disabled>${L[5].replace('{n}', 0)}</button></div>`;
   document.body.appendChild(root);
   sb = { root, L, files: [], picked: new Set(), shown: [] };
   root.querySelector('input[type=search]').oninput = () => renderSongList();
   root.querySelector('input[type=checkbox]').onchange = () => renderSongList();
   root.onclick = (e) => {
-    const a = e.target.closest('[data-a]')?.dataset.a;
+    const hit = e.target.closest('[data-a]');
+    const a = hit?.dataset.a;
     if (a === 'close') closeSongBrowser();
     else if (a === 'folder') window.AndroidLockscreen.pickSongFolder();
+    else if (a === 'back') showSongFolders();
+    else if (a === 'open') openSongFolder(hit.dataset.tree, hit.textContent);
+    else if (a === 'remove') { window.AndroidLockscreen.removeSongFolder(hit.dataset.tree); showSongFolders(); }
     else if (a === 'system') { closeSongBrowser(); document.getElementById('songFileInput').click(); }
     else if (a === 'all') {
       const fresh = sb.shown.filter(f => !f.added);
@@ -4030,13 +4038,48 @@ function openSongBrowser() {
     } else if (a === 'add') {
       const chosen = sb.files.filter(f => sb.picked.has(f.id));
       if (!chosen.length) return;
-      try { localStorage.setItem('csb_last_pick', chosen[chosen.length - 1].id); } catch (err) {}
-      window.AndroidLockscreen.importSongs(JSON.stringify(chosen.map(f => [f.id, f.name, f.mime])));
+      try { localStorage.setItem('csb_last_pick_' + sb.tree, chosen[chosen.length - 1].id); } catch (err) {}
+      window.AndroidLockscreen.importSongs(sb.tree, JSON.stringify(chosen.map(f => [f.id, f.name, f.mime])));
       closeSongBrowser();
       showToast(L[10]);
     }
   };
-  window.AndroidLockscreen.listSongFolder();
+  showSongFolders();
+}
+function setSongView(songs, title) {
+  sb.root.classList.toggle('in-folder', songs);
+  sb.root.querySelector('.sb-title').textContent = title;
+}
+function showSongFolders() {
+  sb.tree = null;
+  setSongView(false, '');
+  const box = sb.root.querySelector('.sb-folders');
+  box.textContent = '';
+  JSON.parse(window.AndroidLockscreen.songFolders()).forEach(([tree, name]) => {
+    const row = document.createElement('div');
+    row.className = 'sb-row';
+    const open = document.createElement('span');
+    open.textContent = '📁 ' + name;
+    const del = document.createElement('button');
+    del.textContent = '✕';
+    open.dataset.a = 'open';
+    del.dataset.a = 'remove';
+    open.dataset.tree = del.dataset.tree = tree;
+    row.append(open, del);
+    box.appendChild(row);
+  });
+}
+window.onFoldersChanged = function () { if (sb) showSongFolders(); };
+function openSongFolder(tree, name) {
+  sb.tree = tree;
+  sb.files = [];
+  sb.picked.clear();
+  sb.hasFolder = true;
+  setSongView(true, name);
+  sb.root.querySelector('input[type=search]').value = '';
+  sb.root.querySelector('.sb-list').innerHTML = `<p>${sb.L[10]}</p>`;
+  updateSongCount();
+  window.AndroidLockscreen.listSongFolder(tree);
 }
 function closeSongBrowser() {
   if (sb) sb.root.remove();
@@ -4046,6 +4089,7 @@ window.onSongFolder = function (json) {
   if (!sb) return;
   let info;
   try { info = JSON.parse(json); } catch (e) { return; }
+  if (info.tree && info.tree !== sb.tree) return; // पुराने फ़ोल्डर का देर से आया जवाब
   const channels = state.pages.flatMap(p => p.channels);
   const srcs = new Set(channels.map(c => c.src).filter(Boolean));
   const oldNames = new Set(channels.filter(c => !c.src).map(c => c.name)); // पुराने जोड़े गीत नाम से
@@ -4054,7 +4098,6 @@ window.onSongFolder = function (json) {
   })).sort((a, b) => (a.dir + a.name).localeCompare(b.dir + b.name, undefined, { numeric: true }));
   sb.picked.clear();
   sb.hasFolder = !!info.files;
-  sb.root.querySelector('.sb-title').textContent = info.folder || '📁';
   renderSongList();
   sb.root.querySelector('.sb-last')?.scrollIntoView({ block: 'center' });
 };
@@ -4066,10 +4109,10 @@ function renderSongList(keep) {
   const q = root.querySelector('input[type=search]').value.trim().toLowerCase();
   const onlyNew = root.querySelector('input[type=checkbox]').checked;
   let last = null;
-  try { last = localStorage.getItem('csb_last_pick'); } catch (e) {}
+  try { last = localStorage.getItem('csb_last_pick_' + sb.tree); } catch (e) {}
   sb.shown = sb.files.filter(f => (!onlyNew || !f.added) && (!q || (f.dir + f.name).toLowerCase().includes(q)));
   if (!sb.shown.length) {
-    list.innerHTML = sb.hasFolder ? `<p>${L[9]}</p>` : `<p><button data-a="folder">📁 ${L[1]}</button></p>`;
+    list.innerHTML = `<p>${L[9]}</p>`;
   }
   sb.shown.forEach(f => {
     const row = document.createElement('label');
