@@ -1,35 +1,35 @@
 [en]
-- New song list inside Add song: search, Added marks, resumes where you left off
+- Add several song folders, open any one to add songs, remove with ✕
 
 [ne]
-- Add song मा नयाँ गीत सूची: खोज, थपिएको चिन्ह, छोडेकै ठाउँबाट
+- धेरै गीत फोल्डर राख्नुहोस्, खोलेर गीत थप्नुहोस्, ✕ ले हटाउनुहोस्
 
 [hi]
-- Add song में नई गीत-सूची: खोज, जुड़े गीत का निशान, वहीं से जहाँ छोड़ा था
+- कई गीत-फ़ोल्डर रखें, खोलकर गीत जोड़ें, ✕ से हटाएँ
 
 [ur]
-- گانا شامل کرنے کی نئی فہرست: تلاش، شامل شدہ نشان
+- کئی فولڈر رکھیں، کھول کر گانے شامل کریں، ✕ سے ہٹائیں
 
 [zh]
-- 添加歌曲新增列表：搜索、已添加标记、接着上次位置
+- 可添加多个歌曲文件夹，打开后添加歌曲，点 ✕ 移除
 
 [es]
-- Nueva lista al añadir canciones: búsqueda y marcas
+- Varias carpetas: ábrelas para añadir canciones y quítalas con ✕
 
 [ar]
-- قائمة جديدة لإضافة الأغاني مع بحث وعلامات
+- أضف عدة مجلدات وافتحها لإضافة الأغاني وأزلها بـ ✕
 
 [fr]
-- Nouvelle liste d’ajout : recherche et repères
+- Plusieurs dossiers : ouvrez-les pour ajouter, retirez avec ✕
 
 [bn]
-- গান যোগ করার নতুন তালিকা: খোঁজা ও চিহ্ন
+- একাধিক ফোল্ডার রাখুন, খুলে গান যোগ করুন, ✕ দিয়ে সরান
 
 [pt]
-- Nova lista para adicionar músicas, com busca e marcas
+- Várias pastas: abra para adicionar músicas e remova com ✕
 
 [id]
-- Daftar baru saat menambah lagu, dengan pencarian dan tanda
+- Simpan beberapa folder, buka untuk menambah lagu, hapus dengan ✕
 
 [ru]
-- Новый список добавления песен: поиск и отметки
+- Несколько папок: откройте и добавьте песни, удаляйте кнопкой ✕
