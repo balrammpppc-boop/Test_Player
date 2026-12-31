@@ -1,59 +1,35 @@
 [en]
-- .mpeg and .mpg audio files can now be added
-- A new install opens in English; your chosen language is kept
-- Smaller song numbers
+- New song list inside Add song: search, Added marks, resumes where you left off
 
 [ne]
-- अब .mpeg र .mpg अडियो फाइल थप्न सकिन्छ
-- नयाँ install English मा खुल्छ; तपाईंले रोजेको भाषा कायम रहन्छ
-- गीतका नम्बर साना बनाइयो
+- Add song मा नयाँ गीत सूची: खोज, थपिएको चिन्ह, छोडेकै ठाउँबाट
 
 [hi]
-- अब .mpeg और .mpg audio फ़ाइलें जुड़ती हैं
-- नया install English में खुलता है; आपकी चुनी भाषा बनी रहती है
-- गीत के नंबर छोटे किए गए
+- Add song में नई गीत-सूची: खोज, जुड़े गीत का निशान, वहीं से जहाँ छोड़ा था
 
 [ur]
-- اب .mpeg اور .mpg آڈیو فائلیں شامل ہو سکتی ہیں
-- نئی انسٹال انگریزی میں کھلتی ہے؛ آپ کی منتخب زبان برقرار رہتی ہے
-- گانوں کے نمبر چھوٹے کیے گئے
+- گانا شامل کرنے کی نئی فہرست: تلاش، شامل شدہ نشان
 
 [zh]
-- 现在可以添加 .mpeg 和 .mpg 音频文件
-- 新安装默认显示英文；已选择的语言保持不变
-- 歌曲编号改小
+- 添加歌曲新增列表：搜索、已添加标记、接着上次位置
 
 [es]
-- Ahora se pueden añadir audios .mpeg y .mpg
-- Una instalación nueva se abre en inglés; se conserva el idioma elegido
-- Números de canción más pequeños
+- Nueva lista al añadir canciones: búsqueda y marcas
 
 [ar]
-- يمكن الآن إضافة ملفات .mpeg و .mpg الصوتية
-- التثبيت الجديد يفتح بالإنجليزية، ويبقى اختيارك للغة محفوظًا
-- أرقام الأغاني أصغر
+- قائمة جديدة لإضافة الأغاني مع بحث وعلامات
 
 [fr]
-- Les fichiers audio .mpeg et .mpg peuvent maintenant être ajoutés
-- Une nouvelle installation s’ouvre en anglais ; la langue choisie est conservée
-- Numéros de morceau plus petits
+- Nouvelle liste d’ajout : recherche et repères
 
 [bn]
-- এখন .mpeg ও .mpg অডিও ফাইল যোগ করা যায়
-- নতুন ইনস্টল ইংরেজিতে খোলে; আপনার বেছে নেওয়া ভাষা থাকে
-- গানের নম্বর ছোট করা হয়েছে
+- গান যোগ করার নতুন তালিকা: খোঁজা ও চিহ্ন
 
 [pt]
-- Agora é possível adicionar áudios .mpeg e .mpg
-- Uma nova instalação abre em inglês; o idioma escolhido é mantido
-- Números das músicas menores
+- Nova lista para adicionar músicas, com busca e marcas
 
 [id]
-- File audio .mpeg dan .mpg kini bisa ditambahkan
-- Instalasi baru terbuka dalam bahasa Inggris; bahasa pilihan Anda tetap
-- Nomor lagu diperkecil
+- Daftar baru saat menambah lagu, dengan pencarian dan tanda
 
 [ru]
-- Теперь можно добавлять аудиофайлы .mpeg и .mpg
-- Новая установка открывается на английском; выбранный язык сохраняется
-- Номера песен стали меньше
+- Новый список добавления песен: поиск и отметки
