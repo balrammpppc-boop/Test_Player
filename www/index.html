@@ -541,6 +541,18 @@
   .ch-num { display: inline-block; min-width: 16px; margin-left: 4px; padding: 0 3px; border-radius: 4px; font-size: 11px; line-height: 1.2; font-weight: 700; letter-spacing: 0; }
   .ch-num.done { background: #2e7d32; border-color: #2e7d32; color: #fff; }
   .ch-num.now { background: #ffb300; border-color: #ffb300; color: #000; }
+  .sb { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 10px calc(env(safe-area-inset-bottom, 0px) + 10px); background: #14161a; color: #fff; }
+  .sb button { background: #2a2f37; color: #fff; border: 1px solid #555; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+  .sb-bar { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 13px; }
+  .sb-title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .sb input[type=search] { padding: 9px; border-radius: 8px; border: 1px solid #555; background: #20242b; color: #fff; font-size: 14px; }
+  .sb-list { flex: 1; overflow-y: auto; }
+  .sb-row { display: flex; gap: 10px; align-items: center; padding: 11px 4px; border-bottom: 1px solid #2c3038; font-size: 14px; }
+  .sb-row span { flex: 1; word-break: break-word; }
+  .sb-row small { color: #6fd58a; text-align: right; }
+  .sb-last { background: #3a2f10; }
+  .sb .sb-add { background: #ffb300; color: #000; font-weight: 800; font-size: 15px; padding: 12px; }
+  .sb .sb-add:disabled { opacity: .45; }
 </style>
 </head>
 <body>
@@ -3970,7 +3982,10 @@ function renderChannels() {
   const addSongSub = document.createElement('div');
   addSongSub.className = 'add-sub';
   addSongSub.innerHTML = `<span style="font-size:26px;">+</span><span>${escHtml(t('addSong'))}</span>`;
-  addSongSub.onclick = () => document.getElementById('songFileInput').click();
+  addSongSub.onclick = () => {
+    if (window.AndroidLockscreen && typeof window.AndroidLockscreen.listSongFolder === 'function') openSongBrowser();
+    else document.getElementById('songFileInput').click();
+  };
   const addFolderSub = document.createElement('div');
   addFolderSub.className = 'add-sub';
   addFolderSub.innerHTML = `<span style="font-size:22px;">📁</span><span>${escHtml(t('addFolder'))}</span>`;
@@ -3983,6 +3998,100 @@ function renderChannels() {
   container.scrollLeft = keepScroll;
 
   updatePageTotalTimerDisplay();
+}
+
+const SB_TEXT = {"en":["Change folder","Choose folder","Search songs","Only not added","Select all","Add ({n})","Added","Last picked","Phone file picker","No songs found","Loading…"],"ne":["फोल्डर बदल्नुहोस्","फोल्डर छान्नुहोस्","गीत खोज्नुहोस्","नथपिएका मात्र","सबै छान्नुहोस्","थप्नुहोस् ({n})","थपिसकियो","पछिल्लो पटक यहाँसम्म","फोनको फाइल पिकर","गीत भेटिएन","लोड हुँदै…"],"hi":["फ़ोल्डर बदलें","फ़ोल्डर चुनें","गीत खोजें","सिर्फ़ न जोड़े गए","सब चुनें","जोड़ें ({n})","जुड़ चुका","पिछली बार यहाँ तक","फ़ोन का फ़ाइल पिकर","कोई गीत नहीं मिला","लोड हो रहा है…"],"ur":["فولڈر بدلیں","فولڈر منتخب کریں","گانے تلاش کریں","صرف نئے","سب منتخب کریں","شامل کریں ({n})","شامل ہے","پچھلی بار یہاں تک","فون کا فائل پکر","کوئی گانا نہیں ملا","لوڈ ہو رہا ہے…"],"zh":["更换文件夹","选择文件夹","搜索歌曲","仅未添加","全选","添加 ({n})","已添加","上次选到这里","手机文件选择器","未找到歌曲","加载中…"],"es":["Cambiar carpeta","Elegir carpeta","Buscar canciones","Solo no añadidas","Marcar todo","Añadir ({n})","Añadida","Última elegida","Selector del teléfono","No hay canciones","Cargando…"],"ar":["تغيير المجلد","اختر مجلدًا","بحث عن أغنية","غير المضافة فقط","تحديد الكل","إضافة ({n})","مضافة","آخر اختيار","منتقي ملفات الهاتف","لا توجد أغانٍ","جارٍ التحميل…"],"fr":["Changer de dossier","Choisir un dossier","Rechercher","Non ajoutés seulement","Tout choisir","Ajouter ({n})","Ajouté","Dernier choix","Sélecteur du téléphone","Aucun morceau","Chargement…"],"bn":["ফোল্ডার বদলান","ফোল্ডার বাছুন","গান খুঁজুন","শুধু যোগ না করা","সব বাছুন","যোগ করুন ({n})","যোগ হয়েছে","শেষবার এখান পর্যন্ত","ফোনের ফাইল পিকার","কোনো গান নেই","লোড হচ্ছে…"],"pt":["Trocar pasta","Escolher pasta","Buscar músicas","Só não adicionadas","Marcar todas","Adicionar ({n})","Adicionada","Última escolhida","Seletor do telefone","Nenhuma música","Carregando…"],"id":["Ganti folder","Pilih folder","Cari lagu","Belum ditambah saja","Pilih semua","Tambah ({n})","Sudah ada","Terakhir dipilih","Pemilih file ponsel","Lagu tidak ada","Memuat…"],"ru":["Сменить папку","Выбрать папку","Поиск песен","Только новые","Выбрать все","Добавить ({n})","Добавлено","Выбрано в прошлый раз","Выбор файлов телефона","Песни не найдены","Загрузка…"]};
+
+// ==================== ऐप के अंदर गीत-सूची (Add Song) ====================
+let sb = null;
+function openSongBrowser() {
+  if (sb) return;
+  const L = SB_TEXT[curLang()] || SB_TEXT.en;
+  const root = document.createElement('div');
+  root.className = 'sb';
+  root.innerHTML = `<div class="sb-bar"><b class="sb-title">${L[10]}</b><button data-a="folder">📁 ${L[0]}</button><button data-a="close">✕</button></div>
+    <input type="search" placeholder="${L[2]}">
+    <div class="sb-bar"><label><input type="checkbox"> ${L[3]}</label><button data-a="all">${L[4]}</button><button data-a="system">${L[8]}</button></div>
+    <div class="sb-list"></div><button class="sb-add" data-a="add" disabled>${L[5].replace('{n}', 0)}</button>`;
+  document.body.appendChild(root);
+  sb = { root, L, files: [], picked: new Set(), shown: [] };
+  root.querySelector('input[type=search]').oninput = () => renderSongList();
+  root.querySelector('input[type=checkbox]').onchange = () => renderSongList();
+  root.onclick = (e) => {
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'close') closeSongBrowser();
+    else if (a === 'folder') window.AndroidLockscreen.pickSongFolder();
+    else if (a === 'system') { closeSongBrowser(); document.getElementById('songFileInput').click(); }
+    else if (a === 'all') {
+      const fresh = sb.shown.filter(f => !f.added);
+      const off = fresh.every(f => sb.picked.has(f.id));
+      fresh.forEach(f => off ? sb.picked.delete(f.id) : sb.picked.add(f.id));
+      renderSongList(true);
+    } else if (a === 'add') {
+      const chosen = sb.files.filter(f => sb.picked.has(f.id));
+      if (!chosen.length) return;
+      try { localStorage.setItem('csb_last_pick', chosen[chosen.length - 1].id); } catch (err) {}
+      window.AndroidLockscreen.importSongs(JSON.stringify(chosen.map(f => [f.id, f.name, f.mime])));
+      closeSongBrowser();
+      showToast(L[10]);
+    }
+  };
+  window.AndroidLockscreen.listSongFolder();
+}
+function closeSongBrowser() {
+  if (sb) sb.root.remove();
+  sb = null;
+}
+window.onSongFolder = function (json) {
+  if (!sb) return;
+  let info;
+  try { info = JSON.parse(json); } catch (e) { return; }
+  const channels = state.pages.flatMap(p => p.channels);
+  const srcs = new Set(channels.map(c => c.src).filter(Boolean));
+  const oldNames = new Set(channels.filter(c => !c.src).map(c => c.name)); // पुराने जोड़े गीत नाम से
+  sb.files = (info.files || []).map(([id, name, mime, size, dir]) => ({
+    id, name, mime, dir, added: srcs.has(name + '|' + size) || oldNames.has(name.replace(/\.[^/.]+$/, ''))
+  })).sort((a, b) => (a.dir + a.name).localeCompare(b.dir + b.name, undefined, { numeric: true }));
+  sb.picked.clear();
+  sb.hasFolder = !!info.files;
+  sb.root.querySelector('.sb-title').textContent = info.folder || '📁';
+  renderSongList();
+  sb.root.querySelector('.sb-last')?.scrollIntoView({ block: 'center' });
+};
+function renderSongList(keep) {
+  const { root, L } = sb;
+  const list = root.querySelector('.sb-list');
+  const top = keep ? list.scrollTop : 0;
+  list.textContent = '';
+  const q = root.querySelector('input[type=search]').value.trim().toLowerCase();
+  const onlyNew = root.querySelector('input[type=checkbox]').checked;
+  let last = null;
+  try { last = localStorage.getItem('csb_last_pick'); } catch (e) {}
+  sb.shown = sb.files.filter(f => (!onlyNew || !f.added) && (!q || (f.dir + f.name).toLowerCase().includes(q)));
+  if (!sb.shown.length) {
+    list.innerHTML = sb.hasFolder ? `<p>${L[9]}</p>` : `<p><button data-a="folder">📁 ${L[1]}</button></p>`;
+  }
+  sb.shown.forEach(f => {
+    const row = document.createElement('label');
+    row.className = 'sb-row' + (f.id === last ? ' sb-last' : '');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = sb.picked.has(f.id);
+    box.onchange = () => { box.checked ? sb.picked.add(f.id) : sb.picked.delete(f.id); updateSongCount(); };
+    const name = document.createElement('span');
+    name.textContent = `${sb.files.indexOf(f) + 1}. ${f.dir}${f.name}`;
+    row.append(box, name);
+    const tags = [f.added ? '✓ ' + L[6] : '', f.id === last ? '← ' + L[7] : ''].filter(Boolean).join(' ');
+    if (tags) { const tag = document.createElement('small'); tag.textContent = tags; row.append(tag); }
+    list.appendChild(row);
+  });
+  list.scrollTop = top;
+  updateSongCount();
+}
+function updateSongCount() {
+  const btn = sb.root.querySelector('.sb-add');
+  btn.textContent = sb.L[5].replace('{n}', sb.picked.size);
+  btn.disabled = !sb.picked.size;
 }
 
 // ==================== FAST ADD / REPLACE SONGS ====================
@@ -4054,6 +4163,7 @@ async function addSongFiles(files, skipped, fromFolder) {
       ch: {
         id: chId,
         fileId,
+        src: file.name + '|' + file.size, // "Added" पहचानने के लिए
         name: file.name.replace(/\.[^/.]+$/, ''),
         duration: dur,
         peaks: null,
