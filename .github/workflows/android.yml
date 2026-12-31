@@ -288,6 +288,7 @@ jobs:
               private NativeAudio nativeAudio;
               private UpdateManager updateManager;
               private ActivityResultLauncher<Uri> folderLauncher;
+              private boolean browsePicking = false;
 
               @Override
               public void onCreate(Bundle savedInstanceState) {
@@ -301,7 +302,10 @@ jobs:
                   }
 
                   folderLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), uri -> {
-                      if (uri != null && nativeAudio != null) {
+                      if (uri != null && browsePicking) {
+                          FolderImporter.remember(this, uri);
+                          FolderImporter.list(this, this::runJs);
+                      } else if (uri != null && nativeAudio != null) {
                           FolderImporter.importTree(this, uri, nativeAudio, this::runJs);
                       }
                   });
@@ -519,8 +523,24 @@ jobs:
                   @JavascriptInterface
                   public void pickFolder() {
                       runOnUiThread(() -> {
+                          browsePicking = false;
                           if (folderLauncher != null) folderLauncher.launch(null);
                       });
+                  }
+                  @JavascriptInterface
+                  public void listSongFolder() {
+                      FolderImporter.list(MainActivity.this, MainActivity.this::runJs);
+                  }
+                  @JavascriptInterface
+                  public void pickSongFolder() {
+                      runOnUiThread(() -> {
+                          browsePicking = true;
+                          if (folderLauncher != null) folderLauncher.launch(null);
+                      });
+                  }
+                  @JavascriptInterface
+                  public void importSongs(String selection) {
+                      if (nativeAudio != null) FolderImporter.importSelected(MainActivity.this, nativeAudio, MainActivity.this::runJs, selection);
                   }
                   @JavascriptInterface
                   public String getVersion() {
@@ -1479,22 +1499,23 @@ jobs:
                   return false;
               }
 
-              private static void walk(Context ctx, Uri tree, String docId, List<String[]> out, int[] skipped) {
+              private static void walk(Context ctx, Uri tree, String docId, String dir, List<String[]> out, int[] skipped) {
                   Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, docId);
                   Cursor c = null;
                   try {
                       c = ctx.getContentResolver().query(children, new String[] {
                           DocumentsContract.Document.COLUMN_DOCUMENT_ID,
                           DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-                          DocumentsContract.Document.COLUMN_MIME_TYPE
+                          DocumentsContract.Document.COLUMN_MIME_TYPE,
+                          DocumentsContract.Document.COLUMN_SIZE
                       }, null, null, null);
                       if (c == null) return;
                       while (c.moveToNext()) {
                           String id = c.getString(0);
                           String name = c.getString(1);
                           String mime = c.getString(2);
-                          if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) walk(ctx, tree, id, out, skipped);
-                          else if (isAudio(name, mime)) out.add(new String[] { id, name, mime == null ? "" : mime });
+                          if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) walk(ctx, tree, id, dir + name + "/", out, skipped);
+                          else if (isAudio(name, mime)) out.add(new String[] { id, name, mime == null ? "" : mime, String.valueOf(c.getLong(3)), dir });
                           else skipped[0]++;
                       }
                   } catch (Exception e) {
@@ -1516,6 +1537,100 @@ jobs:
                   return b.append('"').toString();
               }
 
+              public static void remember(Context ctx, Uri tree) {
+                  try {
+                      ctx.getContentResolver().takePersistableUriPermission(tree, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                  } catch (Exception e) {
+                      // अनुमति इस बार के लिए रहेगी
+                  }
+                  ctx.getSharedPreferences("csb_browser", Context.MODE_PRIVATE).edit().putString("tree", tree.toString()).apply();
+              }
+
+              private static Uri saved(Context ctx) {
+                  String s = ctx.getSharedPreferences("csb_browser", Context.MODE_PRIVATE).getString("tree", null);
+                  return s == null ? null : Uri.parse(s);
+              }
+
+              public static void list(final Context ctx, final Js js) {
+                  new Thread(new Runnable() {
+                      @Override
+                      public void run() {
+                          StringBuilder json = new StringBuilder("{");
+                          try {
+                              Uri tree = saved(ctx);
+                              if (tree != null) {
+                                  String root = DocumentsContract.getTreeDocumentId(tree);
+                                  List<String[]> found = new ArrayList<String[]>();
+                                  walk(ctx, tree, root, "", found, new int[] { 0 });
+                                  String folder = root.substring(Math.max(root.lastIndexOf('/'), root.lastIndexOf(':')) + 1);
+                                  json.append("\"folder\":").append(quote(folder)).append(",\"files\":[");
+                                  for (int i = 0; i < found.size(); i++) {
+                                      String[] f = found.get(i);
+                                      if (i > 0) json.append(',');
+                                      json.append('[').append(quote(f[0])).append(',').append(quote(f[1])).append(',')
+                                          .append(quote(f[2])).append(',').append(f[3]).append(',').append(quote(f[4])).append(']');
+                                  }
+                                  json.append(']');
+                              }
+                          } catch (Exception e) {
+                              json = new StringBuilder("{");
+                          }
+                          js.run("if (window.onSongFolder) window.onSongFolder(" + quote(json.append('}').toString()) + ");");
+                      }
+                  }).start();
+              }
+
+              public static void importSelected(final Context ctx, final NativeAudio audio, final Js js, final String selection) {
+                  new Thread(new Runnable() {
+                      @Override
+                      public void run() {
+                          Uri tree = saved(ctx);
+                          if (tree == null) return;
+                          List<String[]> chosen = new ArrayList<String[]>();
+                          try {
+                              org.json.JSONArray a = new org.json.JSONArray(selection);
+                              for (int i = 0; i < a.length(); i++) {
+                                  org.json.JSONArray f = a.getJSONArray(i);
+                                  chosen.add(new String[] { f.getString(0), f.getString(1), f.getString(2) });
+                              }
+                          } catch (Exception e) {
+                              return;
+                          }
+                          copyAndSend(ctx, tree, audio, js, chosen, new int[] { 0 });
+                      }
+                  }).start();
+              }
+
+              private static void copyAndSend(Context ctx, Uri tree, NativeAudio audio, Js js, List<String[]> found, int[] skipped) {
+              StringBuilder json = new StringBuilder("{\"files\":[");
+              int n = 0;
+              long stamp = System.currentTimeMillis();
+              for (String[] f : found) {
+                  String fileId = "imp_" + stamp + "_" + n;
+                  File dst = audio.importTarget(fileId);
+                  long size = 0;
+                  try (InputStream in = ctx.getContentResolver().openInputStream(DocumentsContract.buildDocumentUriUsingTree(tree, f[0]));
+                       FileOutputStream out = new FileOutputStream(dst)) {
+                      if (in == null) { skipped[0]++; continue; }
+                      byte[] buf = new byte[65536];
+                      int r;
+                      while ((r = in.read(buf)) > 0) { out.write(buf, 0, r); size += r; }
+                  } catch (Exception e) {
+                      dst.delete();
+                      skipped[0]++;
+                      continue;
+                  }
+                  if (n > 0) json.append(',');
+                  json.append("{\"path\":").append(quote(fileId))
+                      .append(",\"name\":").append(quote(f[1]))
+                      .append(",\"mime\":").append(quote(f[2]))
+                      .append(",\"size\":").append(size).append('}');
+                  n++;
+              }
+              json.append("],\"skipped\":").append(skipped[0]).append('}');
+              js.run("if (window.onNativeFolder) window.onNativeFolder(" + quote(json.toString()) + ");");
+              }
+
               public static void importTree(final Context ctx, final Uri tree, final NativeAudio audio, final Js js) {
                   new Thread(new Runnable() {
                       @Override
@@ -1523,7 +1638,7 @@ jobs:
                           List<String[]> found = new ArrayList<String[]>();
                           int[] skipped = new int[] { 0 };
                           try {
-                              walk(ctx, tree, DocumentsContract.getTreeDocumentId(tree), found, skipped);
+                              walk(ctx, tree, DocumentsContract.getTreeDocumentId(tree), "", found, skipped);
                           } catch (Exception e) {
                               // खाली सूची भेजी जाएगी
                           }
@@ -1531,33 +1646,7 @@ jobs:
                               @Override
                               public int compare(String[] a, String[] b) { return a[1].compareToIgnoreCase(b[1]); }
                           });
-                          StringBuilder json = new StringBuilder("{\"files\":[");
-                          int n = 0;
-                          long stamp = System.currentTimeMillis();
-                          for (String[] f : found) {
-                              String fileId = "imp_" + stamp + "_" + n;
-                              File dst = audio.importTarget(fileId);
-                              long size = 0;
-                              try (InputStream in = ctx.getContentResolver().openInputStream(DocumentsContract.buildDocumentUriUsingTree(tree, f[0]));
-                                   FileOutputStream out = new FileOutputStream(dst)) {
-                                  if (in == null) { skipped[0]++; continue; }
-                                  byte[] buf = new byte[65536];
-                                  int r;
-                                  while ((r = in.read(buf)) > 0) { out.write(buf, 0, r); size += r; }
-                              } catch (Exception e) {
-                                  dst.delete();
-                                  skipped[0]++;
-                                  continue;
-                              }
-                              if (n > 0) json.append(',');
-                              json.append("{\"path\":").append(quote(fileId))
-                                  .append(",\"name\":").append(quote(f[1]))
-                                  .append(",\"mime\":").append(quote(f[2]))
-                                  .append(",\"size\":").append(size).append('}');
-                              n++;
-                          }
-                          json.append("],\"skipped\":").append(skipped[0]).append('}');
-                          js.run("if (window.onNativeFolder) window.onNativeFolder(" + quote(json.toString()) + ");");
+                          copyAndSend(ctx, tree, audio, js, found, skipped);
                       }
                   }).start();
               }
