@@ -304,7 +304,7 @@ jobs:
                   folderLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), uri -> {
                       if (uri != null && browsePicking) {
                           FolderImporter.remember(this, uri);
-                          FolderImporter.list(this, this::runJs);
+                          runJs("if (window.onFoldersChanged) window.onFoldersChanged();");
                       } else if (uri != null && nativeAudio != null) {
                           FolderImporter.importTree(this, uri, nativeAudio, this::runJs);
                       }
@@ -528,8 +528,16 @@ jobs:
                       });
                   }
                   @JavascriptInterface
-                  public void listSongFolder() {
-                      FolderImporter.list(MainActivity.this, MainActivity.this::runJs);
+                  public void listSongFolder(String tree) {
+                      FolderImporter.list(MainActivity.this, tree, MainActivity.this::runJs);
+                  }
+                  @JavascriptInterface
+                  public String songFolders() {
+                      return FolderImporter.folders(MainActivity.this);
+                  }
+                  @JavascriptInterface
+                  public void removeSongFolder(String tree) {
+                      FolderImporter.forget(MainActivity.this, tree);
                   }
                   @JavascriptInterface
                   public void pickSongFolder() {
@@ -539,8 +547,8 @@ jobs:
                       });
                   }
                   @JavascriptInterface
-                  public void importSongs(String selection) {
-                      if (nativeAudio != null) FolderImporter.importSelected(MainActivity.this, nativeAudio, MainActivity.this::runJs, selection);
+                  public void importSongs(String tree, String selection) {
+                      if (nativeAudio != null) FolderImporter.importSelected(MainActivity.this, nativeAudio, MainActivity.this::runJs, tree, selection);
                   }
                   @JavascriptInterface
                   public String getVersion() {
@@ -1537,33 +1545,69 @@ jobs:
                   return b.append('"').toString();
               }
 
+              private static List<String> trees(Context ctx) {
+                  List<String> out = new ArrayList<String>();
+                  android.content.SharedPreferences p = ctx.getSharedPreferences("csb_browser", Context.MODE_PRIVATE);
+                  String all = p.getString("trees", p.getString("tree", ""));
+                  for (String t : all.split("\n")) if (t.length() > 0) out.add(t);
+                  return out;
+              }
+
+              private static void store(Context ctx, List<String> list) {
+                  StringBuilder b = new StringBuilder();
+                  for (String t : list) b.append(t).append('\n');
+                  ctx.getSharedPreferences("csb_browser", Context.MODE_PRIVATE).edit().putString("trees", b.toString()).apply();
+              }
+
               public static void remember(Context ctx, Uri tree) {
                   try {
                       ctx.getContentResolver().takePersistableUriPermission(tree, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
                   } catch (Exception e) {
                       // अनुमति इस बार के लिए रहेगी
                   }
-                  ctx.getSharedPreferences("csb_browser", Context.MODE_PRIVATE).edit().putString("tree", tree.toString()).apply();
+                  List<String> list = trees(ctx);
+                  if (!list.contains(tree.toString())) list.add(tree.toString());
+                  store(ctx, list);
               }
 
-              private static Uri saved(Context ctx) {
-                  String s = ctx.getSharedPreferences("csb_browser", Context.MODE_PRIVATE).getString("tree", null);
-                  return s == null ? null : Uri.parse(s);
+              public static void forget(Context ctx, String tree) {
+                  try {
+                      ctx.getContentResolver().releasePersistableUriPermission(Uri.parse(tree), android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                  } catch (Exception e) {
+                      // पहले ही हट चुकी
+                  }
+                  List<String> list = trees(ctx);
+                  list.remove(tree);
+                  store(ctx, list);
               }
 
-              public static void list(final Context ctx, final Js js) {
+              private static String folderName(Uri tree) {
+                  String root = DocumentsContract.getTreeDocumentId(tree);
+                  return root.substring(Math.max(root.lastIndexOf('/'), root.lastIndexOf(':')) + 1);
+              }
+
+              public static String folders(Context ctx) {
+                  StringBuilder json = new StringBuilder("[");
+                  for (String t : trees(ctx)) {
+                      if (json.length() > 1) json.append(',');
+                      json.append('[').append(quote(t)).append(',').append(quote(folderName(Uri.parse(t)))).append(']');
+                  }
+                  return json.append(']').toString();
+              }
+
+              public static void list(final Context ctx, final String treeUri, final Js js) {
                   new Thread(new Runnable() {
                       @Override
                       public void run() {
                           StringBuilder json = new StringBuilder("{");
                           try {
-                              Uri tree = saved(ctx);
-                              if (tree != null) {
+                              Uri tree = Uri.parse(treeUri);
+                              if (trees(ctx).contains(treeUri)) {
                                   String root = DocumentsContract.getTreeDocumentId(tree);
                                   List<String[]> found = new ArrayList<String[]>();
                                   walk(ctx, tree, root, "", found, new int[] { 0 });
-                                  String folder = root.substring(Math.max(root.lastIndexOf('/'), root.lastIndexOf(':')) + 1);
-                                  json.append("\"folder\":").append(quote(folder)).append(",\"files\":[");
+                                  String folder = folderName(tree);
+                                  json.append("\"tree\":").append(quote(treeUri)).append(",\"folder\":").append(quote(folder)).append(",\"files\":[");
                                   for (int i = 0; i < found.size(); i++) {
                                       String[] f = found.get(i);
                                       if (i > 0) json.append(',');
@@ -1580,12 +1624,12 @@ jobs:
                   }).start();
               }
 
-              public static void importSelected(final Context ctx, final NativeAudio audio, final Js js, final String selection) {
+              public static void importSelected(final Context ctx, final NativeAudio audio, final Js js, final String treeUri, final String selection) {
                   new Thread(new Runnable() {
                       @Override
                       public void run() {
-                          Uri tree = saved(ctx);
-                          if (tree == null) return;
+                          Uri tree = Uri.parse(treeUri);
+                          if (!trees(ctx).contains(treeUri)) return;
                           List<String[]> chosen = new ArrayList<String[]>();
                           try {
                               org.json.JSONArray a = new org.json.JSONArray(selection);
