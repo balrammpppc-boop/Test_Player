@@ -1550,13 +1550,17 @@ jobs:
                   android.content.SharedPreferences p = ctx.getSharedPreferences("csb_browser", Context.MODE_PRIVATE);
                   String all = p.getString("trees", p.getString("tree", ""));
                   for (String t : all.split("\n")) if (t.length() > 0) out.add(t);
+                  for (android.content.UriPermission u : ctx.getContentResolver().getPersistedUriPermissions()) {
+                      String t = u.getUri().toString();
+                      if (u.isReadPermission() && !out.contains(t)) out.add(t);
+                  }
                   return out;
               }
 
               private static void store(Context ctx, List<String> list) {
                   StringBuilder b = new StringBuilder();
                   for (String t : list) b.append(t).append('\n');
-                  ctx.getSharedPreferences("csb_browser", Context.MODE_PRIVATE).edit().putString("trees", b.toString()).apply();
+                  ctx.getSharedPreferences("csb_browser", Context.MODE_PRIVATE).edit().putString("trees", b.toString()).commit();
               }
 
               public static void remember(Context ctx, Uri tree) {
@@ -1620,9 +1624,49 @@ jobs:
                               json = new StringBuilder("{");
                           }
                           js.run("if (window.onSongFolder) window.onSongFolder(" + quote(json.append('}').toString()) + ");");
+                          sendDurations(ctx, treeUri, js);
                       }
                   }).start();
               }
+
+          private static volatile int durationRun = 0;
+
+          private static void sendDurations(Context ctx, String treeUri, Js js) {
+              int run = ++durationRun;
+              if (!trees(ctx).contains(treeUri)) return;
+              Uri tree = Uri.parse(treeUri);
+              List<String[]> found = new ArrayList<String[]>();
+              walk(ctx, tree, DocumentsContract.getTreeDocumentId(tree), "", found, new int[] { 0 });
+              android.content.SharedPreferences cache = ctx.getSharedPreferences("csb_durations", Context.MODE_PRIVATE);
+              android.content.SharedPreferences.Editor edit = cache.edit();
+              StringBuilder batch = new StringBuilder();
+              int count = 0;
+              for (int i = 0; i < found.size() && run == durationRun; i++) {
+                  String[] f = found.get(i);
+                  String key = f[0] + "|" + f[3];
+                  int sec = cache.getInt(key, -1);
+                  if (sec < 0) {
+                      android.media.MediaMetadataRetriever m = new android.media.MediaMetadataRetriever();
+                      try {
+                          m.setDataSource(ctx, DocumentsContract.buildDocumentUriUsingTree(tree, f[0]));
+                          sec = (int) (Long.parseLong(m.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)) / 1000);
+                      } catch (Exception e) {
+                          sec = 0;
+                      } finally {
+                          try { m.release(); } catch (Exception e) { }
+                      }
+                      edit.putInt(key, sec);
+                  }
+                  if (batch.length() > 0) batch.append(',');
+                  batch.append('[').append(quote(f[0])).append(',').append(sec).append(']');
+                  if (++count % 20 == 0 || i == found.size() - 1) {
+                      edit.apply();
+                      js.run("if (window.onSongDurations) window.onSongDurations([" + batch + "]);");
+                      batch.setLength(0);
+                  }
+              }
+              edit.apply();
+          }
 
               public static void importSelected(final Context ctx, final NativeAudio audio, final Js js, final String treeUri, final String selection) {
                   new Thread(new Runnable() {
