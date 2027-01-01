@@ -1,35 +1,35 @@
 [en]
-- Song lengths shown in folders; last folder opens directly; faster list
+- Fixed adding folders; newly added songs come into view
 
 [ne]
-- फोल्डरमा गीतको समय; पछिल्लो फोल्डर सिधै खुल्छ; छिटो सूची
+- फोल्डर थप्ने समस्या सच्याइयो; नयाँ थपिएका गीत अगाडि देखिन्छन्
 
 [hi]
-- फ़ोल्डर में गीत का समय; पिछला फ़ोल्डर सीधे खुलता है; तेज़ सूची
+- फ़ोल्डर जोड़ने की समस्या ठीक; नए जुड़े गीत सामने दिखते हैं
 
 [ur]
-- گانوں کا دورانیہ؛ پچھلا فولڈر براہ راست کھلتا ہے
+- فولڈر شامل کرنے کا مسئلہ حل؛ نئے گانے سامنے آتے ہیں
 
 [zh]
-- 文件夹显示时长；直接打开上次文件夹；列表更快
+- 修复添加文件夹；自动显示新添加的歌曲
 
 [es]
-- Duración visible; se abre la última carpeta; lista más rápida
+- Corregido añadir carpetas; se muestran las canciones nuevas
 
 [ar]
-- عرض مدة الأغاني وفتح آخر مجلد مباشرة وقائمة أسرع
+- إصلاح إضافة المجلدات وإظهار الأغاني الجديدة
 
 [fr]
-- Durées affichées ; dernier dossier ouvert ; liste plus rapide
+- Ajout de dossiers corrigé ; les nouveaux morceaux s’affichent
 
 [bn]
-- গানের সময় দেখা যায়; শেষ ফোল্ডার সরাসরি খোলে
+- ফোল্ডার যোগ করা ঠিক হয়েছে; নতুন গান সামনে দেখায়
 
 [pt]
-- Duração visível; última pasta abre direto; lista mais rápida
+- Correção ao adicionar pastas; novas músicas aparecem na tela
 
 [id]
-- Durasi lagu tampil; folder terakhir langsung terbuka
+- Perbaikan tambah folder; lagu baru langsung terlihat
 
 [ru]
-- Длительность песен; последняя папка открывается сразу
+- Исправлено добавление папок; новые песни видны сразу
