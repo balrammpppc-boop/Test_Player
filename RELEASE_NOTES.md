@@ -1,35 +1,35 @@
 [en]
-- Add several song folders, open any one to add songs, remove with ✕
+- Song lengths shown in folders; last folder opens directly; faster list
 
 [ne]
-- धेरै गीत फोल्डर राख्नुहोस्, खोलेर गीत थप्नुहोस्, ✕ ले हटाउनुहोस्
+- फोल्डरमा गीतको समय; पछिल्लो फोल्डर सिधै खुल्छ; छिटो सूची
 
 [hi]
-- कई गीत-फ़ोल्डर रखें, खोलकर गीत जोड़ें, ✕ से हटाएँ
+- फ़ोल्डर में गीत का समय; पिछला फ़ोल्डर सीधे खुलता है; तेज़ सूची
 
 [ur]
-- کئی فولڈر رکھیں، کھول کر گانے شامل کریں، ✕ سے ہٹائیں
+- گانوں کا دورانیہ؛ پچھلا فولڈر براہ راست کھلتا ہے
 
 [zh]
-- 可添加多个歌曲文件夹，打开后添加歌曲，点 ✕ 移除
+- 文件夹显示时长；直接打开上次文件夹；列表更快
 
 [es]
-- Varias carpetas: ábrelas para añadir canciones y quítalas con ✕
+- Duración visible; se abre la última carpeta; lista más rápida
 
 [ar]
-- أضف عدة مجلدات وافتحها لإضافة الأغاني وأزلها بـ ✕
+- عرض مدة الأغاني وفتح آخر مجلد مباشرة وقائمة أسرع
 
 [fr]
-- Plusieurs dossiers : ouvrez-les pour ajouter, retirez avec ✕
+- Durées affichées ; dernier dossier ouvert ; liste plus rapide
 
 [bn]
-- একাধিক ফোল্ডার রাখুন, খুলে গান যোগ করুন, ✕ দিয়ে সরান
+- গানের সময় দেখা যায়; শেষ ফোল্ডার সরাসরি খোলে
 
 [pt]
-- Várias pastas: abra para adicionar músicas e remova com ✕
+- Duração visível; última pasta abre direto; lista mais rápida
 
 [id]
-- Simpan beberapa folder, buka untuk menambah lagu, hapus dengan ✕
+- Durasi lagu tampil; folder terakhir langsung terbuka
 
 [ru]
-- Несколько папок: откройте и добавьте песни, удаляйте кнопкой ✕
+- Длительность песен; последняя папка открывается сразу
