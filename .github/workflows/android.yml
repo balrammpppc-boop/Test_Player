@@ -302,7 +302,7 @@ jobs:
                   }
 
                   folderLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), uri -> {
-                      if (uri != null && browsePicking) {
+                      if (uri != null && getSharedPreferences("csb_browser", MODE_PRIVATE).getBoolean("picking", browsePicking)) {
                           FolderImporter.remember(this, uri);
                           runJs("if (window.onFoldersChanged) window.onFoldersChanged();");
                       } else if (uri != null && nativeAudio != null) {
@@ -524,6 +524,7 @@ jobs:
                   public void pickFolder() {
                       runOnUiThread(() -> {
                           browsePicking = false;
+                          getSharedPreferences("csb_browser", MODE_PRIVATE).edit().putBoolean("picking", false).commit();
                           if (folderLauncher != null) folderLauncher.launch(null);
                       });
                   }
@@ -543,6 +544,7 @@ jobs:
                   public void pickSongFolder() {
                       runOnUiThread(() -> {
                           browsePicking = true;
+                          getSharedPreferences("csb_browser", MODE_PRIVATE).edit().putBoolean("picking", true).commit();
                           if (folderLauncher != null) folderLauncher.launch(null);
                       });
                   }
@@ -1593,8 +1595,10 @@ jobs:
               public static String folders(Context ctx) {
                   StringBuilder json = new StringBuilder("[");
                   for (String t : trees(ctx)) {
+                      String name;
+                      try { name = folderName(Uri.parse(t)); } catch (Exception e) { continue; }
                       if (json.length() > 1) json.append(',');
-                      json.append('[').append(quote(t)).append(',').append(quote(folderName(Uri.parse(t)))).append(']');
+                      json.append('[').append(quote(t)).append(',').append(quote(name)).append(']');
                   }
                   return json.append(']').toString();
               }
