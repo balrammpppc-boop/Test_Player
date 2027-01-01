@@ -3791,8 +3791,13 @@ function markSelectedStrip() {
 }
 
 // इस पेज पर बज रहा (नहीं तो आख़िरी बजा) गीत सामने लाएँ
+let justAdded = null; // { id, until }
 function scrollToCurrentSong() {
   const box = document.getElementById('channelsContainer');
+  if (justAdded && Date.now() < justAdded.until) {
+    const added = box.querySelector(`.channel-strip[data-ch-id="${justAdded.id}"]`);
+    if (added) { added.scrollIntoView({ block: 'nearest', inline: 'start' }); return; }
+  }
   const lastId = getActivePage().lastId;
   const el = box.querySelector('.channel-strip.playing') ||
     (lastId && box.querySelector(`.channel-strip[data-ch-id="${lastId}"]`));
@@ -4078,6 +4083,9 @@ function showSongFolders() {
   });
 }
 window.onFoldersChanged = function () { if (sb) showSongFolders(); };
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && sb && !sb.tree) setTimeout(() => { if (sb && !sb.tree) showSongFolders(); }, 500);
+});
 function openSongFolder(tree, name) {
   sb.tree = tree;
   sb.files = [];
@@ -4254,7 +4262,9 @@ async function addSongFiles(files, skipped, fromFolder) {
   // Push channels and render UI immediately so adding songs feels instant
   page.channels.push(...newItems.map(x => x.ch));
   saveState();
+  justAdded = { id: newItems[0].ch.id, until: Date.now() + 4000 };
   renderChannels();
+  setTimeout(scrollToCurrentSong, 400);
   showToast(fromFolder ? t('tFolderAdded', { n: newItems.length, s: skipped }) : t('tAdded', { n: newItems.length }));
 
   // Save to IndexedDB and compute waveform peaks in background
