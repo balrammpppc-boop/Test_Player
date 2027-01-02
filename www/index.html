@@ -557,6 +557,11 @@
   .sb-last { background: #3a2f10; }
   .sb .sb-add { background: #ffb300; color: #000; font-weight: 800; font-size: 15px; padding: 12px; }
   .sb .sb-add:disabled { opacity: .45; }
+  .channel-strip { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .channel-strip.multi { box-shadow: 0 0 0 3px #29b6f6 inset; background-image: linear-gradient(rgba(41,182,246,.25), rgba(41,182,246,.25)); }
+  #multiBar { position: fixed; left: 8px; right: 8px; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); z-index: 8000; display: flex; gap: 8px; align-items: center; overflow-x: auto; padding: 8px 10px; border-radius: 12px; background: #14161a; color: #fff; border: 1px solid #29b6f6; }
+  #multiBar button { flex: none; background: #2a2f37; color: #fff; border: 1px solid #555; border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  #multiBar b { flex: none; }
 </style>
 </head>
 <body>
@@ -1332,6 +1337,7 @@ window.lockscreenPause = function () {
 window.lockscreenStop = function () {
   csbLog('CardDismiss/Stop', 'playing=' + Array.from(players.values()).filter(p => p.isPlaying).length);
   cardDismissed = true;
+  listEndedPage = null;
   focusPausedIds = [];
   window._lastPausedIds = null;
   if (nativeEngine) { try { nativeEngine.setLinks(''); } catch (e) {} }
@@ -1418,10 +1424,11 @@ function createSilentWavUrl() {
 }
 
 let idleTimer = null;
+let listEndedPage = null; // सूची पूरी बज चुकी: Card का Play इसे शुरू से बजाएगा
 
 function goIdleIfStillIdle() {
   idleTimer = null;
-  const busy = Array.from(players.values()).some(p => p.isPlaying) ||
+  const busy = !!listEndedPage || Array.from(players.values()).some(p => p.isPlaying) ||
     (!!primaryTrackId && players.has(primaryTrackId)) ||
     state.pages.some(p => (p.timer && p.timer.armed) || p.channels.some(c => c.timer && c.timer.armed));
   if (busy) return;
@@ -2133,6 +2140,7 @@ function stopConflicting(chId, fadeSec, keepId = null) {
 
 function prepareAndStartPlayerSync(ch, rt, chId, opts = {}) {
   cancelFade(rt);
+  listEndedPage = null;
   const pg = findChannel(chId)?.page;
   if (pg && pg.channels[0]?.id === chId && (opts.manual || pg.channels.every(c => c.playedFile === c.fileId))) {
     pg.channels.forEach(c => delete c.playedFile);
@@ -2686,6 +2694,12 @@ function handleTrackEndedCore(chId, adoptedChId = null) {
 
   if (primaryTrackId === chId) {
     primaryTrackId = others.length ? others[0].chId : null;
+  }
+  if (!others.length && found && endModeOf(chId) === 'continue') {
+    // Card बना रहे, ताकि Play दबाने पर इसी पेज की सूची शुरू से बजे
+    listEndedPage = found.page.id;
+    lsUpdateCard(found.channel.name, found.page.name, false, 0, Math.round((found.channel.duration || 0) * 1000));
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
   }
   updateBackgroundKeepAlive();
   renderChannels();
@@ -3804,6 +3818,89 @@ function scrollToCurrentSong() {
   if (el) el.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 
+const multiSel = new Set(); // Hold से चुने गीत (double-tap वाले चयन से अलग)
+const MS_TEXT = {"en":["Move","Copy"],"hi":["भेजें","कॉपी"],"ne":["सार्नुहोस्","प्रतिलिपि"],"ur":["منتقل","کاپی"],"zh":["移动","复制"],"es":["Mover","Copiar"],"ar":["نقل","نسخ"],"fr":["Déplacer","Copier"],"bn":["সরান","কপি"],"pt":["Mover","Copiar"],"id":["Pindah","Salin"],"ru":["Переместить","Копия"]};
+
+function attachHold(strip, chId) {
+  let timer = null, held = false, x = 0, y = 0;
+  const cancel = () => { clearTimeout(timer); timer = null; };
+  strip.addEventListener('pointerdown', (e) => {
+    held = false;
+    if (e.target.closest('.ch-drag-handle, input')) return;
+    x = e.clientX; y = e.clientY;
+    timer = setTimeout(() => {
+      held = true;
+      multiSel.has(chId) ? multiSel.delete(chId) : multiSel.add(chId);
+      strip.classList.toggle('multi', multiSel.has(chId));
+      if (navigator.vibrate) navigator.vibrate(30);
+      paintMultiBar();
+    }, 600);
+  });
+  strip.addEventListener('pointermove', (e) => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) cancel(); });
+  strip.addEventListener('pointercancel', cancel);
+  strip.addEventListener('pointerup', (e) => { cancel(); if (held) e.stopPropagation(); }, true);
+  strip.addEventListener('click', (e) => { if (held) { e.stopPropagation(); e.preventDefault(); held = false; } }, true);
+  strip.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
+function paintMultiBar(choosing) {
+  [...multiSel].forEach(id => { if (!findChannel(id)) multiSel.delete(id); });
+  let bar = document.getElementById('multiBar');
+  if (!multiSel.size) { if (bar) bar.remove(); return; }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'multiBar'; document.body.appendChild(bar); }
+  bar.textContent = '';
+  const L = MS_TEXT[curLang()] || MS_TEXT.en;
+  const add = (text, fn) => { const b = document.createElement('button'); b.textContent = text; b.onclick = fn; bar.appendChild(b); };
+  const count = document.createElement('b');
+  count.textContent = '✔ ' + multiSel.size;
+  bar.appendChild(count);
+  if (!choosing) {
+    add('➡ ' + L[0], () => paintMultiBar('move'));
+    add('⧉ ' + L[1], () => paintMultiBar('copy'));
+  } else {
+    // जिस पेज पर भेजना है उसे चुनें
+    state.pages.filter(p => choosing === 'copy' || p.id !== getActivePage().id)
+      .forEach(p => add(p.name, () => sendSelected(p, choosing === 'copy')));
+  }
+  add('✕', () => { multiSel.clear(); paintMultiBar(); renderChannels(); });
+}
+
+async function sendSelected(target, copy) {
+  // पेज और गीत के क्रम में
+  const ids = state.pages.flatMap(p => p.channels.map(c => c.id)).filter(id => multiSel.has(id));
+  multiSel.clear();
+  paintMultiBar();
+  for (const [i, id] of ids.entries()) {
+    const found = findChannel(id);
+    if (!found) continue;
+    if (!copy) {
+      if (found.page.id === target.id) continue;
+      found.page.channels = found.page.channels.filter(c => c.id !== id);
+      target.channels.push(found.channel);
+      continue;
+    }
+    // कॉपी की अपनी फ़ाइलें हों, ताकि एक हटाने पर दूसरी न मिटे
+    const uid = `${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`;
+    const ch = structuredClone(found.channel);
+    Object.assign(ch, { id: 'ch_' + uid, fileId: 'file_' + uid, timer: null });
+    delete ch.playedFile;
+    const blob = await getAudioBlob(found.channel.fileId);
+    if (!blob) continue;
+    await saveAudioBlob(ch.fileId, blob);
+    for (const [k, clip] of (ch.clips || []).entries()) {
+      const clipBlob = await getAudioBlob(clip.fileId);
+      clip.fileId = `clip_${uid}_${k}`;
+      if (clipBlob) await saveAudioBlob(clip.fileId, clipBlob);
+    }
+    target.channels.push(ch);
+  }
+  saveState();
+  renderChannels();
+  updateLeftControls();
+  scheduleChains();
+  showToast('✔ ' + target.name);
+}
+
 function renderChannels() {
   // drag के बीच सूची दोबारा न बने
   if (primaryTrackId && players.get(primaryTrackId)?.isPlaying && state.lastTrackId !== primaryTrackId) {
@@ -3835,6 +3932,8 @@ function renderChannels() {
 
     const strip = document.createElement('div');
     strip.className = 'channel-strip' + (isPlaying ? ' playing' : '') + (selectedChId === ch.id ? ' selected' : '') + (!isPlaying && state.lastTrackId === ch.id ? ' last-played' : '');
+    if (multiSel.has(ch.id)) strip.classList.add('multi');
+    attachHold(strip, ch.id);
     strip.dataset.idx = idx;
     strip.dataset.chId = ch.id;
 
@@ -4194,27 +4293,49 @@ document.getElementById('folderFileInput').addEventListener('change', async (e) 
 });
 
 // Add Folder (Android): Java फ़ोल्डर चुनकर फ़ाइलें app की storage में कॉपी करती है और यह function बुलाती है
+const importedPaths = {}; // name|size -> Android में पहले से कॉपी हुई फ़ाइल
+
+async function readImported(it) {
+  // सीधा रास्ता (तेज़); न चले तो टुकड़ों में पढ़ें
+  try {
+    const url = window.Capacitor.convertFileSrc('file://' + nativeEngine.filePath(it.path));
+    const res = await fetch(url);
+    const blob = await res.blob();
+    if (res.ok && blob.size === it.size) return blob;
+  } catch (e) {}
+  const parts = [];
+  let off = 0;
+  while (off < it.size) {
+    const b64 = nativeEngine.readChunk(it.path, off, 393216);
+    if (!b64) break;
+    const bin = atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    parts.push(arr);
+    off += arr.length;
+  }
+  return off === it.size ? new Blob(parts) : null;
+}
+
 window.onNativeFolder = async function (json) {
   let info;
   try { info = JSON.parse(json); } catch (e) { return; }
-  const files = [];
-  for (const [n, it] of (info.files || []).entries()) {
-    showToast(`⏳ ${n + 1}/${info.files.length}`);
-    const parts = [];
-    let off = 0;
-    while (off < it.size) {
-      const b64 = nativeEngine.readChunk(it.path, off, 393216);
-      if (!b64) break;
-      const bin = atob(b64);
-      const arr = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      parts.push(arr);
-      off += arr.length;
+  const list = info.files || [];
+  const files = new Array(list.length);
+  let next = 0, done = 0;
+  const worker = async () => {   // एक साथ 4 गीत पढ़ें
+    while (next < list.length) {
+      const n = next++, it = list[n];
+      const blob = await readImported(it);
+      if (blob && blob.size) {
+        files[n] = new File([blob], it.name, { type: it.mime || 'audio/mpeg' });
+        importedPaths[it.name + '|' + blob.size] = it.path;
+      }
+      showToast(`⏳ ${++done}/${list.length}`);
     }
-    nativeEngine.deleteFile(it.path);
-    if (parts.length) files.push(new File(parts, it.name, { type: it.mime || 'audio/mpeg' }));
-  }
-  await addSongFiles(files, info.skipped || 0, true);
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  await addSongFiles(files.filter(Boolean), info.skipped || 0, true);
 };
 
 async function addSongFiles(files, skipped, fromFolder) {
@@ -4233,6 +4354,8 @@ async function addSongFiles(files, skipped, fromFolder) {
     const chId = `ch_${uid}`;
     if (files.length > 3 && i % 3 === 0) showToast(`⏳ ${i + 1}/${files.length}`);
     const dur = knownDurations[file.name + '|' + file.size] || await getMediaDurationFast(file);
+    const imported = importedPaths[file.name + '|' + file.size];
+    if (imported) { nativeEngine.adopt(imported, fileId); delete importedPaths[file.name + '|' + file.size]; }
     newItems.push({
       file,
       fileId,
@@ -7085,6 +7208,11 @@ document.getElementById('btnClearPage').onclick = async () => {
 
 document.getElementById('btnPlayPauseAll').onclick = () => {
   const playing = Array.from(players.values()).filter(p => p.isPlaying);
+  if (!playing.length && listEndedPage) {
+    const first = state.pages.find(p => p.id === listEndedPage)?.channels[0];
+    listEndedPage = null;
+    if (first) { playChannel(first.id, { manual: true }); return; }
+  }
   if (playing.length > 0) {
     window._lastPausedIds = playing.map(p => p.chId);
     playing.forEach(p => pauseChannel(p.chId));
