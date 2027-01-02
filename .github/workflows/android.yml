@@ -1070,6 +1070,16 @@ jobs:
                   }
               }
 
+              @JavascriptInterface
+              public String filePath(String fileId) {
+                  return fileFor(fileId).getAbsolutePath();
+              }
+
+              @JavascriptInterface
+              public boolean adopt(String from, String to) {
+                  return fileFor(from).renameTo(fileFor(to));
+              }
+
               public File importTarget(String fileId) {
                   return fileFor(fileId);
               }
