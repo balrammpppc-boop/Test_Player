@@ -1,35 +1,35 @@
 [en]
-- Fixed adding folders; newly added songs come into view
+- Faster adding from folders; Play restarts the list; hold songs to move or copy
 
 [ne]
-- फोल्डर थप्ने समस्या सच्याइयो; नयाँ थपिएका गीत अगाडि देखिन्छन्
+- फोल्डरबाट छिटो थपिने; Play ले सूची सुरुबाट बजाउने; Hold गरेर धेरै गीत सार्ने/कपी
 
 [hi]
-- फ़ोल्डर जोड़ने की समस्या ठीक; नए जुड़े गीत सामने दिखते हैं
+- फ़ोल्डर से तेज़ जोड़ना; Play से सूची दोबारा शुरू; Hold करके कई गीत भेजें/कॉपी
 
 [ur]
-- فولڈر شامل کرنے کا مسئلہ حل؛ نئے گانے سامنے آتے ہیں
+- فولڈر سے تیز اضافہ؛ Play سے فہرست دوبارہ؛ دبا کر کئی گانے منتقل کریں
 
 [zh]
-- 修复添加文件夹；自动显示新添加的歌曲
+- 添加更快；播放键重播列表；长按多选移动或复制
 
 [es]
-- Corregido añadir carpetas; se muestran las canciones nuevas
+- Añadir más rápido; Play reinicia la lista; mantén para mover o copiar
 
 [ar]
-- إصلاح إضافة المجلدات وإظهار الأغاني الجديدة
+- إضافة أسرع وإعادة تشغيل القائمة والضغط المطول للنقل أو النسخ
 
 [fr]
-- Ajout de dossiers corrigé ; les nouveaux morceaux s’affichent
+- Ajout plus rapide ; Lecture relance la liste ; appui long pour déplacer ou copier
 
 [bn]
-- ফোল্ডার যোগ করা ঠিক হয়েছে; নতুন গান সামনে দেখায়
+- দ্রুত যোগ; Play-এ তালিকা আবার শুরু; চেপে ধরে সরান বা কপি
 
 [pt]
-- Correção ao adicionar pastas; novas músicas aparecem na tela
+- Adição mais rápida; Play reinicia a lista; segure para mover ou copiar
 
 [id]
-- Perbaikan tambah folder; lagu baru langsung terlihat
+- Tambah lebih cepat; Play mengulang daftar; tahan untuk pindah atau salin
 
 [ru]
-- Исправлено добавление папок; новые песни видны сразу
+- Быстрее добавление; Play начинает список заново; удерживайте для переноса
